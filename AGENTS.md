@@ -160,12 +160,13 @@ The interface should be concise without becoming ambiguous. Removing words is no
 
 ---
 
-## 5. 內容唯讀與渲染品質規範 (Content Integrity & Rendering QA)
+## 5. 知識內容保護與渲染品質規範 (Content Integrity & Rendering QA)
 
 1. **唯一內容來源**：根目錄下的 10 個分館資料夾與 `en/` 鏡像資料夾中的 Markdown 檔案，是知識庫不可動搖的唯一內容。
-2. **禁止擅自改動**：
+2. **呈現層唯讀；知識維護另循 §9**：
    - 嚴禁為了網頁排版方便而修改、刪減、重寫原始筆記內容。
    - 嚴禁在 `site/` 內部重複建立或複製 `LIB-###.md`。
+   - 上述唯讀規則針對網站呈現、版面與渲染工作，不禁止經 Owner 授權、依 §9 進行的獨立知識維護。`site/DESIGN.md` 的唯讀完整性要求亦適用於呈現層，不是對全庫維護授權的撤銷。
 3. **Markdown / LaTeX 編譯品質守則**：
    - **零星號洩漏 (Zero Leaked Asterisks)**：CommonMark 對 CJK 標點（如 `是**「...」**`）有左側界定限制。`src/lib/library.ts` 透過自研 `cjkStrong` 內聯語彙分析器擴充 Marked，確保中文粗體 100% 正確解析為 `<strong>`，內文嚴禁殘留裸露星號 `**`。
    - **單一主要 H1 守則 (Single Primary H1 Invariant)**：Reader 頁面僅保留 Header 之唯一文章大標題；Markdown 原始內文之第一行標題（`# 標題`）由渲染器在語意前置解析期消除，避免重複顯示或雙重標記；同時 Heading Renderer 針對 `depth === 1` 一律返回空字串並不計入目錄，保障全站 64 篇雙語典籍之 H1 唯一性。
@@ -216,7 +217,7 @@ flowchart TD
     Step3 --> Step4["4. 實作頁面與路由<br/>(Create src/pages/zh & en)"]
     Step4 --> Step5["5. 更新導覽與切換<br/>(Update Navigation & Language Switch)"]
     Step5 --> Step6["6. 執行完整驗證<br/>(Build & Playwright Test)"]
-    Step6 --> Step7["7. 停止於乾淨本地完成<br/>(Wait for Git Authorization)"]
+    Step6 --> Step7["7. 依授權交付或停留本地<br/>(Deliver Within Authorization)"]
 ```
 
 ### 步驟說明：
@@ -226,7 +227,7 @@ flowchart TD
 4. **實作頁面與路由**：在 `site/src/pages/zh/` 與 `site/src/pages/en/` 建立對稱的 `.astro` 頁面，保持路由對稱。
 5. **更新導覽**：於 `Header.astro` 與 `Footer.astro` 加入新頁面連結，保持中英文選單一致。
 6. **執行完整驗證**：在 `site/` 依序執行 `npm run verify-paths`、`npm run build`（含 Astro 編譯檢查）與 `npm test`（Playwright 瀏覽器實測與視覺截圖）。
-7. **停止於乾淨本地完成**：回報真實證據（Log 與截圖），等待使用者 Git Delivery 授權。
+7. **依授權交付**：回報真實證據（Log 與截圖）；有適用 Git Delivery 授權者依 §9 交付，否則停留本地等待授權。
 
 ### 7.1 已實作之可重複擴充實證案例：Learning Paths 雙語頁面
 
@@ -336,11 +337,14 @@ const alternateUrl = `${base}/en/example/`;
 - **嚴禁破壞性操作**：
   - 禁止執行 `git reset --hard`、`git clean -fd`、`git checkout -f`。
   - 禁止執行未經授權的 Force Push 或覆蓋他人工作區。
-- **嚴禁未授權修改原始筆記**：
-  - 核心筆記（`00_*` 至 `09_*`、`en/*`）為嚴格唯讀。
-  - 允許編輯範圍僅限：`AGENTS.md`、`site/**`、`.github/workflows/deploy-pages.yml`、`README.md` 的網站入口章節。
+- **授權與範圍（Owner Authorization）**：
+  - Owner（Luke）已授權 D-project 的 Library 維護職責涵蓋全庫知識內容、架構、RAG、文件、Agent 規範及網站；既有授權見 [D-project Owner 決策來源](https://github.com/OPluke11-abula/D-project/blob/4986da56dc60979575593f3967583a0214278fd8/vault/decisions/owner_decisions_20261124.md) 第 21 項及 [STATE](https://github.com/OPluke11-abula/D-project/blob/4986da56dc60979575593f3967583a0214278fd8/vault/STATE.md) 的 `library_maintenance: FULL_SCOPE_AUTHORIZED`。2026-12-09 Owner 明確批准更新 Library，解決原 §9 與既有授權的衝突。本規則適用於持有該有效授權的維護代理人，不將授權擴張至其他代理人、無關專案或第三方。
+  - **知識維護與網站維護分離**：在已授權知識維護任務中可修正、擴充及新增核心筆記（`00_*` 至 `09_*`、`en/*`）、索引、圖表、檢索與相關驗證工具；不得為了網站排版、視覺風格或渲染方便改寫筆記。單純網站工作仍遵守 §5 和 `site/DESIGN.md` 的原始內容唯讀規則，並依實際獲授權之網站範圍修改。
+  - **科研品質**：具實質決策影響的知識需核對原始來源、版本、數學推導、適用條件、反證與不確定性，區分原作者報告、已驗證事實、推論與未驗證假說。Library 不取代 D-project 現行 STATE 或原始科學證據；專案私有通信、受限資料、憑證與未證實假說不得當作通用知識公開。保留穩定 LIB ID、雙語一致性、索引、雙向 DAG 依賴、來源與必要的版本追溯。
+  - **驗證**：知識變更依實際影響執行 `python scripts/validate_library.py`，檢查雙語、引用、數學、拓樸及索引一致性；涉及網站呈現／路徑／圖表／渲染時，依 §8 執行相應完整驗證，不以舊測試代替新變更的必要測試。無法執行的驗證須標記 NOT_RUN/BLOCKED 並揭露影響；不得降低原有品質門檻。
 - **Git Delivery Gate**：
-  - 本地開發完成後，**不得自行執行 `git add`、`git commit`、`git push` 或發起 PR**。
-  - 必須將修改成果、測試日誌與驗證報告整理齊全，停留在乾淨的本地完成狀態，等待使用者親自審查並授權進一步操作。
+  - 持有 Owner 明確或適用既有授權者，可在授權範圍內進行普通可逆維護的 `git add`、commit、push、PR 與合併，不需要為相同已授權交付反覆請示。先核對最新權威 revision、限定變更範圍、保留他人工作、完成適用驗證，以可審查分支／PR 交付並核對合併後遠端內容；不繞過分支保護或必要檢查。
+  - 無適用授權、重大架構／方向變更超出既有維護範圍、破壞性操作、付費或外部承諾時，停止受影響部分並取得 Owner 明確批准。資料、科學實驗、算力及對外通信仍受各自授權約束。
+  - 回報實際修改、驗證證據、未測範圍、限制與遠端交付結果；不得因有授權而宣稱未執行的工作已完成。
 - **真實性承諾**：
   - 所有測試狀態（`PASS` / `FAIL` / `PARTIAL` / `NOT_RUN`）必須基於終端機命令的真實輸出，嚴禁任何模擬造假。

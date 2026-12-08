@@ -2,17 +2,17 @@
   "summary": {
     "provenance_version": "2.0",
     "generation_mode": "clean_committed_corpus",
-    "git_commit_sha": "62178eccb7424e52e1c5484d3bff8d93df20e6fa",
-    "corpus_source_commit_sha": "62178eccb7424e52e1c5484d3bff8d93df20e6fa",
+    "git_commit_sha": "39927b21cc6aa8f097cf453bb62d633b87d7784a",
+    "corpus_source_commit_sha": "39927b21cc6aa8f097cf453bb62d633b87d7784a",
     "corpus_working_tree_dirty": false,
-    "corpus_sha256": "249647dae92379ebffd7fb97c551fbe9f80b6704b20e362e8a097af5257a32d2",
+    "corpus_sha256": "953aedba841bb373aed5a1f87a1c46ea9a3112925fcb783b93151f02f146c3c7",
     "volumes_indexed": 32,
     "bilingual_files_indexed": 64,
     "parent_sections_count": 522,
-    "child_chunks_count": 1074,
+    "child_chunks_count": 1076,
     "rules_indexed_zh": 130,
     "rules_indexed_en": 130,
-    "avg_chunk_tokens": 424.0
+    "avg_chunk_tokens": 425.3
   },
   "dag_prerequisites": {
     "LIB-000": [],
@@ -6032,6 +6032,20 @@
       ],
       "epistemic_weight": 1.0
     },
+    "LIB-502:zh:S03:C05": {
+      "call_number": "LIB-502",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：射影變換、本質矩陣奇異值結構、Hartley 正規化與舒爾補",
+      "section_h3": "5. 雙目深度的可識別性與量測不確定性 (Stereo Depth Identifiability & Measurement Uncertainty)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "DESIGN_DECISION"
+      ],
+      "epistemic_weight": 1.0
+    },
     "LIB-502:zh:S04:C01": {
       "call_number": "LIB-502",
       "lang": "zh",
@@ -6230,6 +6244,20 @@
         "DERIVATION",
         "FACT",
         "LITERATURE_RESULT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-502:en:S03:C05": {
+      "call_number": "LIB-502",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "5. Stereo Depth Identifiability & Measurement Uncertainty",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "DESIGN_DECISION"
       ],
       "epistemic_weight": 1.0
     },

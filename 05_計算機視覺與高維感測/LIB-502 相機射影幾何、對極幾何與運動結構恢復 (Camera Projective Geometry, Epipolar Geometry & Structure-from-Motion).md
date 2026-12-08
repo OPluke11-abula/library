@@ -134,6 +134,31 @@ $$\begin{bmatrix} \mathbf{U} & \mathbf{W} \\ \mathbf{W}^\top & \mathbf{V} \end{b
 $$\underbrace{\left(\mathbf{U} - \mathbf{W}\mathbf{V}^{-1}\mathbf{W}^\top\right)}_{\mathbf{S} \in \mathbb{R}^{6M \times 6M} \text{ (Reduced Camera System)}} \Delta\mathbf{c} = \mathbf{e}_c - \mathbf{W}\mathbf{V}^{-1}\mathbf{e}_p, \qquad \Delta\mathbf{p} = \mathbf{V}^{-1}\left(\mathbf{e}_p - \mathbf{W}^\top \Delta\mathbf{c}\right)$$
 由於 $\mathbf{V}^{-1} = \mathrm{blkdiag}(\mathbf{V}_1^{-1}, \dots, \mathbf{V}_N^{-1})$ 可在 $\mathcal{O}(N)$ 時間內高度平行求逆，問題瞬間降維為僅對 $6M \times 6M$ 相機系統求解（$\mathcal{O}(M^3 + M^2 N)$），計算量暴降 $10^6$ 倍以上 `[LITERATURE_RESULT]`！
 
+
+### 5. 雙目深度的可識別性與量測不確定性 (Stereo Depth Identifiability & Measurement Uncertainty)
+
+**直觀**：兩台相機看到的同一個點，在校正後影像中的水平位置差稱為視差（Disparity）。遠處物體的視差較小；同樣大小的像素定位誤差，可能造成大得多的深度誤差。得到平滑的視差圖不等於得到可靠的物理量測。
+
+**模型與尺度** `[DERIVATION]`：假設已去畸變、水平極線校正、共同水平焦距 $f$（像素）、共同水平主點、已知基線 $B$（公尺），且左右像素確實對應同一靜態三維點。由 $u_L=fX/Z+c_x$ 與 $u_R=f(X-B)/Z+c_x$ 相減，可得正視差 $d=u_L-u_R$：
+
+$$d=\frac{fB}{Z},\qquad Z=\frac{fB}{d}.$$
+
+若校正後主點不同，須扣除主點差或使用正確的重投影矩陣，不可直接套用上述簡式。深度 $Z$ 是相機光軸方向座標，不是任意方向的歐氏距離。若 $B$ 未知，$B$ 與 $Z$ 同比例縮放不改變 $d$；因此單靠視差無法識別絕對公尺尺度。已知 $f,B$ 且 $d>0$ 時，理想模型內深度唯一，但重複紋理、遮擋與低視差仍可能導致錯配或病態估計。純旋轉（無平移基線）不能靠此三角測量恢復深度。
+
+**誤差傳播** `[DERIVATION]`：令輸入估計向量 $\mathbf{q}=(f,B,d)^\top$，其協方差矩陣為 $\boldsymbol{\Sigma}_q$。一階泰勒近似給出
+
+$$\mathbf{g}=\left(\frac{B}{d},\frac{f}{d},-\frac{fB}{d^2}\right),\qquad u_Z^2\approx\mathbf{g}\boldsymbol{\Sigma}_q\mathbf{g}^\top.$$
+
+其中 $u_Z$ 為深度的合成標準不確定性。若三項誤差不相關，且估計值遠離奇異點 $d=0$，則
+
+$$\frac{u_Z^2}{Z^2}\approx\frac{u_f^2}{f^2}+\frac{u_B^2}{B^2}+\frac{u_d^2}{d^2}.$$
+
+僅考慮視差不確定性時，$u_Z\approx Z^2u_d/(fB)$。例如理想化設定 $f=800$ px、$B=0.2$ m、$u_d=0.5$ px，在 $Z=10$ m 與 $Z=20$ m 處的視差分別為 16 px 與 8 px，一階深度標準不確定性分別為 0.3125 m 與 1.25 m。此為解析示例，不是感測器實測、誤差上界或信賴區間。視差接近零、錯配、多峰或遮擋時，線性化與單一高斯近似可能失效；不得以增大信心分數或裁切視差掩蓋物理不確定性。共用標定誤差可使多點量測相關，不能無條件假設獨立。
+
+**研究與實作邊界** `[DESIGN_DECISION]`：先定義欲測量的物理量、座標系、單位、允許誤差及有效距離，再記錄標定、匹配、可見性、參考量測與其不確定性。左右一致性、重投影殘差或同源 SGM 視差可作內部診斷或方法比較，但不是獨立的度量真值；道路面估計也不能直接替代離地物件的高度真值。評估應分開報告缺失預測、錯配、校準偏差與可用覆蓋率，並使用適合目標量且誤差可描述的參考量測。不可將深度信心或像素平均誤差直接等同下游幾何安全。
+
+來源核對日期：2026-12-09。依 [OpenCV 3.4.11 官方雙目深度教學](https://docs.opencv.org/3.4.11/dd/d53/tutorial_py_depthmap.html) 的理想雙目關係及 [NIST TN 1297 Appendix A](https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-appendix-law-propagation-uncertainty) 的一階協方差傳播法則推導。屬長期基礎／方法知識，非最新模型能力、實驗結果或研究新穎性主張。
+
 ---
 
 ## 三、⚙️ 計算機體系結構與硬體微架構映射：視錐近平面裁剪、批次 $3 \times 3$ 求逆與記憶體佈局

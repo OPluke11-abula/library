@@ -81,6 +81,31 @@ Because 3D points do not directly observe one another, $\mathbf{V} = \mathrm{blk
 $$\left(\mathbf{U} - \mathbf{W}\mathbf{V}^{-1}\mathbf{W}^\top\right)\Delta\mathbf{c} = \mathbf{e}_c - \mathbf{W}\mathbf{V}^{-1}\mathbf{e}_p, \qquad \Delta\mathbf{p} = \mathbf{V}^{-1}\left(\mathbf{e}_p - \mathbf{W}^\top\Delta\mathbf{c}\right)$$
 reducing linear solver complexity from $\mathcal{O}((6M + 3N)^3)$ to $\mathcal{O}(M^3 + M^2 N)$.
 
+
+### 5. Stereo Depth Identifiability & Measurement Uncertainty
+
+**Intuition**: Disparity is the horizontal image displacement of the same point after rectification. Distant points have small disparities, so the same pixel localization uncertainty can cause much larger depth uncertainty. A smooth disparity map is not necessarily a reliable physical measurement.
+
+**Model and scale** `[DERIVATION]`: Assume undistorted, horizontally rectified images, common horizontal focal length $f$ (pixels), common horizontal principal point, known baseline $B$ (meters), and correct correspondences of a static 3D point. Subtracting $u_R=f(X-B)/Z+c_x$ from $u_L=fX/Z+c_x$ gives positive disparity $d=u_L-u_R$:
+
+$$d=\frac{fB}{Z},\qquad Z=\frac{fB}{d}.$$
+
+With unequal rectified principal points, subtract their offset or use the correct reprojection matrix rather than this simplified formula. $Z$ is optical-axis depth, not arbitrary Euclidean range. If $B$ is unknown, scaling both $B$ and $Z$ by the same factor leaves $d$ unchanged: disparity alone does not identify absolute metric scale. Known $f,B$ and $d>0$ uniquely determine depth in the ideal model, but repetitive texture, occlusion and low disparity can cause mismatches or ill-conditioned estimates. Pure rotation (no translational baseline) cannot recover depth by this triangulation.
+
+**Uncertainty propagation** `[DERIVATION]`: Let $\mathbf{q}=(f,B,d)^\top$ have covariance $\boldsymbol{\Sigma}_q$. First-order Taylor approximation gives
+
+$$\mathbf{g}=\left(\frac{B}{d},\frac{f}{d},-\frac{fB}{d^2}\right),\qquad u_Z^2\approx\mathbf{g}\boldsymbol{\Sigma}_q\mathbf{g}^\top.$$
+
+Here $u_Z$ is combined standard depth uncertainty. If the three input errors are uncorrelated and the estimate is away from the singularity $d=0$, then
+
+$$\frac{u_Z^2}{Z^2}\approx\frac{u_f^2}{f^2}+\frac{u_B^2}{B^2}+\frac{u_d^2}{d^2}.$$
+
+For disparity uncertainty alone, $u_Z\approx Z^2u_d/(fB)$. With illustrative $f=800$ px, $B=0.2$ m and $u_d=0.5$ px, depths of $Z=10$ m and $Z=20$ m correspond to disparities of 16 px and 8 px, and first-order standard depth uncertainties of 0.3125 m and 1.25 m, respectively. This is an analytic example, not a sensor measurement, error bound or confidence interval. Near zero disparity, mismatches, multimodality and occlusion can invalidate linearization or a single Gaussian approximation; confidence scores or disparity clipping cannot remove physical uncertainty. Shared calibration errors can correlate point measurements, so independence must not be assumed unconditionally.
+
+**Research and implementation boundary** `[DESIGN_DECISION]`: Define the measurand, reference frame, units, tolerance and usable range first; record calibration, matching, visibility and reference measurement uncertainty. Left-right consistency, reprojection residuals or same-source SGM disparity can support internal diagnosis or method comparison but are not independent metric ground truth. Road-surface estimation is not a substitute for detached-object height truth. Evaluate missing predictions, mismatches, calibration bias and valid coverage separately using a task-appropriate reference with characterized errors. Depth confidence or mean pixel error cannot directly establish downstream geometric safety.
+
+Sources checked 2026-12-09: ideal stereo relation in the [OpenCV 3.4.11 official tutorial](https://docs.opencv.org/3.4.11/dd/d53/tutorial_py_depthmap.html) and first-order covariance propagation in [NIST TN 1297 Appendix A](https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-appendix-law-propagation-uncertainty). Foundational/methodological knowledge, not a claim about current model capabilities, experimental performance or research novelty.
+
 ---
 
 ## 3. Systems & Hardware Alignment

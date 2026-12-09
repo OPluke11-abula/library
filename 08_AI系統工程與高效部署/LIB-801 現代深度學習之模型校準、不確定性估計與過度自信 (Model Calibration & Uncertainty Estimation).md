@@ -99,7 +99,7 @@ $$\hat{q}_i = \frac{e^{z_i / T}}{\sum_{j=1}^K e^{z_j / T}}$$
 
 ### 5. 統計保證前沿：共形預測 (Conformal Prediction, Angelopoulos & Bates 2023)
 單純調整溫度依然屬於啟發式方法。在醫療診斷、自駕感測等高風險領域，**共形預測 (Conformal Prediction)** 提供了數學上嚴格的**有限樣本無分佈統計覆蓋保證 (Distribution-Free Guarantee)**。其核心建立在校準資料與測試資料滿足**可交換性（Exchangeability，i.i.d. 為其常見充分條件）**基礎上：
-給定任意使用者自訂錯誤率 $\alpha \in (0, 1)$（如 $\alpha = 0.05$，對應 $1 - \alpha = 0.95$ 之邊際覆蓋率），演算法在有限校準樣本上計算非契合度分數（Non-conformity Score）之經驗分位數 $\hat{q}$，輸出一個**預測集合** $\mathcal{C}(X_{\text{test}}) \subseteq \{1, \dots, K\}$，滿足：
+對固定的非契合分數 $s(x,y)$（訓練後固定），令 $n\ge1$ 個校準分數由小到大排列，$k=\lceil(n+1)(1-\alpha)\rceil$，取第 $k$ 小分數 $\hat q$，若 $k=n+1$ 則取 $+\infty$；不可直接用普通 $1-\alpha$ 插值分位數代替。令 $\mathcal C(x)=\{y:s(x,y)\le\hat q\}$。由校準與測試分數可交換性，含 ties 的保守排序界得到以下邊際保證（Angelopoulos & Bates, 2023, [DOI 10.1561/2200000101](https://doi.org/10.1561/2200000101)；有限樣本修正見 [ConformalPrediction.jl](https://www.taija.org/ConformalPrediction.jl/dev/explanation/finite_sample_correction/)）：
 $$\mathbb{P}\left(Y_{\text{test}} \in \mathcal{C}(X_{\text{test}})\right) \ge 1 - \alpha$$
 **統計保證語意說明**：此處 $1 - \alpha$ 為覆蓋率之**邊際保證（Marginal Coverage）**，係針對校準資料與測試樣本聯合隨機抽樣之平均期望，而非針對特定單一測試樣本或特定預測集合（例如 $\{7, 8\}$）的條件機率保證。若實際部署環境出現任意未受控的資料分佈漂移（Distribution Shift），標準邊際覆蓋保證將不再自動成立；加權共形預測（Weighted Conformal Prediction）等擴展方法需依賴明確的結構假設（如已知或可精準估計的協變量漂移似然比），並非能無條件修復任意未知的領域漂移。
 
@@ -256,7 +256,7 @@ assert ece_val <= 0.05, f"模型校準度不足: ECE={ece_val:.4f} 超出 0.05 �
 - **前置條件 (Pre-conditions)**: 應用於高風險醫療、自駕或工業視覺檢測，且校準資料與測試資料滿足**可交換性（Exchangeability，i.i.d. 為其常見充分條件）**假定。
 - **量化決策邊界 (Decision Thresholds)**:
   - 設定顯著水準 $\alpha = 0.05$（獲得 $1 - \alpha = 0.95$ 之邊際覆蓋率保證）。注意：此保證為跨校準與測試抽樣之邊際統計覆蓋，非針對單一樣本的條件保證；且在任意未受控分佈漂移（Distribution Shift）下，標準邊際保證不再成立。
-  - 當模型輸出的預測集合（Prediction Set）大小 $|\mathcal{C}(X)| \ge 3$ 時，判定該樣本存在極高語意多義性，必須強制轉交人工覆核。
+  - 0.05 與集合大小 $\ge3$ 為既有設計示例，而非通用安全門檻。使用有限樣本修正及固定的獨立校準程序；空集合須明確處理，單元素亦不等於個案正確，多元素集合不得未經風險評估硬選標籤。高風險部署須按任務損失設定覆核、拒答與重測規則，驗證接受群體與重要子群風險，不把邊際覆蓋當成安全認證。
 ---
 
 ## 六、📚 權威論文、經典著作與同行評審文獻 (Canonical & Peer-Reviewed References)

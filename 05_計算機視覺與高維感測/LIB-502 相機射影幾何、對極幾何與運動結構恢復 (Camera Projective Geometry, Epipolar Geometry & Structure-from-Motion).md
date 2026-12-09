@@ -46,7 +46,7 @@ successors:
 ## 🧭 拓樸導航與概念座標
 - **前置依賴**：[[LIB-101 線性代數與高維幾何變換本質 (Linear Algebra & High-Dimensional Geometry)]]、[[LIB-104 凸最佳化理論與一階二階梯度下降幾何 (Optimization Theory & Gradient Descent)]]、[[LIB-501 計算機視覺前處理規範與影像質心定位演算法 (CV Preprocessing & Center of Mass Alignment)]]。
 - **後續節點**：[[LIB-408 情境感知擴散物件生成、幾何光照分析與無縫影像融合 (Context-Aware Object Generation, Illumination Estimation & Image Compositing)]]、[[LIB-504 3D 視覺前沿：神經輻射場 (NeRF) 到 3D 高斯潑濺 (3DGS) 理論與光柵化 (3D Gaussian Splatting Theory & Rasterization)]]、[[LIB-507 少視角 3DGS 幾何可靠性、單目深度先驗與局部仿射校正邊界 (Sparse-View 3DGS Geometry, Depth Priors & Reliability)]]。
-- **核心定位**：從 2D 數位影像前處理（LIB-501）邁向 3D 高斯潑濺（LIB-504）與三維空間透視合成（LIB-408），中間絕非一步登天，而是必須跨越**「3D 世界如何壓扁成 2D 像素，以及如何從多張 2D 照片反推 3D 相機位姿與稀疏點雲」**的射影幾何橋樑。無論是 NeRF 還是 3DGS，其訓練起點都完全依賴 **COLMAP 運動結構恢復（Structure-from-Motion, SfM）** 解出的相機內外參矩陣 $\mathbf{K}[\mathbf{R}\mid\mathbf{t}]$ 與初始稀疏點雲。本卷從射影空間 $\mathbb{P}^3$ 第一性原理出發，完整貫通針孔相機模型、透視投影雅可比矩陣 $\mathbf{J}$、對極幾何八點法與光束法平差（Bundle Adjustment）。
+- **核心定位**：從 2D 影像前處理（LIB-501）到 3D 場景表示與影像合成（LIB-504、LIB-408），本卷建立射影幾何橋樑。COLMAP 是估計相機內外參 $\mathbf K[\mathbf R\mid\mathbf t]$ 與稀疏點雲的常見 SfM 工具，不是所有 NeRF 或 3DGS 方法的必備條件。原始 NeRF 使用已知相機姿態與影像，不要求稀疏點雲；原始 3DGS 使用相機標定時產生的稀疏點初始化。姿態、點雲也可來自其他校正或重建方法，須依方法需求驗證。[NeRF (ECCV 2020)](https://www.ecva.net/papers/eccv_2020/papers_ECCV/html/1473_ECCV_2020_paper.php)；[3DGS (2023)](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/)（原作者摘要查核 2026-12-10）。
 
 ---
 
@@ -69,7 +69,7 @@ $$x = f \cdot \frac{X_c}{Z_c}, \qquad y = f \cdot \frac{Y_c}{Z_c}$$
 當我們拿著手機圍繞一個物體拍了 100 張照片（事前完全不知道手機在每個瞬間的 3D 位置，也不知道物體的 3D 形狀），**Structure-from-Motion（如 COLMAP）** 就像一位幾何偵探：
 1. 先找出兩張圖之間的匹配特徵點，利用對極幾何解出基礎矩陣 $\mathbf{F}$ 與本質矩陣 $\mathbf{E}$，拆解出兩台相機的相對旋轉 $\mathbf{R}$ 與平移 $\mathbf{t}$；
 2. 利用**三角測量（Triangulation）** 讓兩條視線在 3D 空間交會，算出第一批 3D 點座標；
-3. 一張接一張把新照片註冊進來，最後啟動**光束法平差（Bundle Adjustment）**——同時微調所有 100 台相機的 6DoF 位姿與成千上萬個 3D 點的位置，讓所有 3D 點重投影回 2D 照片的位置與實際觀測像素的誤差平方和最小！這批千錘百鍊出的相機位姿與 3D 點雲，就是 [[LIB-504 3D 視覺前沿：神經輻射場 (NeRF) 到 3D 高斯潑濺 (3DGS) 理論與光柵化 (3D Gaussian Splatting Theory & Rasterization)]] 初始化 3D 高斯橢球的絕對地基。
+3. 逐步註冊影像並以光束法平差（Bundle Adjustment）共同改善相機姿態與三維點的重投影殘差。結果為估計值，不是獨立真值；未固定公制尺度的單目 SfM 通常具有相似變換規範自由度。稀疏點雲可作原始 3DGS 的初始化之一。
 
 ---
 
@@ -106,19 +106,19 @@ $$\tilde{\mathbf{u}}_2^\top \mathbf{F} \tilde{\mathbf{u}}_1 = 0, \qquad \text{�
 ### 3. Hartley 各向同性座標正規化八點法（Normalized 8-Point Algorithm）
 對於每一組匹配點對 $\tilde{\mathbf{u}}_1 = [u_1, v_1, 1]^\top, \tilde{\mathbf{u}}_2 = [u_2, v_2, 1]^\top$，展開 $\tilde{\mathbf{u}}_2^\top \mathbf{F} \tilde{\mathbf{u}}_1 = 0$ 可寫成 Kronecker 內積形式 $(\tilde{\mathbf{u}}_2 \otimes \tilde{\mathbf{u}}_1)^\top \mathrm{vec}(\mathbf{F}) = 0$。收集 $N \ge 8$ 組點對可排成齊次線性方程組 $\mathbf{A}\mathbf{f} = \mathbf{0}$（$\mathbf{A} \in \mathbb{R}^{N \times 9}$）。
 
-#### 為什麼天真八點法在實務上必敗？（病態條件數災難） `[DERIVATION]`
+#### 未正規化八點法的數值病態風險（Numerical Conditioning） `[DERIVATION]`
 在 $1920 \times 1080$ 影像中，像素座標 $u, v \sim 10^3$，因此矩陣 $\mathbf{A}$ 的各行包含三種數量級相差 $10^6$ 倍的項目：
 - 二次項 $u_1 u_2 \sim 10^6$
 - 一次項 $u_1 \cdot 1 \sim 10^3$
 - 常數項 $1 \cdot 1 = 10^0$
-這導致法方程矩陣 $\mathbf{A}^\top \mathbf{A}$ 的譜條件數高達 $\kappa(\mathbf{A}^\top \mathbf{A}) = \frac{\sigma_{\max}^2}{\sigma_{\min}^2} \sim (10^6)^2 = 10^{12}$ `[FACT]`！在有限精度浮點數下，微小的 0.5 像素特徵定位雜訊就會被放大 $10^6$ 倍，使 SVD 最小奇異向量完全崩潰。
+這些欄位尺度差異可能使求解病態；對滿列秩或滿欄秩的非零奇異值子空間，法方程的非零譜條件數為 $\sigma_{\max}^2/\sigma_{\min,+}^2$。但理想同質八點方程本身具有零空間，完整 $\mathbf A^\top\mathbf A$ 可為奇異矩陣。不可從座標量級直接推定固定 $10^{12}$ 條件數或 $10^6$ 雜訊放大；應檢查有效秩、奇異值間隔、匹配品質及幾何配置。
 
 #### Hartley (TPAMI 1997) 各向同性預正規化定理 `[LITERATURE_RESULT]`
 在構建矩陣 $\mathbf{A}$ 之前，分別對兩張圖的點集施加相似變換矩陣 $\mathbf{T}_1, \mathbf{T}_2 \in \mathbb{R}^{3 \times 3}$，將點集質心平移至原點 $(0, 0)$，並將到原點的平均歐氏距離縮放為 $\sqrt{2}$（使正規化座標均方約為 $\tilde{u} \approx 1, \tilde{v} \approx 1$）：
 $$\hat{\mathbf{u}}_k = \mathbf{T}\tilde{\mathbf{u}}_k, \quad \mathbf{T} = \begin{bmatrix} s & 0 & -s\bar{u} \\ 0 & s & -s\bar{v} \\ 0 & 0 & 1 \end{bmatrix}, \quad \text{其中 } \bar{u} = \frac{1}{N}\sum_{k=1}^N u_k, \ \bar{v} = \frac{1}{N}\sum_{k=1}^N v_k, \ s = \frac{\sqrt{2}}{\frac{1}{N}\sum_{k=1}^N \sqrt{(u_k-\bar{u})^2 + (v_k-\bar{v})^2}}$$
-正規化後 $\hat{u}\hat{u}' \sim 10^0, \hat{u} \sim 10^0, 1 \sim 10^0$，條件數驟降 $10^{10}$ 倍至 $\kappa(\hat{\mathbf{A}}^\top \hat{\mathbf{A}}) \sim 10^1$！求解步驟為 `[DERIVATION]`：
+正規化通常改善數值尺度與穩定性（Hartley, 1997, DOI [10.1109/34.601246](https://doi.org/10.1109/34.601246)），不保證條件數固定降至某值，也不能修復退化幾何。對恰好八組對應點，$8\times9$ 矩陣的 reduced SVD 省略零空間方向；必須保留完整右奇異向量。以下估計器是數值求解範例，不宣稱可微訓練層。求解步驟為：
 1. 對 $\hat{\mathbf{A}}$ 執行 SVD，取最小奇異值對應右奇異向量重排為 $\hat{\mathbf{F}}_{\text{raw}} \in \mathbb{R}^{3 \times 3}$；
-2. **Frobenius 秩-2 流形投影（Eckart-Young Theorem，見 LIB-101）**：對 $\hat{\mathbf{F}}_{\text{raw}} = \mathbf{U}\mathrm{diag}(\sigma_1, \sigma_2, \sigma_3)\mathbf{V}^\top$ 強制令 $\sigma_3 = 0$，得 $\hat{\mathbf{F}} = \mathbf{U}\mathrm{diag}(\sigma_1, \sigma_2, 0)\mathbf{V}^\top$，保證極對極線收斂於唯一對極點 $\mathbf{e}$；
+2. **Frobenius 秩約束投影（Eckart-Young Theorem，見 LIB-101）**：對 $\hat{\mathbf F}_{\mathrm{raw}}=\mathbf U\operatorname{diag}(\sigma_1,\sigma_2,\sigma_3)\mathbf V^\top$ 令 $\sigma_3=0$。這保證秩至多 2；若第二奇異值亦退化，須拒絕該估計而非宣稱存在唯一對極點。
 3. **去正規化（Denormalization）**：$\mathbf{F} = \mathbf{T}_2^\top \hat{\mathbf{F}} \mathbf{T}_1$。
 
 ---
@@ -164,9 +164,9 @@ $$\frac{u_Z^2}{Z^2}\approx\frac{u_f^2}{f^2}+\frac{u_B^2}{B^2}+\frac{u_d^2}{d^2}.
 ## 三、⚙️ 計算機體系結構與硬體微架構映射：視錐近平面裁剪、批次 $3 \times 3$ 求逆與記憶體佈局
 
 ### 1. 視錐近平面保護（Near-Plane Frustum Guard）與 Cheirality 正深度不變量
-在 GPU 光柵化管線（如 3DGS 的 `preprocessCUDA` Kernel，見 LIB-504）與可微重投影層中，任何位於相機後方或過於靠近光心（$Z_c \le z_{\text{near}}$，標準閾值 $z_{\text{near}} = 0.2\text{ m}$）的 3D 點，若直接代入透視除法 $1/Z_c$ 或雅可比矩陣 $-f_x X_c / Z_c^2$，會立即觸發兩個致命硬體級故障 `[SAFETY_BOUND]`：
-1. **梯度與協方差溢位**：當 $Z_c \to 0$ 時，$1/Z_c^2 \to +\infty$，導致投影後的 2D 高斯半徑覆蓋整個螢幕的所有 $16 \times 16$ 圖塊（Tiles），單一高斯點塞爆全螢幕共享記憶體（Shared Memory）佇列，使光柵化吞吐量從 150 FPS 瞬間跌至 $< 1$ FPS 甚至引發 CUDA 越界崩潰；
-2. **Cheirality 鏡像反轉偽影**：在射影幾何中，$\lambda \tilde{\mathbf{u}} = \mathbf{P}\tilde{\mathbf{X}}_w$ 允許 $\lambda = Z_c < 0$ 的代數解（即點位在相機背後卻穿透針孔顛倒投影到感光元件上）。因此從本質矩陣 $\mathbf{E} = \mathbf{U}\mathrm{diag}(1,1,0)\mathbf{V}^\top$ 分解出的 4 組候選位姿 $(\mathbf{R}_1, \pm\mathbf{t}), (\mathbf{R}_2, \pm\mathbf{t})$ 中，**只有唯一一組能同時滿足兩個相機座標系下深度皆嚴格為正（$Z_{c1} > 0 \land Z_{c2} > 0$，稱為手性正深度約束 Cheirality Constraint）** `[FACT]`。
+在 GPU 光柵化與可微投影中，當 $Z_c$ 接近零或位於光心後方，$1/Z_c$ 及 $1/Z_c^2$ 可能造成數值失穩。近平面 $z_{\mathrm{near}}>0$ 應依座標單位、場景尺度、相機及用途設定；0.2 是既有範例在其座標單位中的預設，而非通用公尺閾值。
+1. **梯度與協方差風險**：近零深度可能造成巨大投影、溢位及渲染成本；確切吞吐量、圖塊數與失效條件依實作與硬體而定，不能無實測宣稱固定 FPS 或必然崩潰。裁切只保護運算，無效點須透過 mask 排除，不得將其當作有效物理量測。
+2. **Cheirality 正深度檢驗**：非退化的已校正雙視角，在正確對應及理想幾何下，可由兩視角正深度選擇本質矩陣的相對位姿候選。雜訊、純旋轉、低基線或退化配置下可能無法可靠決定；須檢查有效支持與殘差，不把正深度當作唯一性或精度的普遍保證。
 
 ### 2. GPU Warp 平行化 $3 \times 3$ 舒爾補分塊求逆
 在 GPU 加速的光束法平差（如 Ceres CUDA / MegBA）中，矩陣 $\mathbf{V}$ 由 $N$ 個獨立的 $3 \times 3$ 對稱正定區塊 $\mathbf{V}_j \in \mathbb{R}^{3 \times 3}$ 組成。
@@ -197,7 +197,7 @@ def project_points_with_jacobian(
       R: (3, 3) 旋轉矩陣 in SO(3)
       t: (3,) 平移向量
       K: (3, 3) 內參矩陣
-      z_near: 視錐近裁剪面安全下界 (m)
+      z_near: 視錐近裁剪面安全下界（與相機座標同單位，0.2 僅示例預設）
     輸出:
       uv: (N, 2) 像素座標
       J: (N, 2, 3) 局部透視投影雅可比 d(u,v)/d(Xc,Yc,Zc)
@@ -286,12 +286,20 @@ def estimate_fundamental_matrix_8point(
     )
 
     # 求解最小奇異向量並重排為 3x3
-    _, S_A, Vh_A = torch.linalg.svd(A, full_matrices=False)
-    cond_number = float((S_A[0] / torch.clamp(S_A[-2], min=1e-12)).item() ** 2)
+    # N=8 時 A 為 8x9；完整 Vh 才包含所需零空間方向。
+    _, S_A, Vh_A = torch.linalg.svd(A, full_matrices=(A.shape[0] < A.shape[1]))
+    sigma8 = S_A[7]
+    tol = torch.finfo(A.dtype).eps * max(A.shape) * S_A[0]
+    if sigma8 <= tol:
+        raise ValueError("Degenerate eight-point design matrix: effective rank below 8")
+    # 非零／辨識子空間的平方條件數診斷，不是完整同質法方程條件數。
+    cond_number = float((S_A[0] / sigma8).item() ** 2)
     F_norm_raw = Vh_A[-1].reshape(3, 3)
 
     # RULE-502-01: 強制執行 Rank-2 SVD 流形投影 (det(F) = 0)
     U_f, S_f, Vh_f = torch.linalg.svd(F_norm_raw)
+    if S_f[1] <= torch.finfo(F_norm_raw.dtype).eps * 3 * S_f[0]:
+        raise ValueError("Degenerate fundamental matrix: rank below 2")
     S_f_rank2 = torch.stack([S_f[0], S_f[1], torch.zeros_like(S_f[2])])
     F_norm = U_f @ torch.diag(S_f_rank2) @ Vh_f
 
@@ -362,16 +370,16 @@ if __name__ == "__main__":
 - **前置條件**: 當 AI Agent 實作基礎矩陣 $\mathbf{F}$ 八點法或單應性矩陣 $\mathbf{H}$ 直接線性變換（DLT）演算法時。
 - **決策邊界**:
   - **嚴格禁止**將原始像素座標 $(u, v) \in [0, W] \times [0, H]$ 直接填入線性方程組 $\mathbf{A}\mathbf{f} = \mathbf{0}$。
-  - **強制要求**先執行 Hartley 各向同性正規化（質心歸零、平均距離縮放至 $\sqrt{2}$），並在取得初始 SVD 解 $\hat{\mathbf{F}}_{\text{raw}}$ 後，強制將最小奇異值 $\sigma_3$ 置零以投影回 $\det(\mathbf{F}) = 0$ 的秩-2 流形，最後再執行去正規化 $\mathbf{F} = \mathbf{T}_2^\top \hat{\mathbf{F}} \mathbf{T}_1$。
-- **違規後果**: 未正規化像素座標會導致法方程條件數惡化至 $\kappa \sim 10^{12}$，微小的亞像素雜訊即可使解出的對極線完全偏離；未執行秩-2 投影則會導致對極線無法交會於單一對極點。
+  - **強制要求**先執行 Hartley 各向同性正規化（質心歸零、平均距離縮放至 $\sqrt{2}$）。估計 $\mathbf F$ 時須確認有效秩，取最小右奇異向量（8x9 時保留完整右空間），執行秩-2 投影與去正規化 $\mathbf F=\mathbf T_2^\top\hat{\mathbf F}\mathbf T_1$；單應性 $\mathbf H$ 則使用其自身 DLT、去正規化 $\mathbf H=\mathbf T_2^{-1}\hat{\mathbf H}\mathbf T_1$，不可套用 $\mathbf F$ 的秩-2 約束。
+- **違規後果**: 未正規化可惡化條件數，但倍數依資料而異；退化配置即使正規化亦不保證可靠，應拒絕無法辨識的結果。
 
 ### [RULE-502-02] 手性正深度檢驗與視錐近平面截斷護欄 (Cheirality Positive-Depth & Near-Plane Guard Invariant)
 - **合約等級**: `CRITICAL_INVARIANT`
 - **前置條件**: 撰寫相機透視投影 $\pi(\mathbf{X}_c)$、3DGS 協方差投影雅可比 $\mathbf{J}(\mathbf{X}_c)$ 或本質矩陣位姿還原函數時。
 - **決策邊界**:
-  - 在執行任何除以深度 $Z_c$ 或 $Z_c^2$ 的運算前，**強制執行視錐近平面篩選與截斷** `Zc >= z_near`（標準值 $z_{\text{near}} = 0.2\text{ m}$） `[SAFETY_BOUND]`。
+  - 透視除法前須設定與座標同單位的正近平面並使用有效遮罩（$Z_c>z_{\mathrm{near}}>0$），以裁切保護運算但排除無效點。0.2 為示例預設，不是固定公尺門檻。
   - 從本質矩陣 $\mathbf{E}$ 分解出 4 組 $(\mathbf{R}, \mathbf{t})$ 候選解後，必須執行三角測量並驗證三維點在兩台相機座標系下同時滿足手性正深度條件（$Z_{c1} > 0 \land Z_{c2} > 0$）。
-- **執行保證**: 杜絕 $Z_c \to 0$ 引發的投影協方差爆炸、GPU 光柵化佇列溢位與反向鏡像偽影。
+- **執行保證**: 防止無效近零深度直接參與透視除法或有效量測；不保證任何 GPU 資源、渲染成本或幾何誤差上界。
 
 ### [RULE-502-03] 光束法平差舒爾補稀疏消去指令 (Bundle Adjustment Schur Complement Directive)
 - **合約等級**: `STRATEGIC_DIRECTIVE`

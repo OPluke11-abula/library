@@ -33,7 +33,23 @@ jobs:
               if not item.get("expect_abstain"): continue
               q=item["query"]
               for mode in ("dense_only","bm25_only","hybrid_rrf"):
-                  a=engine.search(query=q,lang=item["target_lang"],mode=mode,top_k_init=30,top_k_final=5,expand_dag=True)
+                  frames=[]
+                  def trace(frame,event,arg):
+                      if frame.f_code is engine.search.__func__.__code__ and event=="return":
+                          z=frame.f_locals
+                          keys=("query","mode","oov_count","oov_ratio","multi_cov","top_maxsim","top_bm25","confidence_score","low_confidence_abstain","reflection_triggered")
+                          frames.append({k:z.get(k) for k in keys})
+                      return trace
+                  sys.settrace(trace)
+                  try:
+                      a=engine.search(query=q,lang=item["target_lang"],mode=mode,top_k_init=30,top_k_final=5,expand_dag=True)
+                  finally:
+                      sys.settrace(None)
+                  print("EXACT_TRACE",item["id"],mode,json.dumps(frames,ensure_ascii=False))
+                  for z in frames:
+                      if z["oov_ratio"] is not None:
+                          pred=(z["oov_ratio"]>=0.45 and z["multi_cov"]<0.35) or (z["top_maxsim"]<0.22 and z["top_bm25"]<15.0)
+                          assert pred==z["low_confidence_abstain"],z
                   top=a["hits"][0] if a["hits"] else {}
                   cid=top.get("chunk_id")
                   toks=list(dict.fromkeys(t for t in r.tokenize_bilingual(q,is_query=True,expand_bilingual_bridges=False) if len(t)>=2))

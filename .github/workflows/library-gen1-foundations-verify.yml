@@ -1,0 +1,168 @@
+name: Library GEN 1.0 reference and risk verification
+on:
+  push:
+    branches:
+      - library-gen1/reference-risk-verify-20261209
+permissions:
+  contents: read
+jobs:
+  rebuild:
+    if: github.ref == 'refs/heads/library-gen1/reference-risk-verify-20261209'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      report_commit: ${{ steps.persist.outputs.commit }}
+    steps:
+      - name: Check out exact verification branch revision
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Regenerate and verify reports without changing corpus
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git diff --name-only 526beca54a45632687591e3579f26b50a59b4714 HEAD)" = ".github/workflows/library-gen1-foundations-verify.yml"
+          test -z "$(git status --porcelain)"
+          python scripts/validate_library.py
+          python scripts/library_rag.py build
+          python scripts/library_rag.py benchmark
+          python scripts/library_rag.py verify
+          python -m unittest -v tests/test_provenance_regression.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("reports")
+          i = json.loads((p / "library_integrity.json").read_text())
+          r = json.loads((p / "library_rag_index.json").read_text())
+          b = json.loads((p / "library_rag_benchmark.json").read_text())
+          assert i["status"] == "PASS"
+          assert i["corpus_sha256"] == r["summary"]["corpus_sha256"] == b["corpus_sha256"]
+          for obj in (i, r["summary"], b):
+              assert obj["corpus_source_commit_sha"] == "526beca54a45632687591e3579f26b50a59b4714"
+              assert obj["corpus_working_tree_dirty"] is False
+          print("REPORT_PROVENANCE_VERIFIED", i["corpus_sha256"])
+          PY
+      - name: Commit generated reports only to isolated branch
+        id: persist
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin refs/heads/library-gen1/reference-risk-verify-20261209 | cut -f1)" = "$GITHUB_SHA"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- reports/library_integrity.json reports/library_rag_index.json reports/library_rag_benchmark.json
+          test "$(git diff --cached --name-only | wc -l)" -eq 3
+          git diff --cached --name-only
+          git commit -m "chore: regenerate exact LIB-301 and LIB-801 corpus reports"
+          git push origin HEAD:refs/heads/library-gen1/reference-risk-verify-20261209
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          git rev-parse HEAD
+
+  site_retrieval:
+    needs: rebuild
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.rebuild.outputs.report_commit }}
+          fetch-depth: 0
+      - name: Verify exact corpus and eight targeted queries
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import subprocess
+          import sys
+          import json
+          sys.path.insert(0, "scripts")
+          import library_rag
+          paths = subprocess.check_output(["git","diff","--name-only","526beca54a45632687591e3579f26b50a59b4714","HEAD"], text=True).splitlines()
+          assert set(paths) == {".github/workflows/library-gen1-foundations-verify.yml", "reports/library_integrity.json", "reports/library_rag_index.json", "reports/library_rag_benchmark.json"}, paths
+          e = library_rag.LibraryGraphRAGEngine(library_rag.ROOT)
+          e.build_index(save_json=False)
+          cases = [
+              ("zh","目標量 獨立參考 共同誤差 評估有效性","LIB-301","Estimand, Independent Reference"),
+              ("en","estimand independent reference shared systematic error evaluation validity","LIB-301","Estimand, Independent Reference"),
+              ("zh","固定分組 表示資訊損失 多對一 零一錯誤下界","LIB-301","Representation Loss"),
+              ("en","fixed-group error floor one label per voxel oracle representation loss","LIB-301","Representation Loss"),
+              ("zh","量測溯源 公差 防護帶 消費者風險","LIB-801","Metrological Traceability"),
+              ("en","metrological traceability tolerance guard bands consumer risk","LIB-801","Metrological Traceability"),
+              ("zh","選擇性預測 風險覆蓋率 條件保證 拒答","LIB-801","Selective Prediction"),
+              ("en","selective prediction risk coverage conditional noncoverage abstention","LIB-801","Selective Prediction"),
+          ]
+          failures = []
+          for lang,q,lib,section in cases:
+              r=e.search(query=q,lang=lang,top_k_final=5)
+              rank=next((i+1 for i,h in enumerate(r["hits"]) if h["call_number"]==lib and section in h["breadcrumb"]),None)
+              print("TARGET_QUERY",lang,lib,section,"rank",rank,"abstain",r["low_confidence_abstain"])
+              if rank is None or r["low_confidence_abstain"]: failures.append(q)
+          assert not failures,failures
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Install locked dependencies and browser
+        working-directory: site
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Full existing site regression
+        working-directory: site
+        run: |
+          npm run verify-paths
+          npm run build
+          npm test
+      - name: Verify new bilingual sections on desktop mobile tablet
+        working-directory: site
+        run: |
+          set -euo pipefail
+          npm run preview -- --host 127.0.0.1 > /tmp/library-preview.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4321/library/zh/notes/lib-301/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch();
+          try {
+            for(const [device,width,height] of [['desktop',1440,900],['mobile',390,844],['tablet-portrait',768,1024],['tablet-landscape',1024,768]]) {
+              for(const lang of ['zh','en']) {
+                for(const [lib,titles] of [['301',['Estimand, Independent Reference','Representation Loss']],['801',['Metrological Traceability','Selective Prediction']]]) {
+                  const page=await browser.newPage({viewport:{width,height}});
+                  const response=await page.goto('http://127.0.0.1:4321/library/'+lang+'/notes/lib-'+lib+'/');
+                  assert.equal(response.status(),200);
+                  const details=page.locator('#research-details');
+                  if(await details.count()) await details.evaluate(e=>{if(e.tagName==='DETAILS') e.open=true;});
+                  for(const t of titles){
+                    const h=page.getByRole('heading',{name:new RegExp(t)});
+                    assert.equal(await h.count(),1);
+                    await h.scrollIntoViewIfNeeded();
+                    const x=await h.evaluate(h=>{
+                      const block=[];
+                      for(let e=h.nextElementSibling;e&&!/^H[1-3]$/.test(e.tagName);e=e.nextElementSibling) block.push(e);
+                      return {visible:!!h.getClientRects().length,math:block.reduce((n,e)=>n+e.querySelectorAll('.katex').length,0),overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth,errors:document.querySelectorAll('.katex-error').length,h1:document.querySelectorAll('h1').length};
+                    });
+                    assert.ok(x.visible);assert.ok(x.math>=3);assert.equal(x.overflow,false);assert.equal(x.errors,0);assert.equal(x.h1,1);
+                    console.log('TARGET_RENDER_PASS',device,lang,lib,t,JSON.stringify(x));
+                  }
+                  await page.close();
+                }
+              }
+            }
+          } finally {await browser.close();}
+          JS

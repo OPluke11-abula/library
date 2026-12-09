@@ -1,0 +1,44 @@
+name: Library GEN1 bounded abstention diagnostic
+on:
+  push:
+    branches:
+      - library-gen1/reference-risk-diagnosis-20261209
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Compare the unchanged retrieval engine against both corpora
+        shell: bash
+        run: |
+          set -euo pipefail
+          git worktree add --detach /tmp/library-base 80f27ed0178e8cd562c4875ac242919f5743ad82
+          git worktree add --detach /tmp/library-candidate 526beca54a45632687591e3579f26b50a59b4714
+          for root in /tmp/library-base /tmp/library-candidate; do
+            ROOT_PATH="$root" python - <<'PY'
+          import json,os,sys
+          from pathlib import Path
+          root=Path(os.environ["ROOT_PATH"])
+          sys.path.insert(0,str(root/"scripts"))
+          import library_rag as r
+          engine=r.LibraryGraphRAGEngine(root)
+          engine.build_index(save_json=False)
+          print("CORPUS",root,len(engine.chunks))
+          for item in json.loads((root/"tests/holdout_rag_benchmark.json").read_text())["queries"]:
+              if not item.get("expect_abstain"): continue
+              q=item["query"]
+              for mode in ("dense_only","bm25_only","hybrid_rrf"):
+                  a=engine.search(query=q,lang=item["target_lang"],mode=mode,top_k_init=30,top_k_final=5,expand_dag=True)
+                  top=a["hits"][0] if a["hits"] else {}
+                  cid=top.get("chunk_id")
+                  toks=list(dict.fromkeys(t for t in r.tokenize_bilingual(q,is_query=True,expand_bilingual_bridges=False) if len(t)>=2))
+                  matched=[t for t in toks if cid in engine.doc_tokens and t in engine.doc_tokens[cid]]
+                  oov=[t for t in toks if not engine.df.get(t)]
+                  print("DIAGNOSTIC",json.dumps({"id":item["id"],"mode":mode,"abstain":a["low_confidence_abstain"],"confidence":a["confidence_score"],"reflection":a.get("reflection_triggered"),"top":{k:top.get(k) for k in ("chunk_id","call_number","breadcrumb","bm25_score","dense_cosine")},"token_count":len(toks),"matched":matched,"oov":oov},ensure_ascii=False))
+          PY
+          done

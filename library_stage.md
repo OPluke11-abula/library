@@ -341,7 +341,7 @@
 | ID | 優先級／影響範圍 | 現況與證據 | 完成／重開條件 |
 | --- | --- | --- | --- |
 | LG-01 | P0 全庫庫存、來源與歷史義務 | PARTIAL；32 卷、64 雙語檔及實際 tree 已盤點；尚未逐項核對全部 frontmatter、DAG、來源與歷史未結義務。 | 完成所需 metadata 與舊義務核對，記錄不可讀原件及影響。 |
-| LG-02 | P0 LIB-502 雙目可識別性、度量與不確定性 | REMOTE_DELIVERED / LOCAL_SYNC_BLOCKED；PR #41、合併提交 `1dc4b0029433a0be21016e966b7823e6aa062a35`；證據見下。 | 遠端交付已核對；Pages 部署結果及雙庫同步仍需讀回。科學內容僅在新證據、重大錯誤或需求變動時重開。 |
+| LG-02 | P0 LIB-502 雙目可識別性、度量與不確定性 | REMOTE_DELIVERED / LOCAL_SYNC_BLOCKED；PR #41、合併提交 `1dc4b0029433a0be21016e966b7823e6aa062a35`；證據見下。 | 遠端交付已核對；Pages Workflow PASS；公開網站實際 HTTP 讀回及雙庫同步仍需核對。科學內容僅在新證據、重大錯誤或需求變動時重開。 |
 | LG-03 | P0 LIB-101/102/104 等可觀測性、可識別性 | OPEN；LIB-502 已提供雙目特例，尚未建立跨領域適用條件與反例。 | 來源核對、形式定義、反例、雙語及必要檢索驗證。 |
 | LG-04 | P0 LIB-301/503/801 等目標量、獨立真值與評估 | OPEN；標註政策、抽樣單位、資料洩漏及量測參考需區分。 | 可追溯方法、反例、統計與工程適用邊界，雙語及必要驗證。 |
 | LG-05 | P0 LIB-903/904/905/907 科研方法、歷史案例 | OPEN；通用方法保留，專案歷史案例與現行決策需隔離。 | 查核來源與當時適用條件；不得以歷史案例當現行決策。 |
@@ -356,7 +356,7 @@
 - [PR #41](https://github.com/OPluke11-abula/library/pull/41)：兩份雙語典籍與三份生成報告。候選 tree `130331b8fd70a4585428092d71afa22f22214f8c` 與合併 tree 完全一致；語料來源提交 `39927b21cc6aa8f097cf453bb62d633b87d7784a`，Canonical LF corpus SHA-256 `953aedba841bb373aed5a1f87a1c46ea9a3112925fcb783b93151f02f146c3c7`。
 - [生成報告 CI](https://github.com/OPluke11-abula/library/actions/runs/48108043961)、[PR integrity CI](https://github.com/OPluke11-abula/library/actions/runs/48108464771)、[Main integrity CI](https://github.com/OPluke11-abula/library/actions/runs/48318093949) PASS；6/6 provenance、11 項 integrity、既有 16 題 Golden 與 32 題 Holdout，混合檢索品質指標未退步。
 - [隔離網站與檢索驗證](https://github.com/OPluke11-abula/library/actions/runs/48108875774)：4/4 定向檢索 rank 1、53/53 既有回歸、8/8 雙語 Chromium viewport（桌機、手機、平板直橫向）及 build/paths PASS；非實體裝置驗收。隔離 workflow 不在 Main。未變更 Mermaid 區塊，未單獨重生成其快取。
-- [Main Pages 部署](https://github.com/OPluke11-abula/library/actions/runs/48318093980) 截至寫入本紀錄前仍待確認最終狀態。Windows 本機與 OneDrive HEAD / clean status 未驗證；禁止破壞性同步。
+- [Main Pages 部署](https://github.com/OPluke11-abula/library/actions/runs/48318093980) 遠端 Workflow 已完成，conclusion = success（公開網站的實際 HTTP 讀回未執行）。Windows 本機與 OneDrive HEAD / clean status 未驗證；禁止破壞性同步。
 
 ### 7.2 後續有界維護
 

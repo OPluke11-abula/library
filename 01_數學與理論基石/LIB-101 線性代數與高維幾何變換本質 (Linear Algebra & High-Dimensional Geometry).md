@@ -90,6 +90,29 @@ $$\min_{\text{rank}(B) \le k} \|A - B\|_2 = \|A - A_k\|_2 = \sigma_{k+1}$$
 
 **推論 (LoRA 的理論閉環)**：大語言模型預訓練權重更新矩陣 $\Delta W$ 具有極強的「本質低內在維度 (Low Intrinsic Dimension)」。因此將 $\Delta W$ 分解為 $B \cdot A$（其中 $B \in \mathbb{R}^{d \times r}, A \in \mathbb{R}^{r \times k}, r \ll \min(d, k)$），在 Eckart-Young 定理下幾乎不會損失核心表現力，卻將參數量降低了幾個數量級！
 
+### 4. 任務可識別性、零空間與數值穩定性 (Task Identifiability, Null Space & Conditioning)
+
+`[DERIVATION]` 設無雜訊線性觀測 $y=J\theta$、任務量 $q=G\theta$，其中 $J\in\mathbb{R}^{m\times n}$、$G\in\mathbb{R}^{k\times n}$ 固定，且參數可取整個 $\mathbb{R}^n$。任務量能由觀測唯一確定的充要條件為
+
+$$\ker J\subseteq\ker G \quad\Longleftrightarrow\quad \operatorname{row}(G)\subseteq\operatorname{row}(J) \quad\Longleftrightarrow\quad G=GJ^\dagger J.$$
+
+證明：相同觀測的兩個狀態之差 $v$ 滿足 $Jv=0$；兩者任務量相同當且僅當 $Gv=0$。行空間等價性來自零空間的正交補；$J^\dagger$ 是 Moore–Penrose 偽逆，$J^\dagger J$ 為行空間正交投影。因此條件成立時 $q=GJ^\dagger y$，即使完整 $\theta$ 不唯一也可以確定任務量。
+
+**解析反例**：若 $J=[1,0]$，則任意 $\theta=(a,b)^T$ 的觀測僅為 $a$。取 $G=[1,0]$ 可識別 $a$；取 $G=[0,1]$ 則 $b$ 不可識別。令 $J_\epsilon=\operatorname{diag}(1,\epsilon)$，$\epsilon>0$ 時完整狀態可識別，但第二方向觀測誤差 $\delta$ 會放大為 $\delta/\epsilon$。可識別不等於穩定估計。
+
+對 $y=J\theta+\eta$、固定 $J,G$ 與零均值雜訊協方差 $\Sigma$，使用上述線性估計器且滿足零空間條件時：
+
+$$\operatorname{Cov}(\hat q)=GJ^\dagger\Sigma(J^\dagger)^TG^T.$$
+
+此式不是任意估計器的最小方差保證；異方差下可另比較加權最小平方法。以奇異值診斷近退化時須先考慮單位、參數尺度及雜訊模型，不能使用不帶條件的固定特徵值門檻。
+
+`[SAFETY_BOUND]` 非線性模型 $y=h(\theta)$、$q=g(\theta)$ 的 Jacobian 僅提供指定線性化點的**一階**判準，不保證全域唯一性、有限雜訊精度或模型正確；例如 $h(t)=t^2$ 在 $t=0$ 的一階導數為零，仍可能由精確觀測確定 $q=t^2$，但一般不能區分正負 $t$。對受約束可行域須直接檢查觀測等價類，不可無條件套用全空間零空間判準。動態系統的可觀測性需指定狀態轉移、量測與時間窗；它不是單一影格參數可識別性的同義詞。
+
+應用於感測融合、工業剛體配準、機器人狀態估計、逆問題與模型參數：整體殘差較小不保證任務關鍵尺寸或姿態較正確；以獨立任務參考及量測不確定性檢驗，而非以配準自身殘差作真值。
+
+來源：MIT OpenCourseWare 18.06 (2010), [Lecture 10: Four Fundamental Subspaces](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-10-the-four-fundamental-subspaces/index.html) and [Lecture 14: Orthogonal Vectors and Subspaces](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-14-orthogonal-vectors-and-subspaces/)（2026-12-09 查核）；上式任務判準與例子為既有線性代數直接推導，非新定理或實驗。
+
+
 ---
 
 ## 三、⚙️ 計算機體系結構與硬體微架構映射

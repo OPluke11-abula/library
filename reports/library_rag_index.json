@@ -2,17 +2,17 @@
   "summary": {
     "provenance_version": "2.0",
     "generation_mode": "clean_committed_corpus",
-    "git_commit_sha": "39927b21cc6aa8f097cf453bb62d633b87d7784a",
-    "corpus_source_commit_sha": "39927b21cc6aa8f097cf453bb62d633b87d7784a",
+    "git_commit_sha": "776f85148c344fda14f6ee05cabb7366cc4d7cbf",
+    "corpus_source_commit_sha": "776f85148c344fda14f6ee05cabb7366cc4d7cbf",
     "corpus_working_tree_dirty": false,
-    "corpus_sha256": "953aedba841bb373aed5a1f87a1c46ea9a3112925fcb783b93151f02f146c3c7",
+    "corpus_sha256": "0d3dea6bb643fd2d02cb3768bdc69c98a000f2fd81dd7a97ad0190980cca76be",
     "volumes_indexed": 32,
     "bilingual_files_indexed": 64,
     "parent_sections_count": 522,
-    "child_chunks_count": 1076,
+    "child_chunks_count": 1082,
     "rules_indexed_zh": 130,
     "rules_indexed_en": 130,
-    "avg_chunk_tokens": 425.3
+    "avg_chunk_tokens": 426.4
   },
   "dag_prerequisites": {
     "LIB-000": [],
@@ -1346,6 +1346,20 @@
       ],
       "epistemic_weight": 1.0
     },
+    "LIB-101:zh:S03:C04": {
+      "call_number": "LIB-101",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：譜定理、SVD 與低秩逼近",
+      "section_h3": "4. 任務可識別性、零空間與數值穩定性 (Task Identifiability, Null Space & Conditioning)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
     "LIB-101:zh:S04:C00": {
       "call_number": "LIB-101",
       "lang": "zh",
@@ -1535,6 +1549,20 @@
       "evidence_tags": [],
       "epistemic_weight": 1.0
     },
+    "LIB-101:en:S03:C05": {
+      "call_number": "LIB-101",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "5. Task Identifiability, Null Space & Conditioning",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
     "LIB-101:en:S04:C00": {
       "call_number": "LIB-101",
       "lang": "en",
@@ -1721,6 +1749,34 @@
       "evidence_tags": [
         "DERIVATION",
         "LITERATURE_RESULT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-102:zh:S03:C04": {
+      "call_number": "LIB-102",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：夏農熵、KL 散度、Fisher 資訊矩陣與變分證據下界 (ELBO)",
+      "section_h3": "4. 資料處理不等式與量測資訊 (Data Processing Inequality & Measurement Information)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-102:zh:S03:C05": {
+      "call_number": "LIB-102",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：夏農熵、KL 散度、Fisher 資訊矩陣與變分證據下界 (ELBO)",
+      "section_h3": "5. 機率抽樣與模型輔助差值估計 (Probability Sampling & Model-Assisted Difference Estimation)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
       ],
       "epistemic_weight": 1.0
     },
@@ -1935,6 +1991,34 @@
       "evidence_tags": [
         "DERIVATION",
         "LITERATURE_RESULT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-102:en:S03:C04": {
+      "call_number": "LIB-102",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "4. Data Processing Inequality & Measurement Information",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-102:en:S03:C05": {
+      "call_number": "LIB-102",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "5. Probability Sampling & Model-Assisted Difference Estimation",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
       ],
       "epistemic_weight": 1.0
     },

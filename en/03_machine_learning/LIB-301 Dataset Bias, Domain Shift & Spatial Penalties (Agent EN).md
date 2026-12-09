@@ -76,6 +76,33 @@ $$\Omega_{\text{spatial}}(x, \hat{y}) = \mathbb{I}(\hat{y} = 1 \land y = 7) \cdo
 3. **Inverted Dropout & `EarlyStopping(restore_best_weights=True)` Guardrail** `[SAFETY_BOUND]`:
    Inverted Dropout scales active training units by $\frac{1}{1-p}$ to break feature co-adaptation while preserving test-time expectation. When training with `EarlyStopping(patience=P)`, terminating at epoch $t^* + P$ without state rollback retains weights that have overfitted for $P$ epochs past optimal validation epoch $t^*$; pipelines MUST enforce `restore_best_weights=True`.
 
+### 5. Estimand, Independent Reference & Evaluation Validity
+
+`[FACT]` Define the estimand, population, units, spatial/temporal scope, and annotation policy before choosing metrics. Olofsson et al. (2014) distinguish sampling, reference interpretation, and statistical analysis for land-change assessment, accounting for reference errors and estimating area and uncertainty using an appropriate sampling design. Dataset annotations are not automatically physical truth.
+
+`[DERIVATION]` Let $Y$ be the true target, $R=Y+e_r$ an available reference (scalar additive model with matching units), and $M=Y+e_m$ the model estimate. Then
+
+$$\mathbb E[(M-R)^2]=\mathbb E[e_m^2]+\mathbb E[e_r^2]-2\mathbb E[e_me_r].$$
+
+Shared systematic errors can make the discrepancy zero while both estimates miss the target. If $e_m=e_r=2$ mm, model-to-reference RMSE is zero but model-to-target RMSE is 2 mm. This is an analytic counterexample, not an experiment. Other models or same-sensor repeats do not automatically supply independent references. Independence here is a research-design requirement to control shared errors and circular validation, not a claim that all residuals are statistically independent.
+
+`[SAFETY_BOUND]` Distinguish image-discernible annotation-eligible counts, physical inventory, area, and dimensions. Align annotation policy, occlusion, timing, calibration, and reference uncertainty with the target. Split data by appropriate independent scenes, objects, sessions, or parts; avoid overlapping patches, views of the same object, and repeated measurements across training/calibration/test. Respect cluster sampling instead of treating all pixels as independent. Separate targeted review from population inference (LIB-102); report omissions, false detections, subgroup performance, intervals, and cost on fixed evaluation support.
+
+Source: Olofsson et al. (2014), DOI [10.1016/j.rse.2014.02.015](https://doi.org/10.1016/j.rse.2014.02.015) (author-affiliated SUNY abstract checked 2026-12-09; publisher full text not accessed). The equation is a direct algebraic expansion.
+
+### 6. Representation Loss & Fixed-Group Error Floor
+
+`[DERIVATION]` For a fixed set of $N>0$ original points or pixels with reference classes, partition them into disjoint exhaustive nonempty groups $v$, with exactly one output label $\hat c_v$ per group. Let $n_{vc}$ count reference class $c$ within group $v$. Pointwise zero-one error decomposes as
+
+$$E=1-\frac{\sum_v\max_c n_{vc}}{N}+\frac{\sum_v(\max_c n_{vc}-n_{v,\hat c_v})}{N}.$$
+
+The first term is the oracle minimum error imposed by this fixed one-label mapping; the second is excess prediction error relative to that oracle. Both are nonnegative. In a group with three A and one B, predicting A still errs on 1/4; predicting B errs on 3/4, including excess 2/4. This is a direct counting identity for a fixed partition.
+
+`[SAFETY_BOUND]` The floor applies only to the specified hard mapping, complete reference, one-label-per-group output, and zero-one error. It is not an mIoU bound or a universal limit of neural or voxel architectures. If a decoder uses original positions, overlap, multiple views, or voting to emit distinct pointwise labels, model its actual final mapping. The oracle uses reference labels for predeclared diagnostics only; never tune representatives or parameters on test truth then claim independent evaluation. For raw point IDs, representative selection, permutation sensitivity, and native inference, control support, weights, and evaluation units; report repeated seeds, latency, memory, and mature baselines. Order sensitivity is not an observed physical failure.
+
+Source: direct mathematical derivation from finite groups and zero-one loss, not a new algorithm or scientific experiment; applicable to point-cloud representatives, image blocks, and other many-to-one output mappings.
+
+
 ---
 
 ## 3. Production Domain Adaptation Contract

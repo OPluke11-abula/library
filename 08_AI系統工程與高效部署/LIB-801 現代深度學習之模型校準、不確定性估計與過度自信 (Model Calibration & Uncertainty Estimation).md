@@ -108,6 +108,32 @@ $$\mathbb{P}\left(Y_{\text{test}} \in \mathcal{C}(X_{\text{test}})\right) \ge 1 
 在 2026 年新一代代理人架構探索中（如 TypeSafe AI 提出的 Jev，詳見 [[LIB-704 雙進程神經代理人：S1 非自迴歸型態決策引擎 (Jev) 與字節級介面反射模型 (CUA-S1) 深度解剖 (Dual-Process Neural Agent - S1 Non-Autoregressive Typed Decision Engine (Jev) & Byte-Level Interface Reflex Model (CUA-S1))]]）：
 - **公開文獻陳述 [FACT]**：TypeSafe AI 公開將 RLCD (Reinforcement Learning for Calibrated Decisions) 描述為一種旨在為 Jev 生成校準決策與機率的訓練方法。
 - **未公開實作細節 [OPEN_QUESTION]**：在引述的官方資料中，其確切的獎勵函數、評分規則（Scoring Rule）、校準目標、損失函數形式以及策略梯度實作均未公開發表；如何在強化學習策略梯度中直接聯合最佳化具有離散、非平滑分箱特性的 ECE，在學界與產業界仍屬開放性研究挑戰。
+
+### 7. 量測溯源、決策公差與防護帶 (Metrological Traceability, Tolerance & Guard Bands)
+
+`[FACT]` NIST 依 VIM 2.41 指出，量測溯源性屬於量測結果，需有文件化、不中斷的校正鏈與各環節不確定性；儀器有校正證書不等於每次量測結果具溯源性或適合特定公差。重複性（repeatability）是指定重測條件下的精密程度，不能排除固定偏差。定義被測量、單位、參考、校正與不確定性預算，並按任務容許誤差檢查參考是否適用。
+
+`[DERIVATION]` 設真實任務量 $q$、符合規格集合 $C$、觀測 $x$ 對應非空可行狀態集 $S(x)$，任務映射 $q(\theta)$。若真實狀態確在 $S(x)$，則 $q(S(x))\subseteq C$ 才能保證所有可行狀態均符合；$q(S(x))\cap C=\varnothing$ 保證均不符合；其餘需拒答／重測才能避免未證實的二元決策。這是集合包含的邏輯判準，非新演算法；機率覆蓋集合不能當作確定包含真實狀態。
+
+JCGM 106:2012 §8.3.2 的 guarded acceptance：單側上限 $T_U$ 與接受限 $A_U=T_U-w$，其中 $w>0$ 為防護帶。例：$T_U=10.00$ mm、事先依決策風險設定 $w=0.10$ mm，則 $A_U=9.90$ mm；量測 9.95 mm 不通過此接受規則，但不能據此證明物件實際不合格。可設重測區。$w$ 須依量測模型、風險及成本訂定，並非固定通用值。
+
+令 $D$ 為決策（接受／拒絕／重測），$F$ 為不符合事件。JCGM §9.3 的全局消費者風險是 $P(F,D=\mathrm{accept})$；特定已接受量測值的風險為 $P(F\mid x)$。已接受群體的錯誤率 $P(F\mid D=\mathrm{accept})$ 又是不同分母，三者不可混用。全局生產者風險為 $P(F^c,D=\mathrm{reject})$。加入重測時須另報重測率及時間。
+
+來源：[NIST Metrological Traceability FAQ §5.1.1–5.1.7](https://www.nist.gov/metrology/metrological-traceability)、[JCGM 106:2012 §8.3.2、§9.3–9.5](https://www.bipm.org/en/doi/10.59161/JCGM106-2012)（2026-12-09 查核官方原文及印刷頁 21、25 圖文）。
+
+### 8. 選擇性預測、風險覆蓋率與條件保證 (Selective Prediction, Risk-Coverage & Conditional Guarantees)
+
+`[DERIVATION]` 設預測器 $f$、選擇函數 $a(X)\in\{0,1\}$、有界損失 $\ell\in[0,1]$。選擇覆蓋率 $c=\mathbb E[a(X)]$；當 $c>0$ 時，接受樣本風險為
+
+$$R_{\mathrm{sel}}=\frac{\mathbb E[a(X)\ell(f(X),Y)]}{c}.$$
+
+它和共形預測的集合覆蓋率 $P(Y\in\mathcal C(X))$ 不同。若僅知邊際失覆事件 $B$ 滿足 $P(B)\le\alpha$，則 $P(B\mid a=1)\le\min(1,\alpha/c)$；無法直接得出條件錯誤率為 $\alpha$。例：100 個等機率案例有 5 個集合失覆，若恰好接受這 5 個，邊際覆蓋仍為 95%，接受群體失覆率卻為 100%。此為解析反例，非共形方法的實測表現。即使集合包含真值，從多元素集合選一個標籤仍可能錯誤。
+
+`[SAFETY_BOUND]` 於固定獨立測試集報告風險—覆蓋率曲線、實際接受數、拒答／重測成本、分組風險與不確定性；覆蓋率為零時條件風險未定義，不得標成零錯誤。比較相同接受覆蓋率或同等審查預算，保留漏檢及被拒答樣本的分母。閾值於校準集選定，不能用測試標籤事後調整。部署分布漂移與群聚相關性需重新評估；此處沒有宣稱自動取得任務安全保證。
+
+來源：El-Yaniv & Wiener (2010), [On the Foundations of Noise-free Selective Classification](https://jmlr.csail.mit.edu/papers/v11/el-yaniv10a.html), Definition 2（2026-12-09 查核原文印刷頁 1607）；條件機率界及反例為直接推導，未將該文無雜訊學習定理推廣至任意有雜訊部署。
+
+
 ---
 
 ## 三、⚙️ 計算機體系結構與硬體微架構映射：Log-Sum-Exp 數值防下溢

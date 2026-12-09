@@ -1287,30 +1287,54 @@ class LibraryGraphRAGEngine:
     ) -> Dict[str, Any]:
         """
         Cache-Augmented Generation (CAG) Static KV-Cache Bundle Compiler ([RULE-603-03]).
-        Topologically orders the transitive prerequisite subgraph and computes exact
-        KV-Cache HBM footprint (Llama-3-8B GQA FP16 reference) to decide CAG vs. Dynamic RAG.
+        Topologically orders prerequisite text and estimates KV-cache size using
+        lexical tokens and a Llama-3-8B GQA FP16 reference. No model cache is
+        materialized; routing is a heuristic, not a context-fit guarantee.
         """
         if not self.chunks:
             self.build_index(save_json=False)
 
-        topo_order = self.get_transitive_subgraph(target_call_numbers)
+        if lang not in ("zh", "en"):
+            raise ValueError("CAG lang must be 'zh' or 'en'.")
+        if mode not in ("compact", "full"):
+            raise ValueError("CAG mode must be 'compact' or 'full'.")
+        if not isinstance(target_call_numbers, list) or not target_call_numbers:
+            raise ValueError("CAG requires a non-empty list of call numbers.")
+        if any(not isinstance(c, str) or not re.fullmatch(r"LIB-\d{3}", c.upper()) for c in target_call_numbers):
+            raise ValueError("CAG call numbers must be LIB-xxx strings.")
+        targets = [c.upper() for c in target_call_numbers]
+        unknown = sorted(set(targets) - set(self.dag_prereqs))
+        if unknown:
+            raise ValueError("Unknown CAG call numbers: " + ", ".join(unknown))
+        topo_order = self.get_transitive_subgraph(targets)
+        if not set(targets).issubset(topo_order) or not topo_order:
+            raise ValueError("CAG prerequisite closure is incomplete.")
+        available = set(topo_order)
+        positions = {c: i for i, c in enumerate(topo_order)}
+        if any(p not in available or positions[p] >= positions[c] for c in topo_order for p in self.dag_prereqs[c]):
+            raise ValueError("CAG prerequisite closure is invalid or cyclic.")
         bundle_sections: List[str] = []
         for cnum in topo_order:
+            fpath = self.volume_files.get((cnum, lang))
+            if not fpath or not fpath.is_file():
+                raise ValueError(f"Missing CAG source: {cnum} ({lang}).")
             vtitle = self.volume_titles.get((cnum, lang), cnum)
             if mode == "compact":
                 rules = self.volume_rules.get((cnum, lang), [])
+                if not rules:
+                    raise ValueError(f"Missing compact CAG rules: {cnum} ({lang}).")
                 rules_text = "\n\n".join(
                     f"### [{r['rule_id']}] ({r['contract_level']}) {r['title']}\n{r['summary']}"
                     for r in rules
                 )
                 bundle_sections.append(f"## {cnum}: {vtitle}\n{rules_text}")
             else:
-                fpath = self.volume_files.get((cnum, lang))
-                if fpath and fpath.exists():
-                    bundle_sections.append(fpath.read_text(encoding="utf-8"))
+                bundle_sections.append(fpath.read_text(encoding="utf-8"))
 
         compiled_text = "\n\n---\n\n".join(bundle_sections)
         approx_tokens = len(tokenize_bilingual(compiled_text))
+        if approx_tokens <= 0:
+            raise ValueError("CAG bundle is empty.")
 
         # Llama-3-8B GQA FP16 KV-Cache footprint: 2 * 32 layers * 8 kv_heads * 128 dim * 2 bytes = 131,072 bytes/token
         bytes_per_token = 2 * 32 * 8 * 128 * 2
@@ -1322,12 +1346,16 @@ class LibraryGraphRAGEngine:
         )
 
         return {
-            "target_call_numbers": [c.upper() for c in target_call_numbers],
+            "target_call_numbers": targets,
             "topological_subgraph_order": topo_order,
             "subgraph_volume_count": len(topo_order),
             "mode": mode,
             "lang": lang,
             "estimated_tokens": approx_tokens,
+            "token_count_method": "library_bilingual_lexical_heuristic_not_model_tokenizer",
+            "cache_materialized": False,
+            "routing_is_heuristic": True,
+            "bundle_scope": "rules_and_titles_only" if mode == "compact" else "source_documents",
             "llama3_8b_fp16_kv_cache_gb": round(kv_cache_gb, 4),
             "routing_recommendation": routing_recommendation,
             "compiled_bundle_preview": compiled_text[:1200] + ("..." if len(compiled_text) > 1200 else ""),
@@ -1789,7 +1817,7 @@ def run_mcp_stdio_server(engine: LibraryGraphRAGEngine) -> None:
                     if mode_val not in ("compact", "full"):
                         raise ValueError("Parameter 'mode' must be 'compact' or 'full'.")
                     out = engine.compile_cag_bundle(
-                        target_call_numbers=[str(x) for x in cnums],
+                        target_call_numbers=cnums,
                         lang=lang_val,
                         mode=mode_val,
                     )
@@ -1884,11 +1912,14 @@ def main() -> None:
         )
         print(json.dumps(res, ensure_ascii=False, indent=2))
     elif args.command == "compile-cag":
-        res = engine.compile_cag_bundle(
-            target_call_numbers=args.call_numbers,
-            lang=args.lang,
-            mode=args.mode,
-        )
+        try:
+            res = engine.compile_cag_bundle(
+                target_call_numbers=args.call_numbers,
+                lang=args.lang,
+                mode=args.mode,
+            )
+        except ValueError as exc:
+            cag_parser.error(str(exc))
         print(json.dumps(res, ensure_ascii=False, indent=2))
     elif args.command == "benchmark":
         rep = engine.run_golden_benchmark()

@@ -33,8 +33,8 @@
   - **Corpus Source Commit**：最後一次修改 `LIB-*.md` 知識本體的 Commit SHA（由 `git log -n 1 --pretty=format:%H -- :(glob)**/LIB-*.md` 取得；CI 設定 `fetch-depth: 0` 保留完整歷史，若處於 Shallow Boundary 或無法存取 Git 歷史則誠實標記 `UNKNOWN` 而絕不以未驗證 `HEAD` 冒充，固定記錄於三份報告之 `corpus_source_commit_sha`，同時以 `corpus_working_tree_dirty` 與 `+dirty` 後綴阻絕未提交狀態冒充已提交版）。
   - **Deterministic Corpus SHA-256 (Canonical LF Rule)**：以跨平台一致的 Canonical LF 規則計算全庫 64 份 `LIB-*.md` 語料雜湊——依 `(LIB-###, zh/en)` 排序讀取各檔原始位元組、僅於雜湊輸入緩衝區將 CRLF (`\r\n`) 正規化為 LF (`\n`)（不改寫磁碟原始檔案），再連同 POSIX 相對路徑與 `\n` 分隔符計算 SHA-256 並寫入 `reports/library_integrity.json`、`reports/library_rag_index.json` 與 `reports/library_rag_benchmark.json` 之 `corpus_sha256` 欄位供即時雜湊比對（確保 Windows CRLF 與 Linux LF 檢出得到相同雜湊，不於此檔硬編碼特定 SHA-256 值）。
 - **雙庫同步狀態**：2026-12-09 遠端 PR #41 已合併；本機開發倉與 OneDrive Obsidian 主庫的當前 HEAD 及乾淨狀態未能查證，零漂移同步 `BLOCKED / UNVERIFIED`（見 §7 LG-02）。歷史成功紀錄不構成現時證據。
-- **卷冊總數與結構對稱**：32 卷（繁體中文 32 卷，英文對齊 32 卷，共 64 份主體文件），所有 YAML Frontmatter、內文拓樸導航、標準證據標籤、權威參考文獻與代碼實作 100% 對齊。
-- **決策合約不變量**：精確維持 130 條 `RULE-xxx-xx` 不變量，ID、合約等級（Contract Level）與量化決策閾值在中英雙語 100% 對稱（0 重複、0 缺失、0 等級漂移）。
+- **卷冊總數與結構對稱**：32 卷（繁體中文 32 卷，英文對齊 32 卷，共 64 份主體文件），已通過自動化檢查所覆蓋之 Call Number、狀態有效性、內文拓樸導航、證據標籤、規則等級與程式語法等門檻；不代表所有科學敘述、外部來源及雙語實質內容已逐項驗證。2026-12-10 全館盤點另發現 module/category、更新日期及引用可追溯性缺口（§7.5）。
+- **決策合約不變量**：精確維持 130 條 `RULE-xxx-xx` 不變量，ID、合約等級（Contract Level）通過中英雙語一致性檢查（0 重複、0 缺失、0 等級漂移）；量化閾值之科學適用性及逐條語義一致性仍需人工查核。
 - **DAG 拓樸結構**：嚴格有向無環圖，Kahn 演算法拓樸排序與內文 `前置依賴`/`後續節點` 100% 驗證通過，零循環、零孤島、零失效鏈接。
 - **自動化驗證保證**：執行 `python scripts/validate_library.py`（涵蓋 11 項檢查，含強制內文導航、證據分類學覆蓋、文獻引證完整性與 AST 語法）每次實際執行並確認 Exit Code 為 `0` 才能宣稱通過。
 
@@ -340,14 +340,14 @@
 
 | ID | 優先級／影響範圍 | 現況與證據 | 完成／重開條件 |
 | --- | --- | --- | --- |
-| LG-01 | P0 全庫庫存、來源與歷史義務 | PARTIAL；32 卷、64 雙語檔及實際 tree 已盤點；尚未逐項核對全部 frontmatter、DAG、來源與歷史未結義務。 | 完成所需 metadata 與舊義務核對，記錄不可讀原件及影響。 |
+| LG-01 | P0 全庫庫存、來源與歷史義務 | PARTIAL；32 卷／64 檔 frontmatter、來源連結計數、DAG、規則與語料雜湊結構盤點完成；科學主張逐項原件核對及歷史義務收斂仍 PARTIAL，具體待辦見 §7.5。 | 完成所需 metadata 與舊義務核對，記錄不可讀原件及影響。 |
 | LG-02 | P0 LIB-502 雙目可識別性、度量與不確定性 | REMOTE_DELIVERED / LOCAL_SYNC_BLOCKED；PR #41、合併提交 `1dc4b0029433a0be21016e966b7823e6aa062a35`；證據見下。 | 遠端交付已核對；Pages Workflow PASS；公開網站實際 HTTP 讀回及雙庫同步仍需核對。科學內容僅在新證據、重大錯誤或需求變動時重開。 |
 | LG-03 | P0 LIB-101/102/104 等可觀測性、可識別性 | PARTIAL；已合併 PR #43 補入 LIB-101 任務可識別性、零空間與條件數適用邊界；動態系統與統計模型的一般可識別性尚需核對。 | 來源核對、形式定義、反例、雙語及必要檢索驗證。 |
-| LG-04 | P0 LIB-301/503/801 等目標量、獨立真值與評估 | PARTIAL；已合併 PR #43 補入 LIB-102；PR #44 候選補入 LIB-301/801 目標量、獨立參考、表示限制、量測溯源、公差及選擇性風險。完整歷史義務及其他卷冊適用性仍待核對。 | 可追溯方法、反例、統計與工程適用邊界，雙語及必要驗證。 |
+| LG-04 | P0 LIB-301/503/801 等目標量、獨立真值與評估 | PARTIAL；已合併 PR #43 補入 LIB-102；已合併 PR #44 補入 LIB-301/801 目標量、獨立參考、表示限制、量測溯源、公差及選擇性風險。完整歷史義務及其他卷冊適用性仍待核對。 | 可追溯方法、反例、統計與工程適用邊界，雙語及必要驗證。 |
 | LG-05 | P0 LIB-903/904/905/907 科研方法、歷史案例 | OPEN；通用方法保留，專案歷史案例與現行決策需隔離。 | 查核來源與當時適用條件；不得以歷史案例當現行決策。 |
-| LG-06 | P0 LIB-603／RAG/CAG 時效與檢索 | PARTIAL；既有雙套件基準未退步、LIB-502 定向查詢 4/4、LIB-101/102 定向查詢 6/6 rank 1；PR #44 八項定向查詢通過，修復候選恢復 4/4 拒答且無新增錯誤拒答；`snapshot_date` 取自 created，現有序列化索引未包含此欄，尚未證實排序缺陷。 | 核對 metadata 下游、CAG 與代表查詢；證實缺陷才最小修復。 |
+| LG-06 | P0 LIB-603／RAG/CAG 時效與檢索 | PARTIAL；既有雙套件基準未退步、LIB-502 定向查詢 4/4、LIB-101/102 定向查詢 6/6 rank 1；PR #44 已合併，八項定向查詢通過、拒答回歸修復；20 組 CAG 合法請求與 4 組不合法請求已重現，PR #45 候選修復輸入契約；`snapshot_date` 取自 created 且未進序列化索引，未證實排序缺陷。實際模型 KV cache 未執行。 | 核對 metadata 下游、CAG 與代表查詢；證實缺陷才最小修復。 |
 | LG-07 | P0 單一持久工作帳 | INITIALIZED；本節承接 LG-01–08，既有 roadmap 保留。 | 完成 LG-01 的歷史義務核對後確認單一帳本，不另造動態副本。 |
-| LG-08 | P1 雙目、點雲配準、遙測、小物件、資訊損失 | PARTIAL；PR #44 候選補入固定分組一標籤之零一錯誤下界（非 mIoU 或通用架構下界）；其餘按可重用價值與證據排序，無需硬湊新卷。 | 按個別受影響知識完成來源、雙語、驗證與交付。 |
+| LG-08 | P1 雙目、點雲配準、遙測、小物件、資訊損失 | PARTIAL；已合併 PR #44 補入固定分組一標籤之零一錯誤下界（非 mIoU 或通用架構下界）；其餘按可重用價值與證據排序，無需硬湊新卷。 | 按個別受影響知識完成來源、雙語、驗證與交付。 |
 
 ### 7.1 LIB-502 首批交付證據
 
@@ -378,3 +378,13 @@
 - [收窄候選](https://github.com/OPluke11-abula/library/actions/runs/48353251371) `d1d28c0e099d1a18722be817b72b40e39dcbce09`：僅於同語言 CJK 查詢含至少兩個互異、全未收錄的 ASCII 詞形且局部證據與既有綜合分數皆低時增設拒答。原有門檻、跨語言政策與語料保留；不是語義校準或普遍拒答保證。8/8 新測試、三模式 4/4 不可回答拒答、44 個既有可回答問題無新增錯誤拒答（dense 既有 1 例保留；hybrid/BM25 0），12 個額外探針通過，hybrid 既有品質指標未退步。該次報告 Git 寫回步驟 FAIL；[最終隔離重驗](https://github.com/OPluke11-abula/library/actions/runs/48353608688) 全部 PASS，確認僅 benchmark 報告有差異，其他兩份報告逐位元組不變；生成報告提交 `8c89ca6107c1d9b08ecf66ade97d4db3628505da`。
 - 新增 `tests/test_rag_abstention_regression.py` 並納入既有正式 CI；不是對特定問題的 denylist。若新語料真正支援既有不可回答題目，需先核對實質證據再修訂標籤。網站證據僅重用同一語料、相同網站程式與相同索引資料範圍的既有結果；實體裝置未驗證。
 - LG-01/03/04/05/06/07/08 尚有後續義務；§六具身智慧／推論時計算新卷評估、LIB-901/905/906 自動化消融腳本評估、雙庫初始化／同步規範保留。不可因本批交付或少量測試宣稱全館科學內容已驗證。D-project 私有來源與決策不入公開庫。
+
+### 7.5 全館基準盤點與 CAG 輸入契約（2026-12-10）
+
+**盤點基準**：Main `11d96a12a439ee5f1239fbf150c561a68d2f995a`、tree `d1e92f29ed715525931ee4f8233a6f1e83b2f540`；[全館唯讀盤點 #48355723253](https://github.com/OPluke11-abula/library/actions/runs/48355723253) 對 64 份原始文件逐檔解析 frontmatter、正文行數、標題、HTTP 連結與規則數，重建記憶體索引，驗證 32 節點 DAG（無環）、雙語 130 規則及 1090 chunks。語料 SHA-256 `f0e66152f158957927a26e57e99b270630670f272ea086d13a27bb3e2cf91170`。Main integrity [#48354223209](https://github.com/OPluke11-abula/library/actions/runs/48354223209) PASS。結構盤點不等於逐一讀完外部原件或科學敘述審查完畢。
+
+- **LG-01／LG-07**：64 檔狀態與規則數雙語一致；17 卷 module、18 卷 category 字串不同，4 對 created 日期不同（LIB-001/406/704/901）；60/64 缺 updated。created 可為各語言實際建立日期，不直接當錯誤；不以本輪日期覆蓋未核實的來源更新日。中文 134／英文 150 個按文件去重之 HTTP 連結計數；除 LIB-000 導覽外 14 份文件無 HTTP 連結（LIB-405/406 en；407/408/506/704 雙語；507/508/901/907 zh），不等於無文獻（可能為裸 DOI 或書目）。先查核相關原始來源與現有 metadata 語意，禁止為對稱而偽造歷史或補造引用。LG-01 科學原件全面核實仍 PARTIAL；§六三項歷史待辦逐項保留：具身智慧／推論時計算新卷評估、LIB-901/905/906 消融腳本評估、雙庫初始化／同步。僅在科學價值或實質需求支持時新增卷；既有實驗未授權不執行。§三歷史里程碑不得視為現行選題決策。
+- **LG-03／LG-04／LG-05／LG-08 P0 定向審查清單**：LIB-301 RULE-301-01 固定重建 MSE/Softmax 閾值不得當作捷徑或領域漂移的充分證據，L1 普通次梯度更新與精確稀疏化的差別；LIB-502 的 COLMAP 必要性絕對化；LIB-801 共形有限樣本分位數與高風險決策邊界；LIB-903 CRediT 與作者資格、零伺服器隱私保證；LIB-904 固定 Tensor Core/FP16 無條件 FPS 保證與生物辨識 HTER 保證；LIB-903/904/905/907 歷史研究例子與現行研究狀態區分。以上為具體文字風險／待原件核對項目，不宣稱其餘卷冊不存在問題。維持科學知識與專案選題分離，保留 3DGS 通用知識。
+- **LG-06 CAG**：盤點 5 個代表卷 × 2 語言 × 2 模式 = 20 組合法請求通過拓樸及非空估算；4 組不合法請求（未知卷、已知+未知、無效語言、無效模式）原實作靜默推薦或忽略。獨立基礎設施 [PR #45](https://github.com/OPluke11-abula/library/pull/45) 候選 `a1970666533a6be9742a4359a0ccb2fc8d67d651` 新增輸入、依賴閉包、來源與 compact 規則檢查，標示 lexical 估算、routing heuristic、bundle scope、cache_materialized=false；不修改語料及 RAG 搜尋演算法。初版正式 CI [#48356214408](https://github.com/OPluke11-abula/library/actions/runs/48356214408) 6/6 provenance、8/8 RAG、6/6 CAG（含 20 合法子案例、CLI/MCP 錯誤傳遞）、11 integrity PASS。CAG 真模型 tokenizer、KV cache 執行及成本未實測；compact 僅規則與標題，不代表收錄全部新知識。snapshot_date 未進序列化索引，尚未確認排序缺陷。
+- **LG-02／發布**：PR #44 合併 tree 已核對，Pages [#48354223160](https://github.com/OPluke11-abula/library/actions/runs/48354223160) 初次 build/upload PASS、部署找不到 artifact，單次重跑 build/upload PASS 但因同 run 有兩份同名 artifact 而部署 FAIL；不反覆重跑同 run，不刪除歷史 artifact 或修改權限。以後續 fresh Main run 及實際 HTTP 讀回為準。Windows 與 OneDrive 同步 BLOCKED。
+- **治理偏差**：PR #44 將 RAG 基礎設施修復與核心科學內容一併合併，違反 §四 P2 獨立 PR 要求；已交付內容與測試證據保留，不重寫歷史。自 PR #45 起復原科學批次與基礎設施獨立交付；本節盤點紀錄不是第二個動態帳本。LG-01–08 均保留，尚未全局結案。

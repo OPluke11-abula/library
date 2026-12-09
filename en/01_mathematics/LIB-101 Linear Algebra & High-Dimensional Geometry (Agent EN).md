@@ -77,6 +77,29 @@ In high dimensions ($d \gg 100$):
 2. **Orthogonality of Random Vectors**: Two independent random vectors drawn uniformly from the unit sphere $\mathbb{S}^{d-1}$ are almost surely orthogonal:
    $$\mathbb{E}[\langle u, v \rangle] = 0, \quad \text{Var}(\langle u, v \rangle) = \frac{1}{d} \xrightarrow{d \to \infty} 0$$
 
+### 5. Task Identifiability, Null Space & Conditioning
+
+`[DERIVATION]` For noiseless linear observations $y=J\theta$ and task quantity $q=G\theta$, let fixed matrices $J\in\mathbb{R}^{m\times n}$ and $G\in\mathbb{R}^{k\times n}$ act on the full parameter space $\mathbb{R}^n$. The task is uniquely determined by the observation if and only if
+
+$$\ker J\subseteq\ker G \quad\Longleftrightarrow\quad \operatorname{row}(G)\subseteq\operatorname{row}(J) \quad\Longleftrightarrow\quad G=GJ^\dagger J.$$
+
+Proof: the difference $v$ between two states with identical observations satisfies $Jv=0$; their task quantities coincide exactly when $Gv=0$. Row-space equivalence follows from orthogonal complements of null spaces. The Moore–Penrose pseudoinverse $J^\dagger$ gives the orthogonal row-space projection $J^\dagger J$. Thus $q=GJ^\dagger y$ under the condition, even if the full state is nonunique.
+
+**Analytic counterexamples:** with $J=[1,0]$, the observation of $\theta=(a,b)^T$ is only $a$. The task $G=[1,0]$ is identifiable; $G=[0,1]$ is not. For $J_\epsilon=\operatorname{diag}(1,\epsilon)$ with $\epsilon>0$, the full state is identifiable but a second-direction observation error $\delta$ is amplified to $\delta/\epsilon$. Identifiability is not stable estimation.
+
+For $y=J\theta+\eta$, fixed $J,G$, zero-mean noise covariance $\Sigma$, and the above linear estimator satisfying the null-space condition:
+
+$$\operatorname{Cov}(\hat q)=GJ^\dagger\Sigma(J^\dagger)^TG^T.$$
+
+This is not a minimum-variance guarantee among all estimators; compare weighted least squares for heteroscedastic noise. Interpret near-degeneracy singular values after accounting for units, parameter scaling, and the noise model, not an unconditional fixed eigenvalue threshold.
+
+`[SAFETY_BOUND]` Jacobians of nonlinear $y=h(\theta)$ and $q=g(\theta)$ give only a first-order criterion at the specified linearization point, not global uniqueness, finite-noise accuracy, or model validity. For example, $h(t)=t^2$ has zero derivative at $t=0$; exact observations still determine $q=t^2$, but generally cannot distinguish positive from negative $t$. For constrained feasible domains, examine observation equivalence classes directly instead of applying the full-space null-space criterion unconditionally. Dynamic-system observability requires specified state transitions, measurements, and a time window; it is not synonymous with single-frame parameter identifiability.
+
+Applications include sensor fusion, industrial rigid registration, robotic state estimation, inverse problems, and model parameters. Lower global residuals do not guarantee more accurate task-critical dimensions or poses; evaluate against independent task references and measurement uncertainty, not the registration residual itself as ground truth.
+
+Source: MIT 18.06 2025 Lecture 8–10 [Fundamental Subspaces](https://github.com/mitmath/1806/blob/master/README.md) (checked 2026-12-09). The task criterion and examples are direct derivations of established linear algebra, not a new theorem or experiment.
+
+
 ---
 
 ## 3. Production Matrix Operations & GPU GEMM Alignment

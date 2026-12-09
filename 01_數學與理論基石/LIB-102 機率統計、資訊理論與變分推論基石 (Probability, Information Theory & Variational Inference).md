@@ -146,6 +146,31 @@ $$\nabla_\phi \mathbb{E}_{q_\phi}[f(z)] = \mathbb{E}_{q_\phi}\big[f(z) \nabla_\p
 該估計量的蒙地卡羅梯度方差極高，常導致訓練發散。Kingma & Welling (2014) 提出可微同胚變換 $z = g_\phi(\boldsymbol{\epsilon}, x) = \boldsymbol{\mu}_\phi(x) + \boldsymbol{\sigma}_\phi(x) \odot \boldsymbol{\epsilon}$，其中基礎雜訊 $\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_k)$ 與參數 $\phi$ 完全解耦 `[LITERATURE_RESULT]`。根據測度變換定理（Law of the Unconscious Statistician, LOTUS），期望梯度可直接穿過積分號並沿確定性計算圖反向傳播：
 $$\nabla_\phi \mathbb{E}_{z \sim q_\phi(z \mid x)}[f(z)] = \mathbb{E}_{\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_k)}\left[ \nabla_z f(z)^\top \frac{\partial g_\phi(\boldsymbol{\epsilon}, x)}{\partial \phi} \right]$$
 
+### 4. 資料處理不等式與量測資訊 (Data Processing Inequality & Measurement Information)
+
+`[DERIVATION]` 設 $Y$ 為目標量、$X$ 為觀測、$Z=g(X,U)$ 為固定處理器輸出，$U$ 為獨立於 $(X,Y)$ 的隨機性；模型參數已固定，且沒有額外個案資訊。則 $Y-X-Z$ 為 Markov chain，$I(Y;Z\mid X)=0$。互資訊鏈式法則給出
+
+$$I(Y;X,Z)=I(Y;X)=I(Y;Z)+I(Y;X\mid Z).$$
+
+在互資訊有限的情況下，非負性導出 $I(Y;Z)\le I(Y;X)$。這不表示上色、去模糊、超解析、特徵抽取或其他處理不會改善受限下游模型；它表示在上述條件內沒有新增針對此個案的獨立量測資訊。學得的先驗可改變估計規則與有效表徵。若處理器同時取得額外感測資料、個案相關參數或外部檢索資訊，須重新指定條件與資訊流，不能直接沿用此 Markov 假設。
+
+`[SAFETY_BOUND]` 視覺逼真、模型間一致或分類準確率提升，都不能單獨證明生成細節是真實量測。比較原始觀測、處理後觀測及先驗消融時應控制資料分割、模型容量、訓練與額外資訊來源；物理真值與生成內容須分開評估。
+
+來源：[STAT 709, Lecture 6 §5.1 Data Processing Inequality](https://yiqiao-zhong.github.io/stat709-fall2026/lect-6.html)（2026-12-09 查核；另見本卷 Cover & Thomas）。
+
+### 5. 機率抽樣與模型輔助差值估計 (Probability Sampling & Model-Assisted Difference Estimation)
+
+`[DERIVATION]` 固定有限母體 $i=1,\ldots,N$，目標總量 $T=\sum_i y_i$。令每一單位皆有已知正納入機率 $\pi_i=\Pr(i\in S)>0$，$m_i$ 為抽樣前固定且全母體已知的模型預測，$S$ 為機率樣本，樣本參考 $y_i$ 按同一 estimand 有效取得。對殘差使用 Horvitz–Thompson 權重，得到
+
+$$\hat T=\sum_{i=1}^N m_i+\sum_{i\in S}\frac{y_i-m_i}{\pi_i}.$$
+
+因 $\mathbb{E}_S[\mathbf{1}_{i\in S}]=\pi_i$，條件於固定母體與預測，設計期望 $\mathbb{E}_S[\hat T]=T$；不需要預測無偏。方差取決於殘差、抽樣設計及聯合納入機率，並不保證比單純抽樣更小。若以同一抽樣標註重新擬合預測或調整抽樣，必須重新證明有效性；上述固定預測證明不自動適用。
+
+`[SAFETY_BOUND]` 信心最低或錯誤最大的 top-k 審查若排除其餘單位，通常不能直接估計整體誤差或總量；可分開「優先修正」與「機率抽樣估計」流程。抽樣框缺漏、不可見物件、重複計數、無效參考及未處理的無回應偏差不會因逆機率權重自動消失。影像、場景、場次或零件等抽樣單位與群聚相關性須按實際設計處理，不能將每個像素或框視作獨立重複。
+
+來源：US EPA [spsurvey Technical Details — Horvitz-Thompson Estimator](https://usepa.github.io/spsurvey/articles/technical.html)（2026-12-09 查核）。上述差值估計量為對固定殘差套用既有 HT 原理的直接推導，非新演算法；適用於模型輔助調查、品質稽核與有限母體估計。
+
+
 ---
 
 ## 三、⚙️ 計算機體系結構與硬體微架構映射：Log-Sum-Exp 融合、線上 Softmax 歸約與重參數化梯度流

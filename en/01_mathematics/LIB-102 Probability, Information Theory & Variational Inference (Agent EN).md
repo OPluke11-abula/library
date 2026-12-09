@@ -91,6 +91,31 @@ For a diagonal Gaussian posterior $q_\phi(z \mid x) = \mathcal{N}(\boldsymbol{\m
 $$D_{\mathrm{KL}}\big(\mathcal{N}(\boldsymbol{\mu}, \mathrm{diag}(\boldsymbol{\sigma}^2)) \parallel \mathcal{N}(\mathbf{0}, \mathbf{I}_k)\big) = -\frac{1}{2}\sum_{j=1}^k \left(1 + \log(\sigma_j^2) - \mu_j^2 - \sigma_j^2\right)$$
 To backpropagate through $z \sim q_\phi(z \mid x)$ with low variance, the **Reparameterization Trick** (Kingma & Welling, 2014) expresses $z = \boldsymbol{\mu}_\phi(x) + \boldsymbol{\sigma}_\phi(x) \odot \boldsymbol{\epsilon}$ with $\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_k)$ independent of $\phi$ `[LITERATURE_RESULT]`.
 
+### 4. Data Processing Inequality & Measurement Information
+
+`[DERIVATION]` Let $Y$ be the target, $X$ the observation, and $Z=g(X,U)$ the output of a fixed processor, with randomness $U$ independent of $(X,Y)$, fixed model parameters, and no additional case-specific information. Then $Y-X-Z$ is a Markov chain, and $I(Y;Z\mid X)=0$. The mutual-information chain rule gives
+
+$$I(Y;X,Z)=I(Y;X)=I(Y;Z)+I(Y;X\mid Z).$$
+
+For finite mutual information, nonnegativity implies $I(Y;Z)\le I(Y;X)$. This does not prohibit colorization, deblurring, super-resolution, feature extraction, or other processing from improving a restricted downstream model; under the stated conditions it adds no independent measurement information about the particular case. Learned priors can change estimation rules and effective representations. If the processor also receives extra sensor data, case-dependent parameters, or external retrieved information, redefine the conditioning and information flow rather than assuming the same Markov structure.
+
+`[SAFETY_BOUND]` Photorealism, agreement among models, or improved classification accuracy alone cannot establish that generated details are true measurements. Compare raw observations, processed observations, and prior ablations with controlled data splits, capacity, training, and additional information sources; evaluate physical ground truth separately from generated content.
+
+Source: [STAT 709, Lecture 6 §5.1 Data Processing Inequality](https://yiqiao-zhong.github.io/stat709-fall2026/lect-6.html) (checked 2026-12-09; see also Cover & Thomas in this volume).
+
+### 5. Probability Sampling & Model-Assisted Difference Estimation
+
+`[DERIVATION]` Fix a finite population $i=1,\ldots,N$ and target total $T=\sum_i y_i$. Each unit has a known positive inclusion probability $\pi_i=\Pr(i\in S)>0$; model predictions $m_i$ are fixed before sampling and known for the whole population; $S$ is a probability sample; sampled reference values $y_i$ are valid for the same estimand. Applying Horvitz–Thompson weights to residuals yields
+
+$$\hat T=\sum_{i=1}^N m_i+\sum_{i\in S}\frac{y_i-m_i}{\pi_i}.$$
+
+Since $\mathbb{E}_S[\mathbf{1}_{i\in S}]=\pi_i$, conditional on the fixed population and predictions, the design expectation is $\mathbb{E}_S[\hat T]=T$; predictions need not be unbiased. Variance depends on residuals, sampling design, and joint inclusion probabilities; it need not be smaller than that of direct sampling. Refitting predictions or adapting sampling using the same sampled labels requires renewed validity justification; the fixed-prediction proof does not automatically apply.
+
+`[SAFETY_BOUND]` Reviewing only the top-k lowest-confidence or largest-error units, excluding the remainder, generally cannot directly estimate overall error or the population total. Separate targeted repair from probability-sample estimation when needed. Inverse-probability weights do not automatically resolve frame omissions, invisible objects, duplicate counts, invalid references, or unaddressed nonresponse bias. Use actual sampling units and cluster dependence (images, scenes, sessions, parts, etc.); pixels or boxes are not automatically independent replicates.
+
+Source: US EPA [spsurvey Technical Details — Horvitz-Thompson Estimator](https://usepa.github.io/spsurvey/articles/technical.html) (checked 2026-12-09). The difference estimator is a direct application of established HT weighting to fixed residuals, not a new algorithm; applicable to model-assisted surveys, quality audits, and finite-population estimation.
+
+
 ---
 
 ## 3. Systems & Hardware Alignment

@@ -2,17 +2,17 @@
   "summary": {
     "provenance_version": "2.0",
     "generation_mode": "clean_committed_corpus",
-    "git_commit_sha": "526beca54a45632687591e3579f26b50a59b4714",
-    "corpus_source_commit_sha": "526beca54a45632687591e3579f26b50a59b4714",
+    "git_commit_sha": "7c7e0d105116d2e84f4fb992d7391acf296b96cb",
+    "corpus_source_commit_sha": "7c7e0d105116d2e84f4fb992d7391acf296b96cb",
     "corpus_working_tree_dirty": false,
-    "corpus_sha256": "f0e66152f158957927a26e57e99b270630670f272ea086d13a27bb3e2cf91170",
+    "corpus_sha256": "09971f0633dea2b838d612dd610d8b0b79403283137a141dc5821dcc5f077515",
     "volumes_indexed": 32,
     "bilingual_files_indexed": 64,
     "parent_sections_count": 522,
     "child_chunks_count": 1090,
     "rules_indexed_zh": 130,
     "rules_indexed_en": 130,
-    "avg_chunk_tokens": 428.0
+    "avg_chunk_tokens": 429.5
   },
   "dag_prerequisites": {
     "LIB-000": [],
@@ -6154,7 +6154,6 @@
       "contract_levels": [],
       "evidence_tags": [
         "DERIVATION",
-        "FACT",
         "LITERATURE_RESULT"
       ],
       "epistemic_weight": 1.0
@@ -6196,11 +6195,8 @@
       "rule_ids": [],
       "defined_rule_ids": [],
       "contract_levels": [],
-      "evidence_tags": [
-        "FACT",
-        "SAFETY_BOUND"
-      ],
-      "epistemic_weight": 1.0
+      "evidence_tags": [],
+      "epistemic_weight": 0.85
     },
     "LIB-502:zh:S04:C02": {
       "call_number": "LIB-502",
@@ -6247,7 +6243,7 @@
         "CRITICAL_INVARIANT"
       ],
       "evidence_tags": [],
-      "epistemic_weight": 0.98
+      "epistemic_weight": 1.0
     },
     "LIB-502:zh:S06:C02": {
       "call_number": "LIB-502",
@@ -6263,10 +6259,8 @@
       "contract_levels": [
         "CRITICAL_INVARIANT"
       ],
-      "evidence_tags": [
-        "SAFETY_BOUND"
-      ],
-      "epistemic_weight": 0.98
+      "evidence_tags": [],
+      "epistemic_weight": 1.0
     },
     "LIB-502:zh:S06:C03": {
       "call_number": "LIB-502",
@@ -6283,7 +6277,7 @@
         "STRATEGIC_DIRECTIVE"
       ],
       "evidence_tags": [],
-      "epistemic_weight": 0.98
+      "epistemic_weight": 1.0
     },
     "LIB-502:zh:S07:C00": {
       "call_number": "LIB-502",
@@ -6327,8 +6321,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [
-        "FACT",
-        "LITERATURE_RESULT"
+        "FACT"
       ],
       "epistemic_weight": 1.0
     },
@@ -6367,11 +6360,7 @@
       "rule_ids": [],
       "defined_rule_ids": [],
       "contract_levels": [],
-      "evidence_tags": [
-        "DERIVATION",
-        "FACT",
-        "LITERATURE_RESULT"
-      ],
+      "evidence_tags": [],
       "epistemic_weight": 1.0
     },
     "LIB-502:en:S03:C04": {
@@ -6412,10 +6401,9 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [
-        "DESIGN_DECISION",
-        "SAFETY_BOUND"
+        "DESIGN_DECISION"
       ],
-      "epistemic_weight": 0.98
+      "epistemic_weight": 0.85
     },
     "LIB-502:en:S05:C00": {
       "call_number": "LIB-502",
@@ -6449,7 +6437,7 @@
         "CRITICAL_INVARIANT"
       ],
       "evidence_tags": [],
-      "epistemic_weight": 0.98
+      "epistemic_weight": 1.0
     },
     "LIB-502:en:S06:C02": {
       "call_number": "LIB-502",
@@ -6465,10 +6453,8 @@
       "contract_levels": [
         "CRITICAL_INVARIANT"
       ],
-      "evidence_tags": [
-        "SAFETY_BOUND"
-      ],
-      "epistemic_weight": 0.98
+      "evidence_tags": [],
+      "epistemic_weight": 1.0
     },
     "LIB-502:en:S06:C03": {
       "call_number": "LIB-502",
@@ -6485,7 +6471,7 @@
         "STRATEGIC_DIRECTIVE"
       ],
       "evidence_tags": [],
-      "epistemic_weight": 0.98
+      "epistemic_weight": 1.0
     },
     "LIB-502:en:S07:C00": {
       "call_number": "LIB-502",
@@ -12725,11 +12711,10 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [
-        "FACT",
         "SAFETY_BOUND",
         "TARGET"
       ],
-      "epistemic_weight": 1.0
+      "epistemic_weight": 0.98
     },
     "LIB-903:en:S03:C04": {
       "call_number": "LIB-903",
@@ -13057,7 +13042,7 @@
       "call_number": "LIB-904",
       "lang": "zh",
       "section_h2": "三、⚙️ 計算機體系結構與硬體微架構映射",
-      "section_h3": "1. 單卡 24GB 顯存約束與視角解耦 LoRA",
+      "section_h3": "1. 歷史 24GB 顯存目標與視角解耦 LoRA",
       "rule_ids": [],
       "defined_rule_ids": [],
       "contract_levels": [],
@@ -13543,18 +13528,13 @@
     "LIB-905:zh:S05:C00": {
       "call_number": "LIB-905",
       "lang": "zh",
-      "section_h2": "三點五、🔄 `D-project` 研究演進聚焦：單題深度提案 (`T-01 Sparse-RGB 3DGS`) 與 Active 3D-RAG 突破",
+      "section_h2": "三點五、🔄 歷史研究案例：T-01 Sparse-RGB 3DGS 與 Active 3D-RAG",
       "section_h3": "Section Overview",
-      "rule_ids": [
-        "RULE-504-04"
-      ],
+      "rule_ids": [],
       "defined_rule_ids": [],
-      "contract_levels": [
-        "SAFETY_CRITICAL"
-      ],
+      "contract_levels": [],
       "evidence_tags": [
         "DERIVATION",
-        "DESIGN_DECISION",
         "EMPIRICAL_RESULT",
         "HYPOTHESIS",
         "SAFETY_BOUND"
@@ -13776,17 +13756,12 @@
     "LIB-905:en:S05:C00": {
       "call_number": "LIB-905",
       "lang": "en",
-      "section_h2": "3.5 `D-project` Research Evolution: Single `T-01` Sparse-RGB 3DGS Focus & Active 3D-RAG Kernels",
+      "section_h2": "3.5 Historical Research Case: T-01 Sparse-RGB 3DGS and Active 3D-RAG Kernels",
       "section_h3": "Section Overview",
-      "rule_ids": [
-        "RULE-504-04"
-      ],
+      "rule_ids": [],
       "defined_rule_ids": [],
-      "contract_levels": [
-        "SAFETY_CRITICAL"
-      ],
+      "contract_levels": [],
       "evidence_tags": [
-        "DESIGN_DECISION",
         "EMPIRICAL_RESULT",
         "HYPOTHESIS",
         "SAFETY_BOUND"

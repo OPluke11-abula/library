@@ -71,8 +71,8 @@ $$\Omega_{\text{spatial}}(x, \hat{y}) = \mathbb{I}(\hat{y} = 1 \land y = 7) \cdo
 ### 4. Network Depth Capacity, $L_1 / L_2$ Weight Decay & `EarlyStopping` Rollback Mechanics `[DERIVATION]` `[FACT]` `[SAFETY_BOUND]`
 1. **Depth Capacity vs. Decision Boundary Curvature**: Increasing ReLU network depth ($L = 2 \to 6$) exponentially increases piecewise-linear partitioning regions, causing unregularized deep models to carve high-curvature decision pockets around noisy training outliers (e.g., on 2D Moons manifolds).
 2. **$L_2$ Proportional Weight Contraction vs. $L_1$ Subgradient Sparsity** `[DERIVATION]`:
-   - Minimizing $\tilde{J}(W) = J(W) + \frac{\alpha}{2}\|W\|_2^2$ yields $W_{t+1} = (1 - \eta\alpha)W_t - \eta\nabla J(W_t)$, shrinking weights isotropically by $(1 - \eta\alpha) < 1$ to smooth decision boundaries ($\alpha \in [10^{-5}, 10^{-2}]$; $\alpha \ge 0.1$ causes underfitting).
-   - Minimizing $\tilde{J}(W) = J(W) + \alpha\|W\|_1$ subtracts constant subgradient $\eta\alpha \cdot \text{sign}(W_t)$, driving redundant feature weights to exact zero.
+    - Ordinary SGD on $\tilde{J}(W)=J(W)+\frac{\alpha}{2}\|W\|_2^2$ yields $W_{t+1}=(1-\eta\alpha)W_t-\eta\nabla J(W_t)$. With $0<\eta\alpha<1$, the penalty contributes proportional contraction; decision-boundary smoothing is not guaranteed, and this is not generally decoupled weight decay for adaptive optimizers. The earlier $10^{-5}$ to $10^{-2}$ and $0.1$ values are illustrative, not universal bounds; select by scale, normalization, optimizer and validation data.
+    - Ordinary subgradient descent for $J(W)+\alpha\|W\|_1$ can overshoot zero and does not guarantee exact zeros. For differentiable $J$, proximal gradient takes $v=W_t-\eta\nabla J(W_t)$, then elementwise $W_{t+1}=\operatorname{sign}(v)\max(|v|-\eta\alpha,0)$ (soft thresholding), setting components with $|v|\le\eta\alpha$ exactly to zero. See Parikh & Boyd (2014), [Proximal Algorithms](https://stanford.edu/~boyd/papers/prox_algs.html). This does not guarantee global optima for nonconvex models.
 3. **Inverted Dropout & `EarlyStopping(restore_best_weights=True)` Guardrail** `[SAFETY_BOUND]`:
    Inverted Dropout scales active training units by $\frac{1}{1-p}$ to break feature co-adaptation while preserving test-time expectation. When training with `EarlyStopping(patience=P)`, terminating at epoch $t^* + P$ without state rollback retains weights that have overfitted for $P$ epochs past optimal validation epoch $t^*$; pipelines MUST enforce `restore_best_weights=True`.
 
@@ -145,8 +145,8 @@ def compute_mmd_loss(source_features: torch.Tensor, target_features: torch.Tenso
 
 ### [RULE-301-01] Covariate Shift & OOD Reconstruction Guardrail
 - **Contract Level**: `CRITICAL_INVARIANT`
-- **Specification**: For test inputs $x_{\text{test}}$, agents MUST monitor both peak Softmax confidence $p_{\max} = \max_k P(y=k|x)$ and auxiliary Autoencoder reconstruction error $\text{MSE}(x, \hat{x})$. If $p_{\max} > 0.95$ while $\text{MSE}(x, \hat{x}) > \tau_{\text{OOD}} = 0.08$, the prediction MUST be flagged as a shortcut-learning / covariate-shift OOD anomaly and rejected.
-- **Violation Consequence**: Unchecked spatial negative-weight traps produce $>95\%$ overconfident false misclassifications on out-of-distribution stroke morphologies.
+- **Specification**: For a calibrated pipeline with fixed preprocessing and reconstruction-error definition, monitor peak softmax $p_{\max}=\max_k P(y=k|x)$ and auxiliary autoencoder MSE. The existing case's illustrative trigger $p_{\max}>0.95$ and $\mathrm{MSE}(x,\hat{x})>0.08$ is not universal; choose thresholds on independent calibration data under a risk budget and measure misses, false alarms and deployment shift. [Hendrycks & Gimpel (2017)](https://arxiv.org/abs/1610.02136) support maximum softmax as an empirical baseline, not this fixed joint threshold. Triggered cases MUST be rejected or reviewed.
+- **Violation Consequence**: A warning is not proof of shortcut learning, covariate shift or misclassification; absence of warning is not safety. Population shift and failure mechanisms require representative data and separate evidence.
 
 ### [RULE-301-02] Center of Mass Alignment Safeguard
 - **Contract Level**: `BOUNDARY_GUARD`

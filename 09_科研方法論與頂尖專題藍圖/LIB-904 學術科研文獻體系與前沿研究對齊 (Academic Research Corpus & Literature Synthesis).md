@@ -215,13 +215,13 @@ $$\mathbf{F}_{\text{fused}}^{(l)} = \text{Conv}_{1 \times 1}\left(\text{Concat}\
 
 學術科研演算法的生命力取決於**硬體資源效率與工程落地可行性**：
 
-### 1. 單卡 24GB 顯存約束與視角解耦 LoRA
-- 在 3D 虛擬試穿任務中，若同時載入 3DGS 密集點雲、SMPL-X 骨架與大型擴散模型，顯存開銷常突破 48GB（需 A100/H100 等伺服器級 GPU）。
-- 利用 LoRA 將可訓練參數量壓縮 99%（小於 10MB），並透過視角子集分批快取交換（Paged Swap），使整個訓練與推論在單張消費級 **NVIDIA RTX 3090/4090 (24GB)** 上即可全速運算。
+### 1. 歷史 24GB 顯存目標與視角解耦 LoRA
+- 48GB 需求、24GB 工作站與 99% 可訓練參數縮減（小於 10MB）為既有歷史設計示例，不是所有 3DGS／SMPL-X／擴散管線的資源事實或性能保證。LoRA 降低可訓練參數量不必然同比降低總顯存；須量測模型權重、活化、最佳化器、快取及資料傳輸。
+- 按實際硬體、雲端額度、可重現性及消融成本選擇配置；依 LIB-907，不得將 24GB 或其他固定 VRAM 當全局選題淘汰門檻。
 
 ### 2. 邊緣端嵌入式運算與即時性優化
 - 在遙感農作偵測與號誌偵測中，硬體多部署於嵌入式邊緣設備（如 NVIDIA Jetson 或車載晶片）。
-- 透過 PRB-FPN 雙向金字塔消除冗餘跨層連線，並採用 16-bit 浮點 Tensor Core 對齊（參見 [[LIB-203 計算機體系結構與深度學習硬體對齊 (Computer Architecture & Hardware-Aware Deep Learning)]]），達成每秒 30+ FPS 之即時推論流。
+- PRB-FPN、FP16、Tensor Core 對齊為加速候選，30+ FPS 為歷史設計目標，不是由架構或數值精度推出的保證。須在目標硬體固定模型、解析度、批次、功耗、前後處理及負載，實測延遲、吞吐、精度與記憶體（[NVIDIA TensorRT Benchmarking](https://docs.nvidia.com/deeplearning/tensorrt/latest/performance/benchmarking.html)）。
 
 ---
 
@@ -341,8 +341,8 @@ def verify_small_object_pipeline(img_w, img_h, target_px, use_grid_cropping):
 - **合約等級**: `SAFETY_CRITICAL`
 - **前置條件**: 唇紋或人臉生物特徵身分驗證。
 - **量化決策邊界**:
-  - 驗證管線中嚴禁僅依賴單張靜態照片或未經差分的序列影像（靜態序列易受照片播放攻擊，誤接受率 FAR 高達 84%）。
-  - 必須強制計算相鄰訊框差分 $\Delta I_t = |I_{t} - I_{t-1}|$ 與關鍵點速度向量，並實施唇部特徵點與外觀影像雙模態融合，保證 HTER $\le 9.0\%$。
+  - 動態訊框差分 $\Delta I_t=|I_t-I_{t-1}|$、關鍵點速度與雙模態融合是歷史防偽候選，不是所有 Presentation Attack Detection (PAD) 的必要或充分條件。既有 84% FAR、8.86% HTER 為歷史個案記錄，原始表格與協議未於本輪重新讀取，不得當普遍性能；9% 是歷史目標。
+  - 生物辨識部署必須依威脅模型、感測器、資料分割、攻擊類別及固定操作點評估獨立測試集。報告適當的 APCER/BPCER 或 FAR/FRR/HTER（依任務定義），含分組、信賴區間及失敗處理；不得僅由融合架構推導安全或錯誤率保證。參考 [NIST FATE PAD / NISTIR 8491](https://pages.nist.gov/frvt/html/frvt_pad.html)。
 
 ### [RULE-904-05] 三維文獻撞題審查、表徵替換檢驗與先證失效門檻合約 (3D Literature Collision Audit, Representation Substitution & Failure-First Invariant)
 - **合約等級**: `CRITICAL_INVARIANT`

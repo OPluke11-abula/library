@@ -52,7 +52,7 @@ successors:
 Transitioning from 2D pixel processing (LIB-501) to 3D Gaussian Splatting (LIB-504) and metric depth object compositing (LIB-408) requires the mathematical bridge of **Multi-View Projective Geometry**:
 1. **Perspective Division & Homogeneous Coordinates**: A pinhole camera projects 3D camera-frame coordinates $\mathbf{X}_c = (X_c, Y_c, Z_c)^\top$ onto the 2D image plane via non-linear perspective division $(x, y) = (f X_c / Z_c, f Y_c / Z_c)$ `[FACT]`. Embedding $\mathbb{R}^3$ into projective space $\mathbb{P}^3$ via homogeneous coordinates $\tilde{\mathbf{X}}_w = [X_w, Y_w, Z_w, 1]^\top$ unifies rigid-body transformation and perspective projection into a single $3 \times 4$ matrix operator $\lambda \tilde{\mathbf{u}} = \mathbf{K}[\mathbf{R}\mid\mathbf{t}]\tilde{\mathbf{X}}_w$.
 2. **Epipolar Constraint (2D Search $\to$ 1D Line)**: Given a point $\tilde{\mathbf{u}}_1$ in View 1, its 3D pre-image lies along the optical ray passing through camera center $\mathbf{O}_1$. Projected into View 2, this ray forms an **epipolar line** $\mathbf{l}_2 = \mathbf{F}\tilde{\mathbf{u}}_1$, restricting the correspondence $\tilde{\mathbf{u}}_2$ to the algebraic constraint $\tilde{\mathbf{u}}_2^\top \mathbf{F}\tilde{\mathbf{u}}_1 = 0$ `[FACT]`.
-3. **Structure-from-Motion (SfM) & Bundle Adjustment**: Pipelines such as COLMAP (Schönberger & Frahm, CVPR 2016) estimate relative camera poses $[\mathbf{R}\mid\mathbf{t}] \in SE(3)$ via the Essential/Fundamental matrix, triangulate initial 3D landmarks, and jointly refine all $M$ cameras and $N$ 3D points via **Bundle Adjustment**—providing the exact calibrated poses and sparse point clouds required to initialize 3DGS (LIB-504) `[LITERATURE_RESULT]`.
+3. **Structure-from-Motion (SfM) & Bundle Adjustment**: COLMAP is one common estimator of camera poses and sparse points, not a universal prerequisite. Original NeRF uses images and known poses, not a required sparse point cloud; original 3DGS initializes from sparse calibration points. Other calibrated pose or point sources may be appropriate. Estimated poses and sparse points are not independent ground truth; monocular SfM generally has similarity gauge freedom unless scale is fixed. [NeRF (ECCV 2020)](https://www.ecva.net/papers/eccv_2020/papers_ECCV/html/1473_ECCV_2020_paper.php); [3DGS (2023)](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/) (author abstracts checked 2026-12-10).
 
 ---
 
@@ -71,8 +71,8 @@ $$\mathbf{x}_2^\top (\mathbf{t} \times \mathbf{R}\mathbf{x}_1) = 0 \iff \mathbf{
 By the Huang-Faugeras Theorem (1989), $\mathbf{E} \in \mathbb{R}^{3 \times 3}$ is a valid Essential Matrix if and only if its singular values satisfy $\boldsymbol{\Sigma} = \mathrm{diag}(\sigma, \sigma, 0)$ ($\mathrm{rank}(\mathbf{E}) = 2, \mathrm{DoF} = 5$) `[DERIVATION]`. Substituting $\mathbf{x}_i = \mathbf{K}_i^{-1}\tilde{\mathbf{u}}_i$ yields the **Fundamental Matrix** $\mathbf{F} = \mathbf{K}_2^{-\top}\mathbf{E}\mathbf{K}_1^{-1}$ satisfying $\tilde{\mathbf{u}}_2^\top \mathbf{F}\tilde{\mathbf{u}}_1 = 0$ and $\det(\mathbf{F}) = 0$ ($\mathrm{rank}(\mathbf{F}) = 2$) `[DERIVATION]`.
 
 ### 3. Hartley's Isotropic Coordinate Normalization (TPAMI 1997)
-Stacking $N \ge 8$ correspondences $(\tilde{\mathbf{u}}_2 \otimes \tilde{\mathbf{u}}_1)^\top \mathrm{vec}(\mathbf{F}) = 0$ forms $\mathbf{A}\mathbf{f} = \mathbf{0}$. Raw pixel coordinates $u, v \sim 10^3$ create severe scale imbalance ($u_1 u_2 \sim 10^6$ vs. $1 \sim 10^0$), causing the normal matrix condition number to explode to $\kappa(\mathbf{A}^\top\mathbf{A}) \sim 10^{12}$ `[FACT]`.
-Hartley (1997) proved that pre-normalizing each view via an isotropic similarity transform $\hat{\mathbf{u}} = \mathbf{T}\tilde{\mathbf{u}}$ (shifting the centroid to $(0,0)$ and scaling mean distance to $\sqrt{2}$) reduces $\kappa(\hat{\mathbf{A}}^\top\hat{\mathbf{A}})$ to $\mathcal{O}(10^1)$ `[LITERATURE_RESULT]`, followed by Eckart-Young Rank-2 SVD projection ($\sigma_3 \leftarrow 0$) and denormalization $\mathbf{F} = \mathbf{T}_2^\top \hat{\mathbf{F}}\mathbf{T}_1$ `[DERIVATION]`.
+Stacking $N\ge8$ correspondences forms $\mathbf A\mathbf f=0$. Raw pixel terms can have widely disparate scales. The squared singular-value ratio describes conditioning on a nonzero singular subspace; a homogeneous system can itself have a null space, so its full normal matrix can be singular. Neither a fixed $10^{12}$ condition number nor fixed noise amplification follows from pixel magnitude alone.
+Hartley (1997), DOI [10.1109/34.601246](https://doi.org/10.1109/34.601246), normalizes each view's centroid and mean radius to $\sqrt{2}$. This generally improves conditioning but cannot guarantee a fixed condition number or resolve degenerate geometry. For exactly eight matches, an $8\times9$ design matrix requires the full right singular basis; reduced SVD omits its null direction. Check effective rank, then project to rank at most two and denormalize $\mathbf F=\mathbf T_2^\top\hat{\mathbf F}\mathbf T_1$. Reject rank-one degeneracy; this numerical example is not a differentiable training layer.
 
 ### 4. Bundle Adjustment & Schur Complement Marginalization
 Jointly optimizing $M$ cameras $\mathbf{c} \in \mathbb{R}^{6M}$ and $N$ 3D points $\mathbf{p} \in \mathbb{R}^{3N}$ ($N \gg M$) via Levenberg-Marquardt yields the bipartite normal system `[DERIVATION]`:
@@ -110,7 +110,7 @@ Sources checked 2026-12-09: ideal stereo relation in the [OpenCV 3.4.11 official
 
 ## 3. Systems & Hardware Alignment
 
-1. **Frustum Near-Plane Guard & Cheirality Constraint**: In GPU splatting and differentiable projection kernels, points with $Z_c \le z_{\text{near}}$ ($0.2\text{ m}$) cause $1/Z_c^2 \to \infty$ in $\mathbf{J}(\mathbf{X}_c)$, exploding 2D screen covariance radii across all $16 \times 16$ tiles and saturating shared memory queues `[SAFETY_BOUND]`. Kernels must enforce $Z_c \ge z_{\text{near}}$ and verify the **Cheirality constraint** ($Z_{c1} > 0 \land Z_{c2} > 0$) when disambiguating the 4 pose solutions of $\mathbf{E}$.
+1. **Frustum Near-Plane Guard & Cheirality Constraint**: Near-zero or negative camera depth can make perspective division unstable or invalid. Choose a positive near plane in the actual coordinate units and scene scale (0.2 is an illustrative default, not a universal metric bound); cull invalid points or use a numerical clamp plus validity mask. Do not interpret clamped invalid points as measurements. Large covariance, overflow and GPU workload depend on implementation; no fixed FPS consequence follows. In nondegenerate calibrated geometry, positive depth in both cameras helps disambiguate essential-matrix poses; noisy, pure-rotation or weak-baseline geometry may not support a reliable choice.
 2. **Warp-Parallel $3 \times 3$ Block Inversion**: In GPU Bundle Adjustment, $\mathbf{V}^{-1}$ is computed by assigning one CUDA thread per 3D landmark to invert its $3 \times 3$ symmetric positive-definite block $\mathbf{V}_j$ directly in registers via closed-form cofactors, avoiding cuSOLVER kernel launch overhead and warp divergence `[DESIGN_DECISION]`.
 
 ---
@@ -205,12 +205,20 @@ def estimate_fundamental_matrix_8point(
         dim=-1,
     )
 
-    _, S_A, Vh_A = torch.linalg.svd(A, full_matrices=False)
-    cond_number = float((S_A[0] / torch.clamp(S_A[-2], min=1e-12)).item() ** 2)
+    # Full Vh is required for the null direction of an 8x9 matrix.
+    _, S_A, Vh_A = torch.linalg.svd(A, full_matrices=(A.shape[0] < A.shape[1]))
+    sigma8 = S_A[7]
+    tol = torch.finfo(A.dtype).eps * max(A.shape) * S_A[0]
+    if sigma8 <= tol:
+        raise ValueError("Degenerate eight-point design matrix: effective rank below 8")
+    # Squared identifiable-subspace conditioning diagnostic.
+    cond_number = float((S_A[0] / sigma8).item() ** 2)
     F_norm_raw = Vh_A[-1].reshape(3, 3)
 
     # RULE-502-01: Enforce Rank-2 manifold constraint (sigma_3 = 0)
     U_f, S_f, Vh_f = torch.linalg.svd(F_norm_raw)
+    if S_f[1] <= torch.finfo(F_norm_raw.dtype).eps * 3 * S_f[0]:
+        raise ValueError("Degenerate fundamental matrix: rank below 2")
     S_f_rank2 = torch.stack([S_f[0], S_f[1], torch.zeros_like(S_f[2])])
     F_norm = U_f @ torch.diag(S_f_rank2) @ Vh_f
 
@@ -235,13 +243,13 @@ def estimate_fundamental_matrix_8point(
 
 ### [RULE-502-01] Hartley Isotropic Pre-Normalization & Rank-2 Manifold Invariant
 - **Contract Level**: `CRITICAL_INVARIANT`
-- **Specification**: When estimating the Fundamental Matrix $\mathbf{F}$ or Homography $\mathbf{H}$ from pixel correspondences, agents MUST apply Hartley isotropic pre-normalization (zero-centering the centroid and scaling mean distance to $\sqrt{2}$) prior to constructing the DLT design matrix $\mathbf{A}$, and MUST project $\hat{\mathbf{F}}_{\text{raw}}$ onto the rank-2 manifold ($\sigma_3 \leftarrow 0$) via SVD before denormalization $\mathbf{F} = \mathbf{T}_2^\top \hat{\mathbf{F}}\mathbf{T}_1$.
-- **Violation Consequence**: Unnormalized pixel coordinates induce catastrophic ill-conditioning ($\kappa(\mathbf{A}^\top\mathbf{A}) \sim 10^{12}$), while omitting rank-2 projection violates $\det(\mathbf{F}) = 0$ and prevents epipolar lines from intersecting at a unique epipole.
+- **Specification**: For pixel-coordinate DLT, apply Hartley normalization. For $\mathbf F$, check effective rank, retain the full right basis for an $8\times9$ system, enforce rank two and denormalize $\mathbf F=\mathbf T_2^\top\hat{\mathbf F}\mathbf T_1$. For homography use its own DLT and $\mathbf H=\mathbf T_2^{-1}\hat{\mathbf H}\mathbf T_1$; never apply the fundamental-matrix rank-two constraint to a homography.
+- **Violation Consequence**: Unnormalized data may be poorly conditioned; exact amplification depends on the sample. Normalization cannot repair degenerate geometry. Reject non-identifiable estimates.
 
 ### [RULE-502-02] Cheirality Positive-Depth & Near-Plane Guard Invariant
 - **Contract Level**: `CRITICAL_INVARIANT`
-- **Specification**: All perspective projection operators $\pi(\mathbf{X}_c)$ and local affine Jacobian kernels $\mathbf{J}(\mathbf{X}_c)$ MUST clamp or cull camera-space depth at the frustum near plane $Z_c \ge z_{\text{near}}$ ($0.2\text{ m}$) `[SAFETY_BOUND]` before evaluating $1/Z_c$ or $1/Z_c^2$. Pose recovery from $\mathbf{E}$ MUST verify the Cheirality condition ($Z_{c1} > 0 \land Z_{c2} > 0$).
-- **Violation Consequence**: Division by near-zero depth explodes projected 2D Gaussian covariances, saturating GPU tile rasterization queues and causing `NaN` gradients.
+- **Specification**: Before perspective division, enforce a positive near plane in actual coordinate units and a validity mask $Z_c>z_{\mathrm{near}}>0$; 0.2 is an illustrative default. Exclude invalid points rather than treating a clamp as physical data. Pose recovery from $\mathbf E$ must check cheirality and adequate nondegenerate support.
+- **Violation Consequence**: Unprotected near-zero division risks unstable projections, covariance or gradients; this guard is not a universal GPU or geometry-error guarantee.
 
 ### [RULE-502-03] Bundle Adjustment Schur Complement Directive
 - **Contract Level**: `STRATEGIC_DIRECTIVE`

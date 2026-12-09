@@ -128,10 +128,10 @@ This volume establishes a rigorous framework for decomposing top-tier academic p
 
 ## 3. Systems & Hardware Alignment
 
-1. **VRAM Bound Enforcement**:
-   All 3DGS, diffusion, and multimodal training pipelines MUST fit within standard workstation compute budgets (24GB VRAM ceiling). Use LoRA rank constraints ($r \le 16$) and gradient checkpointing.
+1. **Historical VRAM Target and LoRA**:
+    The earlier 48GB load, 24GB workstation, 99% trainable-parameter reduction and <10MB size are historical design examples, not universal memory or performance facts. Reduced trainable parameters do not imply proportional total VRAM reduction; measure weights, activations, optimizer, cache and transfers. Select actual local/cloud resources and ablation budgets; no fixed global topic cutoff (LIB-907).
 2. **Edge Hardware Acceleration**:
-   Real-time detection pipelines (FPN, TTA) deployed to edge embedded systems (NVIDIA Jetson AGX Orin) must enforce Tensor Core GEMM alignment (multiples of 8/16/32) and FP16 quantization to guarantee $\ge 30\text{ FPS}$.
+    PRB-FPN, FP16 and Tensor Core alignment are candidates; 30+ FPS is a historical target, not an architectural guarantee. Measure target hardware, model, resolution, batch, power, workload, preprocessing/postprocessing, latency, throughput, accuracy and memory ([NVIDIA TensorRT Benchmarking](https://docs.nvidia.com/deeplearning/tensorrt/latest/performance/benchmarking.html)).
 
 ---
 
@@ -211,8 +211,8 @@ def compute_ca_jaccard_distance(
 
 ### [RULE-904-04] Dynamic Biometric Frame-Difference Liveness Invariant
 - **Contract Level**: `SAFETY_CRITICAL`
-- **Specification**: Real-time lip or facial biometric verification pipelines MUST combine spatial keypoint/appearance features with adjacent frame-difference liveness detection ($\Delta I_t = |I_t - I_{t-1}|$ and keypoint velocity vectors), guaranteeing Half Total Error Rate $\text{HTER} \le 9.0\%$.
-- **Violation Consequence**: Relying solely on static frames or un-differenced image sequences exposes the system to photo/replay presentation attacks (up to $84\%$ False Acceptance Rate).
+- **Specification**: Dynamic frame difference $\Delta I_t=|I_t-I_{t-1}|$, keypoint velocity and appearance fusion are historical PAD candidates, not necessary or sufficient conditions for every detector. Historical case-record values (84% FAR, 8.86% HTER) have not been rechecked against the original table/protocol in this audit; 9% HTER is a historical target, not a guarantee. Evaluate an independent test set against the actual threat model, sensor, data split, attack types and fixed operating point; report applicable APCER/BPCER or FAR/FRR/HTER, subgroup metrics, uncertainty and failure handling. See [NIST FATE PAD / NISTIR 8491](https://pages.nist.gov/frvt/html/frvt_pad.html).
+- **Violation Consequence**: A fusion architecture alone establishes neither attack resistance nor an error-rate guarantee; untested attacks and conditions remain unverified.
 
 ### [RULE-904-05] 3D Literature Collision Audit, Representation Substitution & Failure-First Invariant
 - **Contract Level**: `CRITICAL_INVARIANT`

@@ -158,8 +158,8 @@ successors:
   將手寫/手繪 2D 線稿作為條件約束（ControlNet），利用 2D 骨幹提取多尺度幾何特徵，直接回歸預測 3D 高斯橢球的中心坐標 $\mu$、四元數旋轉 $q$、尺度 $s$ 與球諧色彩係數（參見 [[LIB-504 3D 視覺前沿：神經輻射場 (NeRF) 到 3D 高斯潑濺 (3DGS) 理論與光柵化 (3D Gaussian Splatting Theory & Rasterization)]]），實現**「單張手繪服裝草圖 $\to$ 即時 3D 虛擬試衣高斯渲染」**的突破性學術專題！
 
 ### 3. 分支三：邊緣端極致加速與 WebAssembly/WebGPU 部署 (Edge AI)
-- **TensorRT 引擎編譯**：利用運算元融合（Operator Fusion）與 INT8 後訓練量化 (PTQ)，將推論延遲壓縮至 1ms 以內（對齊 [[LIB-203 計算機體系結構與深度學習硬體對齊 (Computer Architecture & Hardware-Aware Deep Learning)]]）。
-- **純前端零伺服器架構**：將模型導出為 ONNX 格式，結合 **ONNX Runtime Web** 在使用者瀏覽器端直接利用 WebGPU 執行硬體推論，達到 100% 使用者隱私保護與零伺服器維護成本。
+- **TensorRT 引擎編譯**：運算元融合與 INT8 PTQ 可作加速候選；1 ms 以下是歷史效能目標，非實測保證。依硬體、精度、輸入、前後處理及負載量測端到端延遲（[NVIDIA TensorRT Benchmarking](https://docs.nvidia.com/deeplearning/tensorrt/latest/performance/benchmarking.html)）。
+- **純前端推論架構**：ONNX Runtime Web 可在瀏覽器執行推論，減少傳送輸入至伺服器與部分推論成本；仍須核對網路請求、遙測、第三方腳本、儲存、模型分發與裝置相容性，不能宣稱 100% 隱私或零維護成本（[ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/)）。
 
 ---
 
@@ -211,8 +211,8 @@ successors:
 任何寫入論文摘要、貢獻點、實驗表格或 `表 C802` 的科學主張，必須通過六元組全鏈路追溯：
 $$\text{Research Claim} \longrightarrow \text{Experiment ID} \longrightarrow \text{Dataset Split \& Version} \longrightarrow \text{Code Commit SHA} \longrightarrow \text{Quantitative Result} \longrightarrow \text{Statistical Evidence}$$
 - **成果來源三態嚴格隔離**：強制區分 **`AUTHOR_REPORTED`**（引用原論文表格，註明表次）、**`REPRODUCED_BY_TEAM`**（團隊於確定硬體與 Commit 實測結果）與 **`NOT_RUN / UNVERIFIED`**（未執行測試預設值）。**嚴禁將原論文作者數值混寫為團隊實測，亦嚴禁將 `[TARGET]` 或假說寫成已達成數據** `[SAFETY_BOUND]`。
-- **論文生命週期與 `CRediT` 貢獻追蹤**：對外文書與履歷必須嚴格區分 `Manuscript (Draft)`、`Submitted / Under Review`（附投稿收件紀錄）、`Accepted` 與 `Published` 四態；團隊協作依 **CRediT (`ANSI/NISO Z39.104-2022`)** 14 項標準角色及實質 Commit 紀錄決定作者資格與排序（**AI 絕不可列為共同作者**） `[FACT]`。
-- **各學會獨立之 AI 使用揭露準則 (`VENUE_SPECIFIC`)**：嚴格隔離不同學會規範——**ACM 2026 (`2026-05-14`)** 要求於方法章節詳述輔助生成實驗程式／圖表／合成資料之模型與驗證（純文字潤飾另依最新規範）；**NeurIPS 2026** 僅於 LLM/AI Agent 構成研究方法核心、原創或非標準組件時須於規定段落詳實揭露（常規程式寫作輔助或拼寫文法修正不屬核心方法揭露範疇）；**IEEE / CVF** 各自遵循當年度最新 Author Guidelines `[FACT]`。
+- **論文生命週期與 CRediT 貢獻追蹤**：對外文件須區分 Manuscript (Draft)、Submitted / Under Review、Accepted、Published，保留實際證據。CRediT（ANSI/NISO Z39.104-2022）14 角色用於記錄貢獻，不決定作者資格與排序；Commit 僅為部分證據。依投稿機構的作者規範、實質貢獻、責任與團隊協議判定（[NISO CRediT role descriptors](https://credit.niso.org/contributor-roles-defined/)，2026-12-10 核對）。AI 不列為作者，遵循目標機構揭露與責任要求。 `[FACT]`
+- **各學會獨立之 AI 使用揭露準則**：ACM、NeurIPS、IEEE/CVF 的舊版規範與既有案例僅是歷史參考；實際投稿須逐一讀取適用年份、track、稿件型態及版本的官方作者規範。不得以舊版摘要推論當前豁免；未查核標為 UNVERIFIED。本卷不替代正式倫理、授權與合規判定。
 
 ### 3. CV 與 AI 實驗統計嚴謹防線（對抗 Reviewer 常見拒稿理由） `[FACT]` `[DERIVATION]` `[SAFETY_BOUND]`
 1. **獨立實驗分析單位與防偽重複（Experimental Unit & Anti-Pseudoreplication）**：
@@ -320,7 +320,7 @@ def verify_claim_to_evidence_and_cluster_unit(
   - **雙層架構解耦**：互動展示前端（`System Carrier` / Capstone `C`）與純演算法研究核（`Paper Kernel` / `P & N`）必須以明確介面解耦；`P`（補助前先導基礎）與 `N`（補助期間工作）必須誠實劃分且不強制為「A 成功 B 才成立」之序列相依 `[DESIGN_DECISION]`。
   - **資料授權與倫理審查邊界**：嚴禁以「公開可得」推斷「允許再散布（`Publicly Accessible != Redistributable`）」；涉及自然人參與之視覺／互動評估須依適用人體研究法規四路徑分流，並嚴格區分免審（Exemption）、核准（Approval）與知情同意（Consent / Waiver） `[FACT]` `[SAFETY_BOUND]`。
   - **學會專屬揭露與作者誠信**：AI 嚴禁列為作者；論文與申請書須分別遵循目標出版機構（ACM 2026 / NeurIPS 2026 / IEEE / CVF）之獨立 AI 揭露規則，並依 `CRediT` 紀錄貢獻及誠實標示 `Manuscript / Submitted / Accepted / Published` 四態 `[FACT]` `[SAFETY_BOUND]`。
-- **執行保證**: 確保專題展示、國科會計畫書與國際論文投稿完全符合學術倫理、智慧財產與雙盲／公開審查規範。
+- **執行保證**: 此流程提供可追溯的風險控制與審查紀錄，不保證自動符合全部倫理、法律或投稿規範；依實際研究與主管機構確認。
 
 ---
 

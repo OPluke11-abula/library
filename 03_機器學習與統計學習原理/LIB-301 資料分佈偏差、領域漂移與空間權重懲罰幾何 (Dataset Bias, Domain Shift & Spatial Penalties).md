@@ -98,8 +98,8 @@ $$P(Y = 8 \mid \mathbf{x}) = \frac{e^{z_8}}{e^{z_8} + e^{z_7} + \sum_{k \neq 7, 
 2. **$L_2$ 權重衰減（比例收縮）vs. $L_1$ 正則化（次梯度稀疏特徵選擇）** `[DERIVATION]`：
    - **$L_2$ 正則化 (Ridge / Weight Decay)**：在原始損失 $J(W)$ 加入二次範數懲罰 $\tilde{J}(W) = J(W) + \frac{\alpha}{2} \|W\|_2^2$，對權重求導得 $\nabla \tilde{J}(W) = \nabla J(W) + \alpha W$。代入梯度下降更新步：
      $$W_{t+1} = W_t - \eta \left(\nabla J(W_t) + \alpha W_t\right) = (1 - \eta \alpha) W_t - \eta \nabla J(W_t)$$
-     這在幾何上等價於每一步更新前先將權重向量以因子 $(1 - \eta\alpha) < 1$ **等比例向原點線性收縮**，抑制高頻權重震盪並平滑決策邊界（$\alpha \in [10^{-4}, 10^{-2}]$ 為理想平滑區間；若 $\alpha \ge 0.1$ 則過度壓制權重引發欠擬合）。
-   - **$L_1$ 正則化 (Lasso)**：加入絕對值總和懲罰 $\tilde{J}(W) = J(W) + \alpha \|W\|_1$，其更新步包含常數次梯度項 $W_{t+1} = W_t - \eta \nabla J(W_t) - \eta \alpha \cdot \text{sign}(W_t)$，以恆定力道將微弱冗餘特徵之權重直接推至精確的 $0$，達成稀疏化特徵篩選。
+      當 $0<\eta\alpha<1$ 時，普通 SGD 的正則化項對應等比例收縮；不保證決策邊界一定平滑，亦非所有自適應最佳化器中的 decoupled weight decay。原先 $10^{-4}$ 至 $10^{-2}$ 與 $0.1$ 的數值僅為可調工程示例，須以資料尺度、損失正規化、最佳化器及驗證集選擇，不是普遍界限。
+    - **$L_1$ 正則化 (Lasso)**：加入 $\alpha\|W\|_1$ 後，普通次梯度更新 $W_{t+1}=W_t-\eta\nabla J(W_t)-\eta\alpha\operatorname{sign}(W_t)$ 不保證精確歸零，可能跨越零點震盪。若 $J$ 可微，近端梯度令 $v=W_t-\eta\nabla J(W_t)$，逐元素更新 $W_{t+1}=\operatorname{sign}(v)\max(|v|-\eta\alpha,0)$，即 Soft Thresholding（軟閾值），可將 $|v|\le\eta\alpha$ 的分量精確設零（Parikh & Boyd, 2014, [Proximal Algorithms](https://stanford.edu/~boyd/papers/prox_algs.html)）。非凸模型不因此獲得全域最佳保證。
 3. **Inverted Dropout 破除神經元共適應 (Co-adaptation)** `[FACT]`：
    訓練時以保留率 $q = 1 - p$ 執行伯努利遮罩並放大 $\tilde{h} = \frac{1}{q} (m \odot h)$，強迫每個神經元無法依賴特定同伴特徵（破除共適應），同時維持前向期望值 $\mathbb{E}[\tilde{h}] = h$，使推論階段無需再次縮放權重。
 4. **`EarlyStopping` 權重回滾陷阱 (`restore_best_weights=True`)** `[SAFETY_BOUND]`：
@@ -199,12 +199,12 @@ gpu_augmentation_pipeline = T.Compose([
 - **量化決策邊界 (Decision Thresholds)**:
   - 分類器輸出 Softmax 置信度最高值 $p_{\max} = \max_k P(y=k|x)$。
   - 同步利用預訓練自編碼器 (Autoencoder) 計算重構誤差 $\text{MSE}(x, \hat{x})$。
-  - 熔斷判定：若 $p_{\max} > 0.95$ 但 $\text{MSE}(x, \hat{x}) > \tau_{\text{OOD}} = 0.08$，判定發生**捷徑學習 (Shortcut Learning) 與領域漂移**。
-- **執行保證 (Post-conditions)**: 嚴禁採信該高置信度預測，標記為 OOD 警報並轉入人工或備用管線。
-- **可執行斷言**:
+  - 熔斷判定：對已校準且固定前處理／MSE 定義的管線，若 $p_{\max}>0.95$ 且 $\mathrm{MSE}(x,\hat{x})>0.08$，則觸發疑似 OOD 警報。0.95、0.08 是既有案例的示例性閾值，不是普遍有效門檻；須以獨立校準資料與風險預算選定，並評估漏報、誤報及部署漂移。[Hendrycks & Gimpel (2017)](https://arxiv.org/abs/1610.02136) 支持最大 Softmax 為經驗基準，不證明此固定聯合門檻。
+- **執行保證 (Post-conditions)**: 已達部署所定警報條件時須拒答或人工覆核；警報不證明捷徑學習、協變量漂移或錯誤分類，未警報亦不代表安全。分布層次的漂移須另以有代表性的樣本及機制證據驗證。
+- **可執行斷言（案例閾值示意）**:
 ```python
 if recon_error > 0.08 and max_prob > 0.95:
-    raise OODDriftAlert("偵測到形態分佈漂移樣本！禁止採信捷徑過度自信預測。")
+    raise OODDriftAlert("疑似 OOD 高置信度案例；需覆核，尚未證明漂移或捷徑機制。")
 ```
 
 ### [RULE-301-02] 空間墨水質心前處理牽引合約 (Center of Mass Alignment Safeguard)

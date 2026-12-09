@@ -2,10 +2,10 @@
   "status": "PASS",
   "provenance_version": "2.0",
   "generation_mode": "clean_committed_corpus",
-  "git_commit_sha": "39927b21cc6aa8f097cf453bb62d633b87d7784a",
-  "corpus_source_commit_sha": "39927b21cc6aa8f097cf453bb62d633b87d7784a",
+  "git_commit_sha": "776f85148c344fda14f6ee05cabb7366cc4d7cbf",
+  "corpus_source_commit_sha": "776f85148c344fda14f6ee05cabb7366cc4d7cbf",
   "corpus_working_tree_dirty": false,
-  "corpus_sha256": "953aedba841bb373aed5a1f87a1c46ea9a3112925fcb783b93151f02f146c3c7",
+  "corpus_sha256": "0d3dea6bb643fd2d02cb3768bdc69c98a000f2fd81dd7a97ad0190980cca76be",
   "volume_count": 32,
   "bilingual_file_count": 64,
   "topological_order": [

@@ -1,8 +1,8 @@
 # 圖書館專案任務與進度交接報告 (Library Stage & Handoff Document)
 
 > **文檔名稱**: `library_stage.md`  
-> **更新時間**: 2026-11-18  
-> **當前交接基準 HEAD**: 最新 `main` 分支權威提交（詳見 `reports/library_integrity.json` 之 `corpus_source_commit_sha` / `git_commit_sha`、`generation_mode` 與 `corpus_sha256`）  
+> **更新時間**: 2026-12-09  
+> **當前交接基準 HEAD**: 動態查詢遠端 `main`；語料來源提交與雜湊另見 `reports/library_integrity.json`（不等同 repository HEAD）  
 > **專案狀態**: 32 卷雙語完備（共 64 個核心雙語檔案），130 條決策合約不變量（100% 合約等級對稱與 Chunk 級權威映射），拓樸 DAG、雙套件 RAG 基準測試（16 題 Golden + 32 題零洩漏 Holdout）與 11 項自動化檢驗全數通過。
 
 ---
@@ -18,11 +18,8 @@
    - 路徑：`C:\Users\luke2\OneDrive\文件\Obsidian Vault\圖書館`
    - 使用者日常閱讀、筆記雙向鏈接與視覺化圖譜之主庫。
 3. **強制零漂移協定 (Zero-Drift Synchronization Rule)**：
-   - 任何在開發倉 `d:\GitHub\library` 進行的變更，經 Pull Request 合併至 `main` 並完成 `git push origin main` 後，**必須立即**執行：
-     ```powershell
-     git -C "C:\Users\luke2\OneDrive\文件\Obsidian Vault\圖書館" fetch origin; git -C "C:\Users\luke2\OneDrive\文件\Obsidian Vault\圖書館" reset --hard origin/main
-     ```
-   - 確保雙庫之 Commit SHA 100% 完全一致。
+   - PR 合併後，於具本機存取權限的環境分別核對兩庫的 remote、branch、工作樹與 HEAD。確認兩庫均在 `main`、工作樹乾淨且沒有本地獨有提交後，以 `git fetch origin`、`git merge --ff-only origin/main` 同步；任一步失敗即停止該庫同步並保留本地變更。
+   - 同步後比較兩庫及遠端 `main` 的 HEAD；三者相同且工作樹乾淨才可標記 PASS。禁止為達成同步而 force-push、`reset --hard`、`clean` 或覆蓋他人工作。無本機存取時標記 BLOCKED/UNVERIFIED，保留義務。
 
 ---
 
@@ -35,11 +32,11 @@
   - **Current Repository HEAD**：執行驗證或建置當下之工作樹頂端（動態由 `git rev-parse HEAD` 取得，不於本交接文件硬編碼以免後續提交失效；執行 Benchmark 時另記錄於 `reports/library_rag_benchmark.json` 之 `benchmark_execution_commit_sha`）。
   - **Corpus Source Commit**：最後一次修改 `LIB-*.md` 知識本體的 Commit SHA（由 `git log -n 1 --pretty=format:%H -- :(glob)**/LIB-*.md` 取得；CI 設定 `fetch-depth: 0` 保留完整歷史，若處於 Shallow Boundary 或無法存取 Git 歷史則誠實標記 `UNKNOWN` 而絕不以未驗證 `HEAD` 冒充，固定記錄於三份報告之 `corpus_source_commit_sha`，同時以 `corpus_working_tree_dirty` 與 `+dirty` 後綴阻絕未提交狀態冒充已提交版）。
   - **Deterministic Corpus SHA-256 (Canonical LF Rule)**：以跨平台一致的 Canonical LF 規則計算全庫 64 份 `LIB-*.md` 語料雜湊——依 `(LIB-###, zh/en)` 排序讀取各檔原始位元組、僅於雜湊輸入緩衝區將 CRLF (`\r\n`) 正規化為 LF (`\n`)（不改寫磁碟原始檔案），再連同 POSIX 相對路徑與 `\n` 分隔符計算 SHA-256 並寫入 `reports/library_integrity.json`、`reports/library_rag_index.json` 與 `reports/library_rag_benchmark.json` 之 `corpus_sha256` 欄位供即時雜湊比對（確保 Windows CRLF 與 Linux LF 檢出得到相同雜湊，不於此檔硬編碼特定 SHA-256 值）。
-- **雙庫同步狀態**：本機開發倉與 OneDrive Obsidian 主庫處於 100% 零漂移（Zero-Drift）一致狀態。
+- **雙庫同步狀態**：2026-12-09 遠端 PR #41 已合併；本機開發倉與 OneDrive Obsidian 主庫的當前 HEAD 及乾淨狀態未能查證，零漂移同步 `BLOCKED / UNVERIFIED`（見 §7 LG-02）。歷史成功紀錄不構成現時證據。
 - **卷冊總數與結構對稱**：32 卷（繁體中文 32 卷，英文對齊 32 卷，共 64 份主體文件），所有 YAML Frontmatter、內文拓樸導航、標準證據標籤、權威參考文獻與代碼實作 100% 對齊。
 - **決策合約不變量**：精確維持 130 條 `RULE-xxx-xx` 不變量，ID、合約等級（Contract Level）與量化決策閾值在中英雙語 100% 對稱（0 重複、0 缺失、0 等級漂移）。
 - **DAG 拓樸結構**：嚴格有向無環圖，Kahn 演算法拓樸排序與內文 `前置依賴`/`後續節點` 100% 驗證通過，零循環、零孤島、零失效鏈接。
-- **自動化驗證保證**：執行 `python scripts/validate_library.py`（涵蓋 11 項檢查，含強制內文導航、證據分類學覆蓋、文獻引證完整性與 AST 語法）保證 Exit Code 恆為 `0`。
+- **自動化驗證保證**：執行 `python scripts/validate_library.py`（涵蓋 11 項檢查，含強制內文導航、證據分類學覆蓋、文獻引證完整性與 AST 語法）每次實際執行並確認 Exit Code 為 `0` 才能宣稱通過。
 
 ### 2.2 交接文件聲明與元指引 (Handover Document Declarations)
 本文件（`library_stage.md`）作為首席圖書館管理員之跨階段交接藍圖，負責記錄專案演進脈絡、里程碑會計、規範合約與後續維護指引。交接聲明本身隨版本演進持續維護，不影響核心知識庫卷冊之不可變合約。
@@ -303,7 +300,7 @@
 4. **雙語對稱性 (Bilingual Parity)**：
    繁體中文卷與英文卷必須維持元數據（Call Number、Status、Prerequisites、Successors、Invariants Count）與實質內容完全對齊。
 5. **Git 與 PR 合併生命週期**：
-   變更需建立功能分支 -> 執行單元與拓樸驗證 -> Commit (Conventional Commits) -> Push -> `gh pr create` -> `gh pr merge` -> Pull main -> OneDrive Vault Reset。
+   變更需建立功能分支 -> 執行單元與拓樸驗證 -> Commit (Conventional Commits) -> Push -> PR -> 通過適用檢查後合併 -> 遠端讀回 -> 雙庫非破壞性 fast-forward 同步及 HEAD 核對。
 6. **四大工作維度與解耦治理原則 (Four-Tier Governance & Decoupling Principles)**：
    依據知識庫長期維護規範，後續工作嚴格劃分為四大優先級與治理維度，並遵循解耦原則：
    - **P0: 科研精確度 (Scientific Accuracy)**：第一性原理驗證、凸性與幾何極限、硬體微架構邊界條件。優先於任何文檔排版或格式修飾。
@@ -334,3 +331,33 @@
    - 針對 LIB-901、LIB-905、LIB-906 中的基準實驗，評估建立自動化測試與消融驗證腳本。
 3. **日常維護**：
    - 每次開啟新 Thread，第一步必須執行初始化自檢，確保環境處於最新 `main` 分支 HEAD，工作區乾淨無漂移。
+
+---
+
+## 七、增量維護工作帳（Library GEN 1.0，2026-12-09）
+
+本節延續本文件的維護紀錄功能，不另設第二份動態主帳。以下為本輪新增追蹤 ID；尚未完成全部歷史義務比對，不能視為全局接任或全局結案。既有 §六 roadmap 及其他有效歷史義務仍保留。D-project 私有研究原件、通信及內部決策不公開於本庫；具體私有來源版本留在 Owner/Paper 的交付紀錄，不能以此公開工作帳替代其權威 STATE。
+
+| ID | 優先級／影響範圍 | 現況與證據 | 完成／重開條件 |
+| --- | --- | --- | --- |
+| LG-01 | P0 全庫庫存、來源與歷史義務 | PARTIAL；32 卷、64 雙語檔及實際 tree 已盤點；尚未逐項核對全部 frontmatter、DAG、來源與歷史未結義務。 | 完成所需 metadata 與舊義務核對，記錄不可讀原件及影響。 |
+| LG-02 | P0 LIB-502 雙目可識別性、度量與不確定性 | REMOTE_DELIVERED / LOCAL_SYNC_BLOCKED；PR #41、合併提交 `1dc4b0029433a0be21016e966b7823e6aa062a35`；證據見下。 | 遠端交付已核對；Pages 部署結果及雙庫同步仍需讀回。科學內容僅在新證據、重大錯誤或需求變動時重開。 |
+| LG-03 | P0 LIB-101/102/104 等可觀測性、可識別性 | OPEN；LIB-502 已提供雙目特例，尚未建立跨領域適用條件與反例。 | 來源核對、形式定義、反例、雙語及必要檢索驗證。 |
+| LG-04 | P0 LIB-301/503/801 等目標量、獨立真值與評估 | OPEN；標註政策、抽樣單位、資料洩漏及量測參考需區分。 | 可追溯方法、反例、統計與工程適用邊界，雙語及必要驗證。 |
+| LG-05 | P0 LIB-903/904/905/907 科研方法、歷史案例 | OPEN；通用方法保留，專案歷史案例與現行決策需隔離。 | 查核來源與當時適用條件；不得以歷史案例當現行決策。 |
+| LG-06 | P0 LIB-603／RAG/CAG 時效與檢索 | PARTIAL；既有雙套件基準未退步、LIB-502 定向查詢 4/4 rank 1；`snapshot_date` 取自 created，尚未證實排序缺陷。 | 核對 metadata 下游、CAG 與代表查詢；證實缺陷才最小修復。 |
+| LG-07 | P0 單一持久工作帳 | INITIALIZED；本節承接 LG-01–08，既有 roadmap 保留。 | 完成 LG-01 的歷史義務核對後確認單一帳本，不另造動態副本。 |
+| LG-08 | P1 雙目、點雲配準、遙測、小物件、資訊損失 | OPEN；先按可重用價值與證據排序，無需硬湊新卷。 | 按個別受影響知識完成來源、雙語、驗證與交付。 |
+
+### 7.1 LIB-502 首批交付證據
+
+- 知識：理想校正雙目 `Z=fB/d` 之成立條件、尺度不可識別與純旋轉退化、一階協方差傳播、深度誤差隨距離增加的解析範例，以及獨立度量參考的限制。非科學實驗，未宣稱新穎性。
+- 原始來源（查核日 2026-12-09）：[OpenCV 3.4.11 Depth Map from Stereo Images](https://docs.opencv.org/3.4.11/dd/d53/tutorial_py_depthmap.html)；[NIST TN 1297 Appendix A](https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-appendix-law-propagation-uncertainty)。
+- [PR #41](https://github.com/OPluke11-abula/library/pull/41)：兩份雙語典籍與三份生成報告。候選 tree `130331b8fd70a4585428092d71afa22f22214f8c` 與合併 tree 完全一致；語料來源提交 `39927b21cc6aa8f097cf453bb62d633b87d7784a`，Canonical LF corpus SHA-256 `953aedba841bb373aed5a1f87a1c46ea9a3112925fcb783b93151f02f146c3c7`。
+- [生成報告 CI](https://github.com/OPluke11-abula/library/actions/runs/48108043961)、[PR integrity CI](https://github.com/OPluke11-abula/library/actions/runs/48108464771)、[Main integrity CI](https://github.com/OPluke11-abula/library/actions/runs/48318093949) PASS；6/6 provenance、11 項 integrity、既有 16 題 Golden 與 32 題 Holdout，混合檢索品質指標未退步。
+- [隔離網站與檢索驗證](https://github.com/OPluke11-abula/library/actions/runs/48108875774)：4/4 定向檢索 rank 1、53/53 既有回歸、8/8 雙語 Chromium viewport（桌機、手機、平板直橫向）及 build/paths PASS；非實體裝置驗收。隔離 workflow 不在 Main。未變更 Mermaid 區塊，未單獨重生成其快取。
+- [Main Pages 部署](https://github.com/OPluke11-abula/library/actions/runs/48318093980) 截至寫入本紀錄前仍待確認最終狀態。Windows 本機與 OneDrive HEAD / clean status 未驗證；禁止破壞性同步。
+
+### 7.2 後續有界維護
+
+優先 LG-03/04/05 的跨領域科學基礎與 LG-01 的必要證據核對；LG-06 的 metadata 缺陷需證實後才修。工作帳不因增加卷數或日期而宣稱知識更新完備。維持科學驗證、專案決策、工程交付三者分離。

@@ -561,6 +561,22 @@ def reciprocal_rank_fusion(
     return sorted(scores.items(), key=lambda x: (-x[1], x[0]))
 
 
+def has_unseen_mixed_language_terms(query: str, df_map: Dict[str, int]) -> bool:
+    """Detect multiple absent literal ASCII terms in a CJK query.
+
+    Use distinct surface forms (not generated subwords), exclude pure
+    numbers and stopwords, and require at least two terms. This is a
+    conservative lexical warning, not a technical-entity recognizer.
+    """
+    if not re.search(r"[\u4e00-\u9fff]", query):
+        return False
+    terms = {
+        t for t in re.findall(r"[a-z0-9_]+(?:-[a-z0-9_]+)*", query.lower())
+        if len(t) >= 2 and re.search(r"[a-z]", t) and t not in STOPWORDS_EN
+    }
+    return len(terms) >= 2 and all(df_map.get(t, 0) == 0 for t in terms)
+
+
 def should_abstain_from_retrieval(
     *,
     oov_ratio: float,
@@ -569,20 +585,22 @@ def should_abstain_from_retrieval(
     top_bm25: float,
     confidence_score: float,
     is_cross_lingual: bool,
+    unseen_mixed_terms: bool = False,
 ) -> bool:
     """Heuristic evidence gate, not a calibrated probability of answerability.
 
-    Preserve the existing guards. For direct-language retrieval, weak local
-    evidence and low combined confidence cannot be rescued by high absolute
-    BM25 alone or by vocabulary appearing elsewhere in a growing corpus.
-    Cross-language queries retain their existing policy because unexpanded
-    direct token overlap is not comparable across languages.
+    Preserve existing guards. In same-language CJK retrieval with multiple
+    wholly unseen literal ASCII terms, weak local evidence and low confidence
+    cannot be rescued by unrelated CJK vocabulary growth or high BM25 alone.
+    This narrow guard does not generalize to all queries. Cross-language
+    retrieval retains its existing policy because direct overlap differs.
     """
     return (
         (oov_ratio >= 0.45 and multi_cov < 0.35)
         or (top_maxsim < 0.22 and top_bm25 < 15.0)
         or (
             not is_cross_lingual
+            and unseen_mixed_terms
             and top_maxsim < 0.22
             and multi_cov < 0.35
             and confidence_score < 0.35
@@ -1112,6 +1130,7 @@ class LibraryGraphRAGEngine:
                 top_bm25=top_bm25,
                 confidence_score=confidence_score,
                 is_cross_lingual=is_cross_lingual,
+                unseen_mixed_terms=has_unseen_mixed_language_terms(query, self.df),
             )
         else:
             confidence_score = 0.0

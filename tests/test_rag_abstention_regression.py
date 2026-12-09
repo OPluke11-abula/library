@@ -6,7 +6,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from library_rag import LibraryGraphRAGEngine, should_abstain_from_retrieval
+from library_rag import (
+    LibraryGraphRAGEngine, has_unseen_mixed_language_terms,
+    should_abstain_from_retrieval,
+)
 
 
 class AbstentionPolicyTests(unittest.TestCase):
@@ -15,7 +18,8 @@ class AbstentionPolicyTests(unittest.TestCase):
             with self.subTest(oov=oov):
                 self.assertTrue(should_abstain_from_retrieval(
                     oov_ratio=oov, multi_cov=0.05, top_maxsim=0.10,
-                    top_bm25=40.0, confidence_score=0.26, is_cross_lingual=False))
+                    top_bm25=40.0, confidence_score=0.26, is_cross_lingual=False,
+                    unseen_mixed_terms=True))
 
     def test_strong_local_evidence_not_rejected_by_new_guard(self):
         self.assertFalse(should_abstain_from_retrieval(
@@ -25,7 +29,21 @@ class AbstentionPolicyTests(unittest.TestCase):
     def test_cross_language_policy_unchanged(self):
         self.assertFalse(should_abstain_from_retrieval(
             oov_ratio=0.40, multi_cov=0.05, top_maxsim=0.10,
-            top_bm25=40.0, confidence_score=0.26, is_cross_lingual=True))
+            top_bm25=40.0, confidence_score=0.26, is_cross_lingual=True,
+            unseen_mixed_terms=True))
+
+    def test_multiple_missing_literal_terms_not_numeric_or_subword_artifacts(self):
+        self.assertTrue(has_unseen_mixed_language_terms("設定 widget_alpha gadget_beta 16", {}))
+        self.assertFalse(has_unseen_mixed_language_terms("設定 widget_alpha 16", {}))
+        self.assertFalse(has_unseen_mixed_language_terms("設定 widget_alpha gadget_beta", {"widget_alpha": 2}))
+        self.assertFalse(has_unseen_mixed_language_terms("configure widget_alpha gadget_beta", {}))
+        self.assertFalse(has_unseen_mixed_language_terms("只含中文與 16 32", {}))
+
+    def test_other_direct_queries_keep_existing_policy(self):
+        self.assertFalse(should_abstain_from_retrieval(
+            oov_ratio=0.40, multi_cov=0.05, top_maxsim=0.10,
+            top_bm25=40.0, confidence_score=0.26, is_cross_lingual=False,
+            unseen_mixed_terms=False))
 
     def test_existing_guards_remain(self):
         self.assertTrue(should_abstain_from_retrieval(

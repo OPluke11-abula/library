@@ -28,6 +28,10 @@ jobs:
         run: |
           python -m unittest -v tests/test_rag_abstention_regression.py
 
+      - name: Run CAG Contract Regression
+        run: |
+          python -m unittest -v tests/test_cag_contract.py
+
       - name: Run Library Integrity Validator
         run: |
           python scripts/validate_library.py

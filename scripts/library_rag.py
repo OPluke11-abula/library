@@ -561,6 +561,35 @@ def reciprocal_rank_fusion(
     return sorted(scores.items(), key=lambda x: (-x[1], x[0]))
 
 
+def should_abstain_from_retrieval(
+    *,
+    oov_ratio: float,
+    multi_cov: float,
+    top_maxsim: float,
+    top_bm25: float,
+    confidence_score: float,
+    is_cross_lingual: bool,
+) -> bool:
+    """Heuristic evidence gate, not a calibrated probability of answerability.
+
+    Preserve the existing guards. For direct-language retrieval, weak local
+    evidence and low combined confidence cannot be rescued by high absolute
+    BM25 alone or by vocabulary appearing elsewhere in a growing corpus.
+    Cross-language queries retain their existing policy because unexpanded
+    direct token overlap is not comparable across languages.
+    """
+    return (
+        (oov_ratio >= 0.45 and multi_cov < 0.35)
+        or (top_maxsim < 0.22 and top_bm25 < 15.0)
+        or (
+            not is_cross_lingual
+            and top_maxsim < 0.22
+            and multi_cov < 0.35
+            and confidence_score < 0.35
+        )
+    )
+
+
 class LibraryGraphRAGEngine:
     """
     DAG-Aware Hybrid RAG & CAG Engine over the 32 bilingual volumes (64 files, 130 invariants).
@@ -1076,9 +1105,13 @@ class LibraryGraphRAGEngine:
                 ),
                 4,
             )
-            low_confidence_abstain = bool(
-                (oov_ratio >= 0.45 and multi_cov < 0.35)
-                or (top_maxsim < 0.22 and top_bm25 < 15.0)
+            low_confidence_abstain = should_abstain_from_retrieval(
+                oov_ratio=oov_ratio,
+                multi_cov=multi_cov,
+                top_maxsim=top_maxsim,
+                top_bm25=top_bm25,
+                confidence_score=confidence_score,
+                is_cross_lingual=is_cross_lingual,
             )
         else:
             confidence_score = 0.0

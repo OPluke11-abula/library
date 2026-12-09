@@ -2,17 +2,17 @@
   "summary": {
     "provenance_version": "2.0",
     "generation_mode": "clean_committed_corpus",
-    "git_commit_sha": "a4586fe768918b4dced327c842b041797c68681c",
-    "corpus_source_commit_sha": "a4586fe768918b4dced327c842b041797c68681c",
+    "git_commit_sha": "526beca54a45632687591e3579f26b50a59b4714",
+    "corpus_source_commit_sha": "526beca54a45632687591e3579f26b50a59b4714",
     "corpus_working_tree_dirty": false,
-    "corpus_sha256": "765176300c27c0ef364b34a52f7bce906df73e88461060edb263c8733560240f",
+    "corpus_sha256": "f0e66152f158957927a26e57e99b270630670f272ea086d13a27bb3e2cf91170",
     "volumes_indexed": 32,
     "bilingual_files_indexed": 64,
     "parent_sections_count": 522,
-    "child_chunks_count": 1082,
+    "child_chunks_count": 1090,
     "rules_indexed_zh": 130,
     "rules_indexed_en": 130,
-    "avg_chunk_tokens": 426.4
+    "avg_chunk_tokens": 428.0
   },
   "dag_prerequisites": {
     "LIB-000": [],
@@ -3360,6 +3360,35 @@
       ],
       "epistemic_weight": 1.0
     },
+    "LIB-301:zh:S03:C04": {
+      "call_number": "LIB-301",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：協變量漂移 (Covariate Shift) 與空間懲罰超平面",
+      "section_h3": "4. 目標量、獨立參考與評估有效性 (Estimand, Independent Reference & Evaluation Validity)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-301:zh:S03:C05": {
+      "call_number": "LIB-301",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：協變量漂移 (Covariate Shift) 與空間懲罰超平面",
+      "section_h3": "5. 固定分組的表示資訊損失與誤差下界 (Representation Loss & Fixed-Group Error Floor)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
     "LIB-301:zh:S04:C00": {
       "call_number": "LIB-301",
       "lang": "zh",
@@ -3556,6 +3585,35 @@
       "evidence_tags": [
         "DERIVATION",
         "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-301:en:S03:C05": {
+      "call_number": "LIB-301",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "5. Estimand, Independent Reference & Evaluation Validity",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-301:en:S03:C06": {
+      "call_number": "LIB-301",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "6. Representation Loss & Fixed-Group Error Floor",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
         "SAFETY_BOUND"
       ],
       "epistemic_weight": 1.0
@@ -10876,7 +10934,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.85
+      "epistemic_weight": 1.0
     },
     "LIB-801:zh:S01:C00": {
       "call_number": "LIB-801",
@@ -10887,7 +10945,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.85
+      "epistemic_weight": 1.0
     },
     "LIB-801:zh:S02:C00": {
       "call_number": "LIB-801",
@@ -10898,7 +10956,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.85
+      "epistemic_weight": 1.0
     },
     "LIB-801:zh:S02:C01": {
       "call_number": "LIB-801",
@@ -10909,7 +10967,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.85
+      "epistemic_weight": 1.0
     },
     "LIB-801:zh:S03:C01": {
       "call_number": "LIB-801",
@@ -10920,7 +10978,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.85
+      "epistemic_weight": 1.0
     },
     "LIB-801:zh:S03:C02": {
       "call_number": "LIB-801",
@@ -10931,7 +10989,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.85
+      "epistemic_weight": 1.0
     },
     "LIB-801:zh:S03:C03": {
       "call_number": "LIB-801",
@@ -10942,7 +11000,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.85
+      "epistemic_weight": 1.0
     },
     "LIB-801:zh:S03:C04": {
       "call_number": "LIB-801",
@@ -10953,7 +11011,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.85
+      "epistemic_weight": 1.0
     },
     "LIB-801:zh:S03:C05": {
       "call_number": "LIB-801",
@@ -10964,7 +11022,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.85
+      "epistemic_weight": 1.0
     },
     "LIB-801:zh:S03:C06": {
       "call_number": "LIB-801",
@@ -10975,7 +11033,35 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.85
+      "epistemic_weight": 1.0
+    },
+    "LIB-801:zh:S03:C07": {
+      "call_number": "LIB-801",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：Guo et al. (ICML 2017) 論文、ECE 與共形預測",
+      "section_h3": "7. 量測溯源、決策公差與防護帶 (Metrological Traceability, Tolerance & Guard Bands)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "FACT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-801:zh:S03:C08": {
+      "call_number": "LIB-801",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：Guo et al. (ICML 2017) 論文、ECE 與共形預測",
+      "section_h3": "8. 選擇性預測、風險覆蓋率與條件保證 (Selective Prediction, Risk-Coverage & Conditional Guarantees)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
     },
     "LIB-801:zh:S04:C00": {
       "call_number": "LIB-801",
@@ -10986,7 +11072,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.85
+      "epistemic_weight": 1.0
     },
     "LIB-801:zh:S05:C00": {
       "call_number": "LIB-801",
@@ -10997,7 +11083,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.85
+      "epistemic_weight": 1.0
     },
     "LIB-801:zh:S06:C01": {
       "call_number": "LIB-801",
@@ -11065,7 +11151,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.85
+      "epistemic_weight": 1.0
     },
     "LIB-801:en:S00:C00": {
       "call_number": "LIB-801",
@@ -11076,7 +11162,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.85
+      "epistemic_weight": 1.0
     },
     "LIB-801:en:S01:C00": {
       "call_number": "LIB-801",
@@ -11087,7 +11173,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.85
+      "epistemic_weight": 1.0
     },
     "LIB-801:en:S02:C00": {
       "call_number": "LIB-801",
@@ -11098,7 +11184,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.85
+      "epistemic_weight": 1.0
     },
     "LIB-801:en:S03:C01": {
       "call_number": "LIB-801",
@@ -11109,7 +11195,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.98
+      "epistemic_weight": 1.0
     },
     "LIB-801:en:S03:C02": {
       "call_number": "LIB-801",
@@ -11120,7 +11206,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.98
+      "epistemic_weight": 1.0
     },
     "LIB-801:en:S03:C03": {
       "call_number": "LIB-801",
@@ -11131,7 +11217,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.98
+      "epistemic_weight": 1.0
     },
     "LIB-801:en:S03:C04": {
       "call_number": "LIB-801",
@@ -11142,7 +11228,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.98
+      "epistemic_weight": 1.0
     },
     "LIB-801:en:S03:C05": {
       "call_number": "LIB-801",
@@ -11153,7 +11239,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.98
+      "epistemic_weight": 1.0
     },
     "LIB-801:en:S03:C06": {
       "call_number": "LIB-801",
@@ -11168,6 +11254,34 @@
       ],
       "epistemic_weight": 0.98
     },
+    "LIB-801:en:S03:C07": {
+      "call_number": "LIB-801",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "7. Metrological Traceability, Tolerance & Guard Bands",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "FACT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-801:en:S03:C08": {
+      "call_number": "LIB-801",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "8. Selective Prediction, Risk-Coverage & Conditional Guarantees",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
     "LIB-801:en:S04:C00": {
       "call_number": "LIB-801",
       "lang": "en",
@@ -11177,7 +11291,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.85
+      "epistemic_weight": 1.0
     },
     "LIB-801:en:S05:C01": {
       "call_number": "LIB-801",
@@ -11245,7 +11359,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.85
+      "epistemic_weight": 1.0
     },
     "LIB-802:zh:S00:C00": {
       "call_number": "LIB-802",

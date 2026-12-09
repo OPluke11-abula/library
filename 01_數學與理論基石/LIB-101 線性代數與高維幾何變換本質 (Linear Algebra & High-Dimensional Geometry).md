@@ -110,7 +110,7 @@ $$\operatorname{Cov}(\hat q)=GJ^\dagger\Sigma(J^\dagger)^TG^T.$$
 
 應用於感測融合、工業剛體配準、機器人狀態估計、逆問題與模型參數：整體殘差較小不保證任務關鍵尺寸或姿態較正確；以獨立任務參考及量測不確定性檢驗，而非以配準自身殘差作真值。
 
-來源：MIT 18.06 2025 Lecture 8–10 [Fundamental Subspaces](https://github.com/mitmath/1806/blob/master/README.md)（2026-12-09 查核）；上式任務判準與例子為既有線性代數直接推導，非新定理或實驗。
+來源：MIT OpenCourseWare 18.06 (2010), [Lecture 10: Four Fundamental Subspaces](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-10-the-four-fundamental-subspaces/index.html) and [Lecture 14: Orthogonal Vectors and Subspaces](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-14-orthogonal-vectors-and-subspaces/)（2026-12-09 查核）；上式任務判準與例子為既有線性代數直接推導，非新定理或實驗。
 
 
 ---

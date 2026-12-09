@@ -97,7 +97,7 @@ This is not a minimum-variance guarantee among all estimators; compare weighted 
 
 Applications include sensor fusion, industrial rigid registration, robotic state estimation, inverse problems, and model parameters. Lower global residuals do not guarantee more accurate task-critical dimensions or poses; evaluate against independent task references and measurement uncertainty, not the registration residual itself as ground truth.
 
-Source: MIT 18.06 2025 Lecture 8–10 [Fundamental Subspaces](https://github.com/mitmath/1806/blob/master/README.md) (checked 2026-12-09). The task criterion and examples are direct derivations of established linear algebra, not a new theorem or experiment.
+Source: MIT OpenCourseWare 18.06 (2010), [Lecture 10: Four Fundamental Subspaces](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-10-the-four-fundamental-subspaces/index.html) and [Lecture 14: Orthogonal Vectors and Subspaces](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-14-orthogonal-vectors-and-subspaces/) (checked 2026-12-09). The task criterion and examples are direct derivations of established linear algebra, not a new theorem or experiment.
 
 
 ---

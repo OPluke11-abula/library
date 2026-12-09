@@ -1,14 +1,14 @@
 {
-  "benchmark_timestamp": "2026-12-09T14:22:57Z",
+  "benchmark_timestamp": "2026-12-09T16:48:20Z",
   "provenance_version": "2.0",
   "generation_mode": "clean_committed_corpus",
-  "benchmark_execution_commit_sha": "5904d00338cc78287c7e14dbd81ac98adce960c7",
-  "git_commit_sha": "a4586fe768918b4dced327c842b041797c68681c",
-  "corpus_source_commit_sha": "a4586fe768918b4dced327c842b041797c68681c",
+  "benchmark_execution_commit_sha": "ab66920eca98bc97c4c75e1be14049ca92a67be2",
+  "git_commit_sha": "526beca54a45632687591e3579f26b50a59b4714",
+  "corpus_source_commit_sha": "526beca54a45632687591e3579f26b50a59b4714",
   "corpus_working_tree_dirty": false,
-  "corpus_sha256": "765176300c27c0ef364b34a52f7bce906df73e88461060edb263c8733560240f",
+  "corpus_sha256": "f0e66152f158957927a26e57e99b270630670f272ea086d13a27bb3e2cf91170",
   "corpus_volumes": 32,
-  "corpus_chunks": 1082,
+  "corpus_chunks": 1090,
   "corpus_invariants": 130,
   "benchmark_config": {
     "bm25_k1": 1.5,
@@ -34,8 +34,8 @@
       "exact_rule_recall_at_5": 0.625,
       "chunk_rule_mrr_at_5": 0.5938,
       "volume_invariant_recall_at_5": 1.0,
-      "mean_latency_ms": 17.01,
-      "p95_latency_ms": 26.56
+      "mean_latency_ms": 18.81,
+      "p95_latency_ms": 28.87
     },
     "bm25_only": {
       "queries_evaluated": 16,
@@ -47,8 +47,8 @@
       "exact_rule_recall_at_5": 0.9375,
       "chunk_rule_mrr_at_5": 0.875,
       "volume_invariant_recall_at_5": 1.0,
-      "mean_latency_ms": 17.42,
-      "p95_latency_ms": 29.41
+      "mean_latency_ms": 18.6,
+      "p95_latency_ms": 29.0
     },
     "hybrid_rrf": {
       "queries_evaluated": 16,
@@ -60,8 +60,8 @@
       "exact_rule_recall_at_5": 1.0,
       "chunk_rule_mrr_at_5": 0.9375,
       "volume_invariant_recall_at_5": 1.0,
-      "mean_latency_ms": 36.77,
-      "p95_latency_ms": 70.2
+      "mean_latency_ms": 42.42,
+      "p95_latency_ms": 82.64
     }
   },
   "golden_non_leaked_subset_q8_q16": {
@@ -75,8 +75,8 @@
       "exact_rule_recall_at_5": 0.3333,
       "chunk_rule_mrr_at_5": 0.3333,
       "volume_invariant_recall_at_5": 1.0,
-      "mean_latency_ms": 16.42,
-      "p95_latency_ms": 26.08
+      "mean_latency_ms": 17.99,
+      "p95_latency_ms": 29.12
     },
     "bm25_only": {
       "queries_evaluated": 9,
@@ -88,8 +88,8 @@
       "exact_rule_recall_at_5": 0.8889,
       "chunk_rule_mrr_at_5": 0.8333,
       "volume_invariant_recall_at_5": 1.0,
-      "mean_latency_ms": 16.59,
-      "p95_latency_ms": 26.24
+      "mean_latency_ms": 18.18,
+      "p95_latency_ms": 29.29
     },
     "hybrid_rrf": {
       "queries_evaluated": 9,
@@ -101,8 +101,8 @@
       "exact_rule_recall_at_5": 1.0,
       "chunk_rule_mrr_at_5": 0.9444,
       "volume_invariant_recall_at_5": 1.0,
-      "mean_latency_ms": 31.95,
-      "p95_latency_ms": 67.71
+      "mean_latency_ms": 36.0,
+      "p95_latency_ms": 77.14
     }
   },
   "independent_holdout_results": {
@@ -119,8 +119,8 @@
         "exact_rule_recall_at_5": 0.5,
         "chunk_rule_mrr_at_5": 0.5,
         "volume_invariant_recall_at_5": 0.8214,
-        "mean_latency_ms": 20.2,
-        "p95_latency_ms": 31.08,
+        "mean_latency_ms": 22.19,
+        "p95_latency_ms": 35.32,
         "multi_hop_subgraph_recall_at_5": 1.0,
         "unanswerable_abstain_accuracy": 1.0
       },
@@ -134,8 +134,8 @@
         "exact_rule_recall_at_5": 0.8929,
         "chunk_rule_mrr_at_5": 0.8304,
         "volume_invariant_recall_at_5": 1.0,
-        "mean_latency_ms": 20.12,
-        "p95_latency_ms": 31.18,
+        "mean_latency_ms": 22.22,
+        "p95_latency_ms": 35.9,
         "multi_hop_subgraph_recall_at_5": 1.0,
         "unanswerable_abstain_accuracy": 1.0
       },
@@ -149,8 +149,8 @@
         "exact_rule_recall_at_5": 0.9643,
         "chunk_rule_mrr_at_5": 0.9018,
         "volume_invariant_recall_at_5": 1.0,
-        "mean_latency_ms": 58.51,
-        "p95_latency_ms": 79.23,
+        "mean_latency_ms": 68.53,
+        "p95_latency_ms": 92.82,
         "multi_hop_subgraph_recall_at_5": 1.0,
         "unanswerable_abstain_accuracy": 1.0
       }
@@ -167,8 +167,8 @@
           "exact_rule_recall_at_5": 0.875,
           "chunk_rule_mrr_at_5": 0.875,
           "volume_invariant_recall_at_5": 1.0,
-          "mean_latency_ms": 22.87,
-          "p95_latency_ms": 31.76
+          "mean_latency_ms": 25.94,
+          "p95_latency_ms": 36.27
         },
         "hybrid_rrf": {
           "queries_evaluated": 8,
@@ -180,8 +180,8 @@
           "exact_rule_recall_at_5": 1.0,
           "chunk_rule_mrr_at_5": 0.9375,
           "volume_invariant_recall_at_5": 1.0,
-          "mean_latency_ms": 65.63,
-          "p95_latency_ms": 82.3
+          "mean_latency_ms": 76.2,
+          "p95_latency_ms": 93.72
         }
       },
       "synonym_paraphrase": {
@@ -195,8 +195,8 @@
           "exact_rule_recall_at_5": 1.0,
           "chunk_rule_mrr_at_5": 1.0,
           "volume_invariant_recall_at_5": 1.0,
-          "mean_latency_ms": 18.33,
-          "p95_latency_ms": 29.04
+          "mean_latency_ms": 20.04,
+          "p95_latency_ms": 32.33
         },
         "hybrid_rrf": {
           "queries_evaluated": 5,
@@ -208,8 +208,8 @@
           "exact_rule_recall_at_5": 1.0,
           "chunk_rule_mrr_at_5": 1.0,
           "volume_invariant_recall_at_5": 1.0,
-          "mean_latency_ms": 58.64,
-          "p95_latency_ms": 80.28
+          "mean_latency_ms": 71.43,
+          "p95_latency_ms": 100.18
         }
       },
       "multi_hop": {
@@ -223,8 +223,8 @@
           "exact_rule_recall_at_5": 0.75,
           "chunk_rule_mrr_at_5": 0.5625,
           "volume_invariant_recall_at_5": 1.0,
-          "mean_latency_ms": 22.03,
-          "p95_latency_ms": 31.8,
+          "mean_latency_ms": 23.9,
+          "p95_latency_ms": 35.26,
           "multi_hop_subgraph_recall_at_5": 1.0
         },
         "hybrid_rrf": {
@@ -237,8 +237,8 @@
           "exact_rule_recall_at_5": 0.75,
           "chunk_rule_mrr_at_5": 0.5625,
           "volume_invariant_recall_at_5": 1.0,
-          "mean_latency_ms": 65.5,
-          "p95_latency_ms": 86.06,
+          "mean_latency_ms": 72.34,
+          "p95_latency_ms": 90.04,
           "multi_hop_subgraph_recall_at_5": 1.0
         }
       },
@@ -253,8 +253,8 @@
           "exact_rule_recall_at_5": 0.8,
           "chunk_rule_mrr_at_5": 0.7,
           "volume_invariant_recall_at_5": 1.0,
-          "mean_latency_ms": 18.91,
-          "p95_latency_ms": 30.5
+          "mean_latency_ms": 20.65,
+          "p95_latency_ms": 34.27
         },
         "hybrid_rrf": {
           "queries_evaluated": 5,
@@ -266,8 +266,8 @@
           "exact_rule_recall_at_5": 1.0,
           "chunk_rule_mrr_at_5": 0.9,
           "volume_invariant_recall_at_5": 1.0,
-          "mean_latency_ms": 58.13,
-          "p95_latency_ms": 80.52
+          "mean_latency_ms": 67.99,
+          "p95_latency_ms": 93.22
         }
       },
       "unanswerable": {
@@ -281,8 +281,8 @@
           "exact_rule_recall_at_5": 0.0,
           "chunk_rule_mrr_at_5": 0.0,
           "volume_invariant_recall_at_5": 0.0,
-          "mean_latency_ms": 18.58,
-          "p95_latency_ms": 26.28,
+          "mean_latency_ms": 20.49,
+          "p95_latency_ms": 29.4,
           "unanswerable_abstain_accuracy": 1.0
         },
         "hybrid_rrf": {
@@ -295,8 +295,8 @@
           "exact_rule_recall_at_5": 0.0,
           "chunk_rule_mrr_at_5": 0.0,
           "volume_invariant_recall_at_5": 0.0,
-          "mean_latency_ms": 55.21,
-          "p95_latency_ms": 71.23,
+          "mean_latency_ms": 64.58,
+          "p95_latency_ms": 84.39,
           "unanswerable_abstain_accuracy": 1.0
         }
       },
@@ -311,8 +311,8 @@
           "exact_rule_recall_at_5": 1.0,
           "chunk_rule_mrr_at_5": 0.9167,
           "volume_invariant_recall_at_5": 1.0,
-          "mean_latency_ms": 19.17,
-          "p95_latency_ms": 26.31
+          "mean_latency_ms": 20.79,
+          "p95_latency_ms": 28.34
         },
         "hybrid_rrf": {
           "queries_evaluated": 6,
@@ -324,8 +324,8 @@
           "exact_rule_recall_at_5": 1.0,
           "chunk_rule_mrr_at_5": 1.0,
           "volume_invariant_recall_at_5": 1.0,
-          "mean_latency_ms": 50.15,
-          "p95_latency_ms": 75.53
+          "mean_latency_ms": 58.35,
+          "p95_latency_ms": 89.37
         }
       }
     }

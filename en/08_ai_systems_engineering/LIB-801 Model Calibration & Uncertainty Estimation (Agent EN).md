@@ -92,6 +92,31 @@ Recent research initiatives (e.g., Jev, see [[LIB-704 Dual-Process Neural Agent 
 - **Preventing IEEE 754 FP16/BF16 Overflow Under Temperature Scaling**: Dividing logits by small temperatures ($T \to 0.1$) amplifies logit magnitudes by $10\times$, pushing $|z_i / T|$ past the FP16 overflow ceiling ($65504 \approx e^{11.09}$) `[SAFETY_BOUND]`. Production kernels subtract the per-sample maximum $m = \max_k (z_k / T)$ prior to invoking GPU Special Function Unit (SFU) $\exp$ instructions:
   $$\log \hat{p}_i = \frac{z_i}{T} - m - \log \sum_{j=1}^K \exp\left(\frac{z_j}{T} - m\right)$$
 
+### 7. Metrological Traceability, Tolerance & Guard Bands
+
+`[FACT]` NIST, following VIM 2.41, treats traceability as a property of a measurement result supported by a documented continuous calibration chain and uncertainties at each step. An instrument's calibration certificate alone does not make every result traceable or fit for a tolerance. Repeatability describes precision under specified repeat conditions and does not exclude fixed bias. Specify measurand, unit, reference, calibration and uncertainty budget, and assess reference fitness for the task tolerance.
+
+`[DERIVATION]` Let $q$ be the true task quantity, $C$ the conformance set, $S(x)$ a nonempty feasible state set given observation $x$, and $q(\theta)$ the task map. If the true state belongs to $S(x)$, then $q(S(x))\subseteq C$ guarantees conformance for all feasible states; $q(S(x))\cap C=\varnothing$ guarantees nonconformance for all; otherwise abstain/remeasure to avoid an unsupported binary decision. This is a set-inclusion criterion, not a new algorithm. A probabilistic coverage set is not deterministic containment of the true state.
+
+JCGM 106:2012 §8.3.2 guarded acceptance: for upper tolerance $T_U$, choose acceptance limit $A_U=T_U-w$, with guard band $w>0$. Example: $T_U=10.00$ mm, $w=0.10$ mm preselected for decision risk, so $A_U=9.90$ mm; a measurement of 9.95 mm fails this acceptance rule but does not establish actual nonconformance. A remeasurement region may be specified. Choose $w$ from the measurement model, risk, and cost, not a universal constant.
+
+Let $D$ be the decision (accept/reject/remeasure) and $F$ the nonconformance event. JCGM §9.3 global consumer risk is $P(F,D=\mathrm{accept})$; specific risk for a given accepted measurement is $P(F\mid x)$. The error rate among accepted items $P(F\mid D=\mathrm{accept})$ has yet another denominator; do not conflate them. Global producer risk is $P(F^c,D=\mathrm{reject})$. Report remeasurement rate and time separately when applicable.
+
+Sources: [NIST Metrological Traceability FAQ §5.1.1–5.1.7](https://www.nist.gov/metrology/metrological-traceability), [JCGM 106:2012 §8.3.2, §9.3–9.5](https://www.bipm.org/en/doi/10.59161/JCGM106-2012) (official text and printed pp.21,25 figures/text checked 2026-12-09).
+
+### 8. Selective Prediction, Risk-Coverage & Conditional Guarantees
+
+`[DERIVATION]` Let $f$ be a predictor, $a(X)\in\{0,1\}$ a selection function, and $\ell\in[0,1]$ a bounded loss. Selection coverage is $c=\mathbb E[a(X)]$; for $c>0$, risk on accepted examples is
+
+$$R_{\mathrm{sel}}=\frac{\mathbb E[a(X)\ell(f(X),Y)]}{c}.$$
+
+This differs from conformal set coverage $P(Y\in\mathcal C(X))$. Given only marginal noncoverage $P(B)\le\alpha$, $P(B\mid a=1)\le\min(1,\alpha/c)$, not necessarily $\alpha$. If five of 100 equiprobable examples have noncoverage and precisely those five are accepted, marginal coverage remains 95% while accepted-group noncoverage is 100%. This is an analytic counterexample, not empirical conformal performance. Even when a set contains truth, selecting one label from a multi-element set can be wrong.
+
+`[SAFETY_BOUND]` On fixed independent test data, report risk-coverage curves, accepted counts, abstention/remeasurement costs, group risks and uncertainty. At zero coverage conditional risk is undefined, not zero error. Compare at matched coverage or review budget, retaining denominators for omissions and abstained examples. Select thresholds on calibration data, not retrospectively on test labels. Reassess deployment shifts and cluster dependence; no automatic task-safety guarantee follows.
+
+Source: El-Yaniv & Wiener (2010), [On the Foundations of Noise-free Selective Classification](https://jmlr.csail.mit.edu/papers/v11/el-yaniv10a.html), Definition 2 (printed p.1607 checked 2026-12-09). The conditional probability bound and counterexample are direct derivations, not extensions of their noise-free learning theorems to arbitrary noisy deployments.
+
+
 ---
 
 ## 3. Production PyTorch Temperature Scaler

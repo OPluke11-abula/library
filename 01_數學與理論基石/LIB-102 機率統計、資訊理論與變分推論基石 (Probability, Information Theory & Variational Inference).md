@@ -118,7 +118,7 @@ $$s(\theta; x) \triangleq \nabla_\theta \log p_\theta(x) \in \mathbb{R}^d$$
    考慮無窮小參數擾動 $\theta + \delta\theta$，將 $D_{\mathrm{KL}}(p_\theta \parallel p_{\theta + \delta\theta})$ 在 $\delta\theta = \mathbf{0}$ 處進行二階泰勒展開：
    $$D_{\mathrm{KL}}(p_\theta \parallel p_{\theta + \delta\theta}) = \underbrace{D_{\mathrm{KL}}(p_\theta \parallel p_\theta)}_{=0} - \underbrace{\mathbb{E}_{p_\theta}[\nabla_\theta \log p_\theta(x)]^\top}_{=\mathbf{0}} \delta\theta - \frac{1}{2} \delta\theta^\top \mathbb{E}_{p_\theta}[\nabla_\theta^2 \log p_\theta(x)] \delta\theta + \mathcal{O}(\|\delta\theta\|^3)$$
    $$\implies D_{\mathrm{KL}}(p_\theta \parallel p_{\theta + \delta\theta}) = \frac{1}{2} \delta\theta^\top \mathbf{F}(\theta) \delta\theta + \mathcal{O}(\|\delta\theta\|^3)$$
-   這證明了 **Fisher 資訊矩陣 $\mathbf{F}(\theta)$ 正是機率分佈流形（Statistical Manifold）上的唯一局部黎曼度量張量（Riemannian Metric Tensor）**（Amari, 1998） `[LITERATURE_RESULT]`，直接奠定了 LIB-104 自然梯度下降（Natural Gradient Descent, $\tilde{\nabla}_\theta \mathcal{L} = \mathbf{F}(\theta)^{-1} \nabla_\theta \mathcal{L}$）與強化學習 TRPO/PPO 信賴域約束的幾何根基。
+   這證明了 **Fisher 資訊矩陣 $\mathbf{F}(\theta)$ 正是機率分佈流形（Statistical Manifold）上的局部資訊度量（正則可識別模型中為非退化度量，其他情況可能退化）（Riemannian Metric Tensor）**（Amari, 1998） `[LITERATURE_RESULT]`，直接奠定了 LIB-104 自然梯度下降（Natural Gradient Descent, $\tilde{\nabla}_\theta \mathcal{L} = \mathbf{F}(\theta)^{-1} \nabla_\theta \mathcal{L}$）與強化學習 TRPO/PPO 信賴域約束的幾何根基。
 
 ---
 
@@ -145,6 +145,23 @@ $$D_{\mathrm{KL}}\big(\mathcal{N}(\boldsymbol{\mu}, \mathrm{diag}(\boldsymbol{\s
 $$\nabla_\phi \mathbb{E}_{q_\phi}[f(z)] = \mathbb{E}_{q_\phi}\big[f(z) \nabla_\phi \log q_\phi(z \mid x)\big]$$
 該估計量的蒙地卡羅梯度方差極高，常導致訓練發散。Kingma & Welling (2014) 提出可微同胚變換 $z = g_\phi(\boldsymbol{\epsilon}, x) = \boldsymbol{\mu}_\phi(x) + \boldsymbol{\sigma}_\phi(x) \odot \boldsymbol{\epsilon}$，其中基礎雜訊 $\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_k)$ 與參數 $\phi$ 完全解耦 `[LITERATURE_RESULT]`。根據測度變換定理（Law of the Unconscious Statistician, LOTUS），期望梯度可直接穿過積分號並沿確定性計算圖反向傳播：
 $$\nabla_\phi \mathbb{E}_{z \sim q_\phi(z \mid x)}[f(z)] = \mathbb{E}_{\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_k)}\left[ \nabla_z f(z)^\top \frac{\partial g_\phi(\boldsymbol{\epsilon}, x)}{\partial \phi} \right]$$
+
+### 4. 統計可識別性、Fisher 資訊與非正則反例 (Statistical Identifiability & Fisher Information)
+
+`[FACT]` 設觀測分布為 $P_\theta$。在指定參數空間 $\Theta$ 中，$\theta_0$ 全域可識別（global identifiability）意指 $P_\theta=P_{\theta_0}$ 必然推出 $\theta=\theta_0$；局部可識別只要求此性質在 $\theta_0$ 的某個鄰域成立。若目標是 $g(\theta)$，只需所有觀測等價參數有相同目標值。這是分布層級的性質，不表示有限資料能精確求解。
+
+`[LITERATURE_RESULT]` Rothenberg (1971), Theorem 1：在該文正則模型假設（開參數空間、共同支集、適當可微性、連續有限 Fisher 資訊）及 Fisher 矩陣在考察點的某鄰域秩固定時，該點局部可識別若且唯若 Fisher 資訊矩陣非奇異。不能把此局部結果直接提升為全域結論；亦不能對非正則點用奇異性直接判定不可識別。
+
+`[DERIVATION]` 例一：$Y\sim\mathcal N(a+b,1)$。對 $\theta=(a,b)^T$，
+$$\mathbf F(\theta)=\begin{bmatrix}1&1\\1&1\end{bmatrix}.$$
+秩為 1；總和 $a+b$ 可識別，但個別參數不可識別。獨立同分布樣本增加為 $N$ 筆只將資訊矩陣乘以 $N$，零空間不變。
+
+`[DERIVATION]` 例二：$Y\sim\mathcal N(\theta^3,1)$，$\theta\in\mathbb R$，Fisher 資訊為 $9\theta^4$。雖然在 $\theta=0$ 為零，但立方函數嚴格單調，故該參數仍全域可識別；該點不滿足固定秩條件。例三：$Y\sim\mathcal N(\theta^2,1)$，$\theta\in\mathbb R$，資訊為 $4\theta^2$；非零參數在局部可識別，但正負號在全域不可識別。
+
+`[SAFETY_BOUND]` 先驗、正則化、良好的 loss 或校準結果不自動證明隱參數可識別；有限樣本、實驗設計與模型錯置另行評估。奇異 Fisher 矩陣只能提供局部資訊退化線索，應檢查觀測等價類、參數對稱性、適用正則條件及目標量。
+
+來源（2026-12-09 查核）：[Rothenberg, Identification in Parametric Models, Econometrica 39(3), 577–591 (1971)](https://doi.org/10.2307/1913267)；[Pacini, Identification in Parametric Models: The Minimum Hellinger Distance Criterion (2022)](https://doi.org/10.3390/econometrics10010010)。以上高斯例為解析推導，非實測結果。
+
 
 ---
 

@@ -81,7 +81,7 @@ For a parametric family $\{p_\theta(x)\}_{\theta \in \Theta \subset \mathbb{R}^d
    $$\mathbf{F}(\theta) \triangleq \mathbb{E}_{x \sim p_\theta}\left[\nabla_\theta \log p_\theta(x)\nabla_\theta \log p_\theta(x)^\top\right] = -\mathbb{E}_{x \sim p_\theta}\left[\nabla_\theta^2 \log p_\theta(x)\right] \in \mathbb{R}^{d \times d}$$
 3. **Second-Order Taylor Expansion of KL Divergence** (Amari, 1998) `[LITERATURE_RESULT]`:
    $$D_{\mathrm{KL}}(p_\theta \parallel p_{\theta + \delta\theta}) = \frac{1}{2}\delta\theta^\top \mathbf{F}(\theta)\delta\theta + \mathcal{O}(\|\delta\theta\|^3)$$
-   establishing $\mathbf{F}(\theta)$ as the unique local Riemannian metric tensor on the statistical manifold.
+   establishing $\mathbf{F}(\theta)$ as a local information metric on regular identifiable statistical models (possibly degenerate otherwise).
 
 ### 3. Evidence Lower Bound (ELBO), Closed-Form Gaussian KL & Reparameterization
 Decomposing the marginal log-likelihood $\log p_\theta(x)$ via an approximate posterior $q_\phi(z \mid x)$ `[DERIVATION]`:
@@ -90,6 +90,23 @@ $$\mathrm{ELBO}(\theta, \phi; x) = \underbrace{\mathbb{E}_{z \sim q_\phi(z \mid 
 For a diagonal Gaussian posterior $q_\phi(z \mid x) = \mathcal{N}(\boldsymbol{\mu}, \mathrm{diag}(\boldsymbol{\sigma}^2))$ and standard normal prior $p(z) = \mathcal{N}(\mathbf{0}, \mathbf{I}_k)$, the analytic KL divergence reduces to `[DERIVATION]`:
 $$D_{\mathrm{KL}}\big(\mathcal{N}(\boldsymbol{\mu}, \mathrm{diag}(\boldsymbol{\sigma}^2)) \parallel \mathcal{N}(\mathbf{0}, \mathbf{I}_k)\big) = -\frac{1}{2}\sum_{j=1}^k \left(1 + \log(\sigma_j^2) - \mu_j^2 - \sigma_j^2\right)$$
 To backpropagate through $z \sim q_\phi(z \mid x)$ with low variance, the **Reparameterization Trick** (Kingma & Welling, 2014) expresses $z = \boldsymbol{\mu}_\phi(x) + \boldsymbol{\sigma}_\phi(x) \odot \boldsymbol{\epsilon}$ with $\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_k)$ independent of $\phi$ `[LITERATURE_RESULT]`.
+
+### 4. Statistical Identifiability & Fisher Information
+
+`[FACT]` Let $P_\theta$ denote the observational distribution. Global identifiability at $\theta_0$ on the specified parameter space $\Theta$ means that $P_\theta=P_{\theta_0}$ implies $\theta=\theta_0$. Local identifiability requires this only within a neighborhood of $\theta_0$. For a target $g(\theta)$, it suffices that observationally equivalent parameters have identical target values. This is a distribution-level property, not exact finite-sample recoverability.
+
+`[LITERATURE_RESULT]` Rothenberg (1971), Theorem 1: under the paper's regular-model assumptions (open parameter space, common support, suitable differentiability and continuous finite Fisher information), at a point with locally constant Fisher matrix rank, local identifiability is equivalent to nonsingular Fisher information. Neither global identifiability nor nonidentifiability at irregular points follows automatically from this criterion.
+
+`[DERIVATION]` Example 1: $Y\sim\mathcal N(a+b,1)$. For $\theta=(a,b)^T$,
+$$\mathbf F(\theta)=\begin{bmatrix}1&1\\1&1\end{bmatrix}.$$
+Rank is one. The sum $a+b$ is identifiable, the individual parameters are not. Increasing the number of independent identically distributed samples to $N$ multiplies information by $N$ without changing its null space.
+
+`[DERIVATION]` Example 2: $Y\sim\mathcal N(\theta^3,1)$ for $\theta\in\mathbb R$ gives Fisher information $9\theta^4$. At zero it vanishes, yet strict monotonicity of the cubic makes the parameter globally identifiable; the constant-rank condition fails there. Example 3: $Y\sim\mathcal N(\theta^2,1)$ for $\theta\in\mathbb R$ gives information $4\theta^2$. Nonzero parameters are locally identifiable but their sign is globally ambiguous.
+
+`[SAFETY_BOUND]` Priors, regularization, favorable loss or calibration do not automatically establish latent-parameter identifiability. Assess finite samples, experimental design and misspecification separately. Singular Fisher information flags local information degeneracy; check observational equivalence classes, parameter symmetries, regularity conditions and the actual target.
+
+Sources (checked 2026-12-09): [Rothenberg, Identification in Parametric Models, Econometrica 39(3), 577–591 (1971)](https://doi.org/10.2307/1913267); [Pacini, Identification in Parametric Models: The Minimum Hellinger Distance Criterion (2022)](https://doi.org/10.3390/econometrics10010010). Gaussian examples are analytic derivations, not measured results.
+
 
 ---
 

@@ -90,6 +90,29 @@ $$\min_{\text{rank}(B) \le k} \|A - B\|_2 = \|A - A_k\|_2 = \sigma_{k+1}$$
 
 **推論 (LoRA 的理論閉環)**：大語言模型預訓練權重更新矩陣 $\Delta W$ 具有極強的「本質低內在維度 (Low Intrinsic Dimension)」。因此將 $\Delta W$ 分解為 $B \cdot A$（其中 $B \in \mathbb{R}^{d \times r}, A \in \mathbb{R}^{r \times k}, r \ll \min(d, k)$），在 Eckart-Young 定理下幾乎不會損失核心表現力，卻將參數量降低了幾個數量級！
 
+### 4. 逆問題、零空間與可觀測性 (Inverse Problems, Null Space & Observability)
+
+**直觀**：感測器只回傳兩個未知量的總和時，即使完全無雜訊，也不能由總和唯一知道每個未知量。更多相同資訊與更強的運算能力都不能改變這個限制。
+
+`[DERIVATION]` 對無約束線性觀測 $y=Ax$（$A\in\mathbb R^{m\times n}$），可行解存在若且唯若 $y\in\operatorname{range}(A)$。若 $x_0$ 是一組解，全部解為：
+$$\{x:Ax=y\}=x_0+\ker A.$$
+因此所有未知量可唯一恢復若且唯若 $\ker A=\{0\}$，等價於 $\operatorname{rank}(A)=n$。即使 $x$ 不唯一，線性目標量 $c^Tx$ 仍可識別若且唯若 $c\in\operatorname{range}(A^T)$：這正是 $c^Tz=0$ 對所有 $z\in\ker A$ 成立的條件。
+
+`[DERIVATION]` 反例：$A=(1,1)$、$y=2$，則 $(2,0)$ 與 $(0,2)$ 皆完美擬合。總和可識別，個別分量及差值不可識別；最小範數解 $(1,1)$ 是額外選擇，並非證明真實狀態為 $(1,1)$。
+
+`[DERIVATION]` 若 $A$ 滿列秩（full column rank）、$y=Ax+\epsilon$，最小二乘估計 $\hat x=A^\dagger y$ 滿足：
+$$\|\hat x-x\|_2\le \|A^\dagger\|_2\|\epsilon\|_2=\frac{\|\epsilon\|_2}{\sigma_n(A)}.$$
+例如 $A=\operatorname{diag}(1,0.001)$，觀測擾動 $(0,0.001)^T$ 造成解擾動 $(0,1)^T$。唯一性不保證數值穩定性；有效秩判斷應依單位、縮放、噪聲與浮點精度，而非萬用閾值。
+
+`[FACT]` 對已知、無噪聲的離散線性時不變系統 $x_{t+1}=Fx_t,\ y_t=Hx_t$，初始狀態的可觀測性（observability）可由堆疊輸出導出：
+$$\mathcal O_n=\begin{bmatrix}H\\ HF\\ \vdots\\ HF^{n-1}\end{bmatrix},\qquad \operatorname{rank}(\mathcal O_n)=n.$$
+上式滿列秩是完整初始狀態可觀測的充要條件；已知外部輸入可先扣除其輸出貢獻。非線性、未知輸入或有噪聲的問題不能直接套用此充要條件。
+
+`[SAFETY_BOUND]` 正則化、先驗或最小範數可以選擇唯一解，但不會自動補回觀測算子的零空間資訊。辨識性、穩定性、最佳化收斂與驗證真實性必須分開檢查；統計分布層級的可識別性另見 LIB-102。
+
+來源（2026-12-09 查核）：[Eric Darve, Least Squares and Minimum Norm Using SVD](https://ericdarve.github.io/NLA/content/LS_using_SVD.html)；[Stephen Boyd, Stanford EE263 Lecture 19: Observability and State Estimation](https://web.stanford.edu/class/archive/ee/ee263/ee263.1082/lectures/observ.pdf)。以上數值例為解析反例，非實測結果。
+
+
 ---
 
 ## 三、⚙️ 計算機體系結構與硬體微架構映射

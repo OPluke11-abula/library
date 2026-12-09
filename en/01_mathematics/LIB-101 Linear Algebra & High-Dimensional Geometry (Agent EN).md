@@ -66,7 +66,7 @@ where:
 - $V \in \mathbb{R}^{n \times n}$ is orthogonal ($V^T V = I_n$), spanning the right singular vectors (eigenvectors of $A^T A$).
 
 ### 3. Eckart-Young-Mirsky Theorem (Optimal Low-Rank Approximation) `[DERIVATION]`
-For any target rank $k < r$, the truncated SVD matrix $A_k = \sum_{i=1}^k \sigma_i u_i v_i^T$ is the unique minimizer of the reconstruction error under Frobenius and spectral norms:
+For any target rank $k < r$, the truncated SVD matrix $A_k = \sum_{i=1}^k \sigma_i u_i v_i^T$ is a minimizer of the reconstruction error (uniqueness is not guaranteed) under Frobenius and spectral norms:
 $$\min_{\text{rank}(B) \le k} \|A - B\|_F = \|A - A_k\|_F = \sqrt{\sum_{i=k+1}^r \sigma_i^2}$$
 This fundamental theorem forms the theoretical bedrock of **LoRA (Low-Rank Adaptation)** and neural parameter compression.
 
@@ -76,6 +76,29 @@ In high dimensions ($d \gg 100$):
    $$\frac{V_d(R) - V_d(R(1-\epsilon))}{V_d(R)} = 1 - (1 - \epsilon)^d \xrightarrow{d \to \infty} 1$$
 2. **Orthogonality of Random Vectors**: Two independent random vectors drawn uniformly from the unit sphere $\mathbb{S}^{d-1}$ are almost surely orthogonal:
    $$\mathbb{E}[\langle u, v \rangle] = 0, \quad \text{Var}(\langle u, v \rangle) = \frac{1}{d} \xrightarrow{d \to \infty} 0$$
+
+### 5. Inverse Problems, Null Space & Observability
+
+**Intuition:** A sensor that reports only the sum of two unknown quantities cannot distinguish the individual quantities, even without noise. Repeating the same information or increasing compute does not remove this ambiguity.
+
+`[DERIVATION]` For unconstrained linear observations $y=Ax$ ($A\in\mathbb R^{m\times n}$), a feasible solution exists if and only if $y\in\operatorname{range}(A)$. If $x_0$ is one solution, the entire solution set is:
+$$\{x:Ax=y\}=x_0+\ker A.$$
+Full-state uniqueness holds if and only if $\ker A=\{0\}$, equivalently $\operatorname{rank}(A)=n$. Even if $x$ is nonunique, a linear target $c^Tx$ is identifiable if and only if $c\in\operatorname{range}(A^T)$, because $c^Tz=0$ must hold for every $z\in\ker A$.
+
+`[DERIVATION]` Counterexample: $A=(1,1)$ and $y=2$ admit both $(2,0)$ and $(0,2)$ with zero residual. The sum is identifiable, but individual components and their difference are not. The minimum-norm solution $(1,1)$ is an additional selection, not proof of the actual state.
+
+`[DERIVATION]` For full column rank $A$ and $y=Ax+\epsilon$, the least-squares estimate $\hat x=A^\dagger y$ obeys:
+$$\|\hat x-x\|_2\le \|A^\dagger\|_2\|\epsilon\|_2=\frac{\|\epsilon\|_2}{\sigma_n(A)}.$$
+For example, $A=\operatorname{diag}(1,0.001)$ maps a measurement perturbation $(0,0.001)^T$ to a solution perturbation $(0,1)^T$. Uniqueness does not imply numerical stability. Effective rank tolerances depend on units, scaling, noise and floating-point precision, not a universal threshold.
+
+`[FACT]` For the known noiseless discrete linear time-invariant system $x_{t+1}=Fx_t,\ y_t=Hx_t$, stack observations to obtain the observability matrix:
+$$\mathcal O_n=\begin{bmatrix}H\\ HF\\ \vdots\\ HF^{n-1}\end{bmatrix},\qquad \operatorname{rank}(\mathcal O_n)=n.$$
+Full column rank is necessary and sufficient for full initial-state observability. The output contribution of known external inputs can first be subtracted. Do not transfer this equivalence directly to nonlinear, unknown-input or noisy problems.
+
+`[SAFETY_BOUND]` Regularization, priors and minimum-norm selection can yield a unique chosen estimate without recovering information absent from the observation operator's null space. Distinguish identifiability, stability, optimizer convergence and truth validation. See LIB-102 for distribution-level statistical identifiability.
+
+Sources (checked 2026-12-09): [Eric Darve, Least Squares and Minimum Norm Using SVD](https://ericdarve.github.io/NLA/content/LS_using_SVD.html); [Stephen Boyd, Stanford EE263 Lecture 19: Observability and State Estimation](https://web.stanford.edu/class/archive/ee/ee263/ee263.1082/lectures/observ.pdf). Numerical examples are analytic counterexamples, not measured results.
+
 
 ---
 

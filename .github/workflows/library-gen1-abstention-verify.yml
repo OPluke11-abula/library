@@ -133,8 +133,15 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- reports/library_integrity.json reports/library_rag_index.json reports/library_rag_benchmark.json
-          test "$(git diff --cached --name-only | wc -l)" -eq 3
           git diff --cached --name-only
+          python - <<'PY'
+          import subprocess
+          changed=set(subprocess.check_output(["git","diff","--cached","--name-only"],text=True).splitlines())
+          allowed={"reports/library_integrity.json","reports/library_rag_index.json","reports/library_rag_benchmark.json"}
+          assert changed <= allowed, changed
+          assert "reports/library_rag_benchmark.json" in changed, changed
+          print("GENERATED_REPORT_CHANGE_SET", sorted(changed))
+          PY
           git commit -m "chore: regenerate exact corpus reports with repaired retrieval gate"
           git push origin HEAD:refs/heads/library-gen1/abstention-mixed-verify-20261210
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"

@@ -61,4 +61,4 @@ Single Source of Truth (SSOT) for visual tokens, typographic cadence, surface hi
 1. Zero tracked ALL-CAPS eyebrow labels stacked above content headings.
 2. Zero UI Emoji characters across navigation, footer, cards, headings, or controls (`Icon.astro` SVGs only).
 3. Zero pulsing/infinite decorative glow animations or generic gradient-text accents.
-4. Preserve all Playwright verification hooks, single `<h1>` per page, opposite-language mirror navigation, and read-only integrity of the 56 root Markdown volumes.
+4. Preserve all Playwright verification hooks, single `<h1>` per page, opposite-language mirror navigation, and read-only integrity of the 32 bilingual volumes (64 canonical Markdown files).

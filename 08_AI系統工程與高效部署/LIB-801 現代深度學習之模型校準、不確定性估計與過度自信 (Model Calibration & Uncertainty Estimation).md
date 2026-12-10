@@ -143,6 +143,29 @@ $$R^*(X)\le R^*(Z)\le R^*(S)\le\mathbb E[\ell(d(S),Y)].$$
 
 `[SAFETY_BOUND]` 同一影像上改變閾值、替換表徵／模型，以及同一物件改變成像條件，是三種不同干預。比較固定分數的操作點可診斷決策限制；同一影像的其他方法若在控制誤報且獨立真值一致時成功定位目標，是可用資訊的正面證據；有限人類／模型均失敗不能證明原始觀測不存在可用資訊。成對改善照明後同一模型成功，只支持對成像條件敏感，不足以單獨區分物理資訊損失與學得的外觀敏感性。用獨立物件／缺陷參考、同物件成對觀測、盲測影像判讀及正常對照；發展集固定閾值，測試集按物件隔離。不要用待評估模型的信心或定位成功率定義獨立可見性真值。保留未知／混合原因，報告相同誤報預算下漏檢、覆蓋、重拍／重測／適應成本與決策效益。若無獨立參考或原始影像，僅宣稱相應分數層／觀測範圍內的結果。
 
+### 10. 對數損失分解與交叉控制 (Log-Loss Decomposition & Crossed Controls)
+
+`[DERIVATION]` 令 $Y$ 為有限類別目標，沿用固定母體與 $Z=f(X), S=g(Z)$，$q(y\mid S)$ 為合法預測機率分布；假設真實條件機率為正之處 $q$ 亦為正，且期望對數損失有限。採自然對數與低損失為佳的慣例。Gneiting & Raftery (2007) 第 365 頁 Table 1、§4.1 說明對數評分與嚴格適當性；以下為對有限類別的直接推導：
+
+$$
+\begin{aligned}
+L(q)&=\mathbb E[-\log q(Y\mid S)]\\
+&=H(Y\mid S)+\mathbb E_S D_{\mathrm{KL}}(p(\cdot\mid S)\|q(\cdot\mid S))\\
+&=H(Y\mid X)+I(Y;X\mid Z)+I(Y;Z\mid S)\\
+&\quad+\mathbb E_S D_{\mathrm{KL}}(p(\cdot\mid S)\|q(\cdot\mid S)).
+\end{aligned}
+$$
+
+先對 $S$ 條件化，將交叉熵拆成熵與 KL；再利用確定性映射使 $H(Y\mid X,Z)=H(Y\mid X)$、$H(Y\mid Z,S)=H(Y\mid Z)$，逐段相減即得。四項皆非負，分別是原觀測下的最優對數風險、表徵造成的任務資訊差、固定分數映射的資訊差、與真實分數條件後驗的預測差；單位均為 nats。此等式不是零一損失或 mIoU 分解，也不能把最後一項全歸因於校準、容量或訓練不足；任務、母體或資訊來源改變須重新定義。$H(Y\mid X)$ 不是物理不可見性的直接量測；未知的條件分布不會因有限模型失敗而被識別。
+
+`[DERIVATION]` 反例：$Y=X$ 為公平二元變數，$Z=S=0$，$q(1\mid S)=1/2$。此預測完全校準，KL 項為零，但 $H(Y\mid X)=0$、$I(Y;X\mid Z)=\log 2$，全體對數損失仍為 $\log 2$。若原始影像與表徵不可得，不能從分數校準良好推斷資訊保留良好。
+
+`[DESIGN_DECISION]` **交叉控制（Crossed Controls）**：在同一批獨立參考標註的物件上，交叉評估兩種成像設定 $a\in\{0,1\}$ 與兩種固定模型／推論策略 $b\in\{0,1\}$，用共同目標、支援集及損失定義 $R_{ab}=\mathbb E[\ell_{ab}]$。同物件取得兩種觀測、各自執行兩種策略；策略及其操作點在發展資料確定後凍結，控制順序與其他成像變數。成像效應在策略 $b$ 固定時為 $R_{1b}-R_{0b}$，交互作用對比為
+
+$$\Delta=R_{11}-R_{10}-R_{01}+R_{00}.$$
+
+例如四格風險 $(R_{00},R_{01},R_{10},R_{11})=(0.30,0.10,0.15,0.10)$ 時，$\Delta=0.15$，成像改善在兩策略下不相同；此為算術例而非實測。參見 NIST/SEMATECH e-Handbook §5.6.1.5 的因子交互作用分析。以原始物件／獨立群聚為統計單位，對完整成對差值計算不確定性；不可將重複影像當獨立樣本。若四格缺失或支援集不同，先限制可比較範圍並報告缺失，不以不同母體均值冒充交互作用。即使 $\Delta$ 非零也僅表示該損失尺度上的設定交互作用；無足夠干預控制不能識別因果效應，完整交叉亦不單獨識別物理資訊損失或最優風險。重訓與即時推論、重拍的成本與時間尺度須分開報告。
+
 
 ---
 
@@ -285,3 +308,5 @@ assert ece_val <= 0.05, f"模型校準度不足: ECE={ece_val:.4f} 超出 0.05 �
    - *Core Contribution*: 提出將預測機率分箱以計算準確率與置信度絕對殘差之 ECE 指標，成為所有 AI 系統可靠性評估之工業標準。
 5. **從影像分類 ECE 延伸至物件偵測定位校準與共形邊界框 (Cross-Volume Extension)**
    - 本卷聚焦影像分類與純機率輸出校準；若應用於**物件偵測邊界定位（`D-ECE`、`LaECE`、Loss-Attenuation 異質方差共形預測 `OD-CP`、兩階段共形邊界框與 `D-FINE` 離散分佈 `FDR`）**，請銜接閱讀 [[LIB-503 現代物件偵測架構、定位不確定性與遮擋校準 (Modern Object Detection, Localization & Occlusion Reliability)]]（Kuzucu et al. ECCV 2024 Oral; Timans et al. ECCV 2024 Oral; Ries et al. COPA 2026 Oral `arXiv:2605.07549`）。
+
+6. **適當機率評分與因子交互作用**：Gneiting, T., & Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and Estimation. *JASA*, 102(477), 359–378. [DOI](https://doi.org/10.1198/016214506000001437)；[作者 PDF](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf)，核對 p. 365 Table 1 與 §4.1（2026-12-10，非全文重審）。NIST/SEMATECH [e-Handbook §5.6.1.5](https://itl.nist.gov/div898/handbook/pri/section6/pri615.htm)，核對因子交互作用模型（2026-12-10）。

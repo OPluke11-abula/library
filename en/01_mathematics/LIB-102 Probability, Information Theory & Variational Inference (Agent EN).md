@@ -123,6 +123,16 @@ Source: US EPA [spsurvey Technical Details — Horvitz-Thompson Estimator](https
 
 `[SAFETY_BOUND]` Structural identification does not imply precise finite-data estimation. Practical difficulties can arise from noise, limited samples, and poor observation design. Raue et al. (2009), [DOI 10.1093/bioinformatics/btp358](https://doi.org/10.1093/bioinformatics/btp358), use profile likelihood to distinguish structural and practical difficulties (author abstract in [PubMed](https://pubmed.ncbi.nlm.nih.gov/19505944/) checked 2026-12-10; publisher full text unavailable). For log likelihood $\ell$, fix the parameter of interest $\psi$ and profile other parameters $\lambda$ via $\ell_p(\psi)=\sup_\lambda\ell(\psi,\lambda)$. Broad or flat profiles are diagnostic leads; rule out optimizer failure, bounds and misspecification, and apply appropriate regularity/calibration for confidence intervals. Priors, regularization or a unique optimization solution may select a member of an observational equivalence class without identifying it from data; distinguish data and prior contributions to posterior concentration. Statistical identification differs from observability of a known dynamic state model (LIB-101).
 
+### 7. Rare Events & Exact Binomial Bounds
+
+`[DERIVATION]` Fix the decision rule and target population. Let independent identically distributed evaluation-unit event indicators $B_i\in\{0,1\}$ satisfy $B_i\sim\mathrm{Bernoulli}(p)$ and $K=\sum_{i=1}^n B_i\sim\mathrm{Binomial}(n,p)$, $n>0$. NIST Dataplot's exact binomial method inverts binomial tails. The one-sided $1-\alpha$ Clopper–Pearson upper limit solves $P_{p_U}(K\le k)=\alpha$ for $k<n$, and is 1 for $k=n$. For zero events,
+
+$$P_p(K=0)=(1-p)^n,\qquad p_U=1-\alpha^{1/n}.$$
+
+Thus with zero events, obtaining an upper limit no larger than target $p_0\in(0,1)$ requires $n\ge\lceil\log(\alpha)/\log(1-p_0)\rceil$. For $\alpha=0.05$, $n=4$ gives 52.71%, $n=59$ about 4.95%, and $n=299$ about 1.00% (unrounded value below 1%). These are analytic examples, not measurements or a general sample-size/power formula. The discrete inversion procedure has at least nominal coverage, not a 95% posterior probability for the parameter after observing data.
+
+`[SAFETY_BOUND]` Multiple views of an object or repeated measurements of a participant cannot automatically count as independent Bernoulli units. One may predefine an independent object's indicator of any event across its observations and infer this object-level risk, which is not per-image FPR. For image- or time-weighted risks, use estimation and intervals appropriate to the sampling and clustering design; disclose precision limits with few independent clusters. Freeze thresholds, models and selection rules before independent testing. Repeatedly selecting configurations on the test set, distribution shift or arbitrary stopping invalidates direct reuse of this fixed-sample guarantee. Zero observed events do not establish zero risk (LIB-801).
+
 
 ---
 
@@ -255,3 +265,5 @@ def verify_information_identities(
 5. **Amari, S.-I.** (1998). "Natural Gradient Works Efficiently in Learning." *Neural Computation*, 10(2), 251–276. DOI: [10.1162/089976698300017746](https://doi.org/10.1162/089976698300017746).
 6. **Blei, D. M., Kucukelbir, A., & McAuliffe, J. D.** (2017). "Variational Inference: A Review for Statisticians." *Journal of the American Statistical Association (JASA)*, 112(518), 859–877. DOI: [10.1080/01621459.2017.1285773](https://doi.org/10.1080/01621459.2017.1285773).
 7. **Milakov, M., & Gimelshein, N.** (2018). "Online normalizer calculation for softmax." *NVIDIA Technical Report*, [arXiv:1805.02867](https://arxiv.org/abs/1805.02867).
+
+8. **Exact binomial bounds**: NIST Dataplot [EXACT BINOMIAL](https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/exacbino.htm), binomial-tail inversion and one-sided limits checked 2026-12-10; zero-event formula directly derived.

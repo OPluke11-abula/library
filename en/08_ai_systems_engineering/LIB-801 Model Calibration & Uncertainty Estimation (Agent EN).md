@@ -116,6 +116,16 @@ This differs from conformal set coverage $P(Y\in\mathcal C(X))$. Given only marg
 
 Source: El-Yaniv & Wiener (2010), [On the Foundations of Noise-free Selective Classification](https://jmlr.csail.mit.edu/papers/v11/el-yaniv10a.html), Definition 2 (printed p.1607 checked 2026-12-09). The conditional probability bound and counterexample are direct derivations, not extensions of their noise-free learning theorems to arbitrary noisy deployments.
 
+### 9. Observation, Representation & Decision Risk
+
+`[DERIVATION]` For common target $Y$, fixed population, identical action set and loss $\ell$, let $X$ denote raw observations, $Z=f(X)$ a fixed measurable representation, $S=g(Z)$ a fixed score, and $d$ a measurable score-based decision rule. With no additional information and allowing all corresponding measurable rules, define $R^*(W)=\inf_h\mathbb E[\ell(h(W),Y)]$ (assume finite risks). Inclusion of decision-rule sets gives
+
+$$R^*(X)\le R^*(Z)\le R^*(S)\le\mathbb E[\ell(d(S),Y)].$$
+
+Proof: every score-based rule composes with $g$ into a representation-based rule and with $f$ into a raw-observation rule, with identical loss; enlarging the rule set cannot increase the infimum. This is a direct derivation in standard decision theory, not a new theorem. It complements the data processing inequality (LIB-102); observed finite-model performance is not an equality estimating these unknown optimal risks. Additional sensors, external data or changed costs require redefining information, actions and loss.
+
+`[SAFETY_BOUND]` Changing thresholds on fixed scores, replacing representations/models on the same image, and changing acquisition conditions on the same specimen are distinct interventions. Fixed-score operating points diagnose decision limitations. Success of another method on the same image, with controlled false alarms and independently confirmed localization, is positive evidence of usable information; failure of a finite human/model panel does not establish its absence. Success of the same detector after better lighting supports acquisition sensitivity but alone cannot distinguish physical information loss from learned appearance sensitivity. Use independent specimen/defect references, paired observations, blinded image-only judgment and normal controls; freeze thresholds on development data and isolate test specimens. Do not define independent visibility truth using the evaluated model's confidence or localization success. Preserve unknown/mixed causes; report misses at matched false-positive budgets, coverage, reacquisition/remeasurement/adaptation costs and decision benefit. Without independent references or raw images, restrict claims to the available score/observation scope.
+
 
 ---
 

@@ -9,7 +9,7 @@
 
 ## 🏛️ 一、專案拓樸與雙儲存庫環境 (Dual-Vault Topology)
 
-本知識庫採用雙倉鏡像拓樸管理架構，確保開發環境與閱讀筆記庫完全同步：
+本知識庫採用雙倉鏡像拓樸；同步須以當前實測 HEAD 及乾淨工作樹證明，不能僅由拓樸推定：
 
 1. **本機主要開發倉**：
    - 路徑：`d:\GitHub\library`
@@ -282,7 +282,7 @@
 新接手的 Agent 必須無條件嚴格遵守以下六大規範：
 
 1. **雙庫零漂移協定 (Zero-Drift Synchronization Rule)**：
-   每次變更與 PR 合併後，必須第一時間同步本機開發倉與 OneDrive Obsidian 主庫，保證兩者 HEAD SHA 完全一致。
+   每次合併後依 §一非破壞性協定核對並同步本機開發倉與 OneDrive Obsidian 主庫；無存取權或有本地變更即標 BLOCKED 並保留義務，不能假定同步。
 2. **標準證據分類學 (Canonical Evidence Taxonomy)**：
    僅允許使用標準證據標籤，嚴禁自創非規範標籤：
    - `[FACT]`：有可驗證事實或官方文件支持。
@@ -341,12 +341,12 @@
 | ID | 優先級／影響範圍 | 現況與證據 | 完成／重開條件 |
 | --- | --- | --- | --- |
 | LG-01 | P0 全庫庫存、來源與歷史義務 | PARTIAL；32 卷／64 檔 frontmatter、來源連結計數、DAG、規則與語料雜湊結構盤點完成；科學主張逐項原件核對及歷史義務收斂仍 PARTIAL，具體待辦見 §7.5。 | 完成所需 metadata 與舊義務核對，記錄不可讀原件及影響。 |
-| LG-02 | P0 LIB-502 雙目可識別性、度量與不確定性 | REMOTE_DELIVERED / LOCAL_SYNC_BLOCKED；PR #41、合併提交 `1dc4b0029433a0be21016e966b7823e6aa062a35`；證據見下。 | 遠端交付已核對；Pages Workflow PASS；公開網站實際 HTTP 讀回及雙庫同步仍需核對。科學內容僅在新證據、重大錯誤或需求變動時重開。 |
+| LG-02 | P0 LIB-502 雙目可識別性、度量與不確定性 | REMOTE_DELIVERED / LOCAL_SYNC_BLOCKED；PR #41、合併提交 `1dc4b0029433a0be21016e966b7823e6aa062a35`；證據見下。 | 遠端交付已核對；2026-12-10 Pages workflow 及公開 HTTP 抽查 PASS；雙庫同步仍 BLOCKED。科學內容僅在新證據、重大錯誤或需求變動時重開。 |
 | LG-03 | P0 LIB-101/102/104 等可觀測性、可識別性 | PARTIAL；已合併 PR #43 補入 LIB-101 任務可識別性、零空間與條件數適用邊界；動態系統與統計模型的一般可識別性尚需核對。 | 來源核對、形式定義、反例、雙語及必要檢索驗證。 |
 | LG-04 | P0 LIB-301/503/801 等目標量、獨立真值與評估 | PARTIAL；已合併 PR #43 補入 LIB-102；已合併 PR #44 補入 LIB-301/801 目標量、獨立參考、表示限制、量測溯源、公差及選擇性風險。完整歷史義務及其他卷冊適用性仍待核對。 | 可追溯方法、反例、統計與工程適用邊界，雙語及必要驗證。 |
-| LG-05 | P0 LIB-903/904/905/907 科研方法、歷史案例 | PARTIAL；已定向修正 PR #46 候選之 CRediT、效能／隱私保證與歷史 3DGS 案例；LIB-907 既有不得以算力任意淘汰研究主題規則保留。全面文獻及其餘歷史案例逐項核對仍待辦。 | 查核來源與當時適用條件；不得以歷史案例當現行決策。 |
+| LG-05 | P0 LIB-903/904/905/907 科研方法、歷史案例 | PARTIAL；已合併 PR #46 定向修正 CRediT、效能／隱私保證與歷史 3DGS 案例；LIB-907 既有不得以算力任意淘汰研究主題規則保留。全面文獻及其餘歷史案例逐項核對仍待辦。 | 查核來源與當時適用條件；不得以歷史案例當現行決策。 |
 | LG-06 | P0 LIB-603／RAG/CAG 時效與檢索 | PARTIAL；既有雙套件基準未退步、LIB-502 定向查詢 4/4、LIB-101/102 定向查詢 6/6 rank 1；PR #44 已合併，八項定向查詢通過、拒答回歸修復；20 組 CAG 合法請求與 4 組不合法請求已重現，已合併 PR #45 修復輸入契約；`snapshot_date` 取自 created 且未進序列化索引，未證實排序缺陷。實際模型 KV cache 未執行。 | 核對 metadata 下游、CAG 與代表查詢；證實缺陷才最小修復。 |
-| LG-07 | P0 單一持久工作帳 | INITIALIZED；本節承接 LG-01–08，既有 roadmap 保留。 | 完成 LG-01 的歷史義務核對後確認單一帳本，不另造動態副本。 |
+| LG-07 | P0 單一持久工作帳 | BASELINE_REGISTER_RECONCILED；原始 §六三項 roadmap 與 LG-01–08 已逐項保留及映射，見 §7.7；尚非歷史全局閉合。 | 本文件為唯一 Library 動態工作帳；保留歷史未核範圍及逐項狀態，不另造副本。新世代依同一指定版本獨立對帳。 |
 | LG-08 | P1 雙目、點雲配準、遙測、小物件、資訊損失 | PARTIAL；已合併 PR #44 補入固定分組一標籤之零一錯誤下界（非 mIoU 或通用架構下界）；其餘按可重用價值與證據排序，無需硬湊新卷。 | 按個別受影響知識完成來源、雙語、驗證與交付。 |
 
 ### 7.1 LIB-502 首批交付證據
@@ -397,3 +397,35 @@
 - 八點法 CPU 單元回歸：雙語精簡 SVD 在 8x9 矩陣漏掉第九右奇異向量；修正 full Vh for N<9、sigma8 rank guard、F rank2 guard。以 PyTorch 2.10.0+cpu、float64、seed 427，24 個 rand 3D 點（2*rand-1、Z+4），Y 軸旋轉 0.19 rad、平移 (-0.4,0.07,0.03)，焦距 800、主點 (320,240)，對 N=8/9/24 真實合成對應及重複點退化做單元驗證。由遠端擷取的 hartley_isotropic_normalize 與 estimate_fundamental_matrix_8point 文字 FNV-1a 32-bit（UTF-16 code units）舊 zh/en 807303b0/c6669ecd，新 369aaf98/a1e9b3ad，與本機執行文字一致；非 cryptographic hash。原 zh/en N=8 residual 0.07826503486522704（RED），修正版 8/9/24 平均代數殘差分別 2.72e-15、1.53e-15、1.92e-15，rank2 且重複點拒絕，雙語 8/8 GREEN。這是擷取函數的本機單元測試，非完整倉庫 GPU 或真實量測驗證；尚未建立持久化 PyTorch CI 測試。
 - 語料提交 `7c7e0d105116d2e84f4fb992d7391acf296b96cb`、canonical LF SHA-256 `09971f0633dea2b838d612dd610d8b0b79403283137a141dc5821dcc5f077515`；[隔離驗證 #48376476224](https://github.com/OPluke11-abula/library/actions/runs/48376476224) rebuild PASS：11 integrity、6 provenance、8 RAG abstention、6 CAG；Golden/nonleaked/Holdout 混合檢索非延遲品質指標未下降。三份報告直接取自 `31c3e33560bf485f2334392ac8f28d0774291294`，不手寫測試結果。網站／正式交付須依同 PR 最終驗證結果，不先宣稱 PASS。
 - LG-01～08 舊義務均保留。P0 定向科學錯誤已修正候選；全卷逐主張原件核對、動態／統計可識別性、其餘專卷來源、metadata 語意與更新歷史、歷史 roadmap 評估、發布和同步仍按各 ID 管理，不以本次修正宣稱全局完成。
+
+### 7.7 日常基準維護準備與義務對帳（2026-12-10）
+
+**裁決：REMOTE_BASELINE_MAINTENANCE_READY / OWNER_LIMITATION_ACCEPTANCE_PENDING / GLOBAL_SCOPE_PARTIAL。** 此為遠端基準維護能力就緒，不是全部科學主張、全部歷史義務、所有平台、原件及實體裝置完成。尚未取得 Owner 對剩餘限制的明確接受，不能稱階段正式結案或全局結案。
+
+**對帳依據**：初始化指定 Library Main `c79b837d79d347e3ee1ae6dcaf84f91e331b01b6`、原工作文件 blob `4ad937a7f57fa73f47217b2e16c5a3c8e25a900e`；本輪基準 Main `92efcca4e2fcc98b560b39fb1aa06161a3812fa5`、tree `75b4b35fb84a90f2408ccc27cf674f0f73790bc2`、前版工作文件 blob `f9535a8a7ce8363b48eb5e6453847247b99c134a`。原始 Master Initialization v1.0 (2026-12-09, Owner 已授權之聊天附件) 已重讀；對照 Git 23 commits（base behind 0）、24 個變更檔、24 個既有歷史里程碑標題完整保留；原 §六三項 roadmap 均可找到。LG-01～08 指定帳本 8/8 對帳、無缺失 ID，沒有新增 Owner-approved deferral。非所有舊聊天／原始文獻／全部歷史 commits 或跨代理接任雙重獨立審查；超出指定帳本的歷史範圍未核對。Paper/Plan Bee 的研究與通信義務不移轉。D-project 已唯讀核對最新 STATE、Owner 決策及相關研究增量；私有版本與檔案路徑在給 Owner/Paper 的交付紀錄，不寫入公開庫。
+
+**交付及驗證**：PR #41–46 全部合併（#42 為工作帳／同步治理）；相較初始化共八卷十六份雙語核心知識文件更新，原 32 卷與 130 規則保留；三份報告與必要 RAG/CAG/CI 測試已交付。PR #46 定向修正、[隔離驗證 #48376476224](https://github.com/OPluke11-abula/library/actions/runs/48376476224) 完成：11 integrity、6 provenance、8 abstention、6 CAG、10/10 定向檢索 rank1（卷冊/指定章節層級非答案語義）、53/53 全站回歸、48/48 頁面 viewport（桌機、手機、平板直橫）、73 頁 build，既有混合檢索基準非延遲品質未退步。正式 [PR CI #48377156116](https://github.com/OPluke11-abula/library/actions/runs/48377156116)、[Main CI #48377294734](https://github.com/OPluke11-abula/library/actions/runs/48377294734)、[Pages #48377294911](https://github.com/OPluke11-abula/library/actions/runs/48377294911) 均 PASS，Main tree 與候選一致。先前 Pages 部署 artifact 錯誤已在 fresh Main run 未重現，不能證明平台根因消失。[公開讀回 #48478578081](https://github.com/OPluke11-abula/library/actions/runs/48478578081) 由隔離 GitHub runner 對公開網站實際發送 HTTP GET，首頁及 LIB-502/905 雙語 5/5 HTTP 200，後四頁含修正特徵文字；聊天 web 工具及本地容器 DNS 不可達，這不是所有公開端點或使用者裝置驗收。未修改部署架構。語料 SHA-256 `09971f0633dea2b838d612dd610d8b0b79403283137a141dc5821dcc5f077515`、1090 chunks；Holdout hybrid R@1 0.9643、R@5 1、4/4 庫外拒答。已知 dense-only 一例錯誤拒答仍保留。八點法 8/8 擷取函數 CPU 單元回歸見 §7.6，未納入持久化 PyTorch CI。非實體裝置、非科研實驗、非全面科學內容驗證。
+
+**剩餘義務逐項處置（與上方單一工作帳 ID 一致，非第二份獨立帳本）**：
+
+- LG-01 RETAINED/PARTIAL：結構盤點完成；metadata 語意及歷史來源、未有連結／裸 DOI 的書目、逐主張核實未完。created=建立日、updated=已知內容修改日、verified-as-of=特定主張／來源查核日；分別記錄，不補造日期。只有確認 metadata 實質錯誤或下游影響才更改，不能把表面對稱當成證據。
+- LG-02 REMOTE_DELIVERED/LOCAL_SYNC_BLOCKED：雙目批次、後續八點法修正、最新部署及抽查已完成；本機及 OneDrive 零漂移未核，保留同步義務。新證據、重大錯誤或需求變化才重開科學內容。
+- LG-03 RETAINED/PARTIAL：線性任務可識別性、條件數與資訊處理基礎交付；動態系統可觀測性與統計參數可識別性的一般區別、跨域反例仍待實質來源核實與增量補充。
+- LG-04 RETAINED/PARTIAL：獨立參考、抽樣、表示限制、量測公差與條件風險交付；下一批按研究需求補充標籤映射／忽略類別與共同評估分母、原始樣本身份與群聚、獨立物理真值及成對觀測的失效歸因。不能從有限人／模型探針失敗推論物理資訊必然不存在。非選定題目或新穎性宣稱。
+- LG-05 RETAINED/PARTIAL：P0 已定向修正，歷史案例與現行決策隔離；尚存歷史原始表格、文獻全文、舊政策、其他案例之核實；使用前依版本和研究問題重核。不要以舊選題或固定硬體限制科研上限。
+- LG-06 RETAINED/PARTIAL：RAG 拒答回歸、CAG 輸入契約已修；現有有限測試不是語義校準、真模型 tokenizer/KV cache 或全問句覆蓋。timestamp 下游未證實排序缺陷；保留已知 dense-only 一例、PyTorch 持久回歸需求（不預設安裝大型依賴），以及實際使用回報的新缺陷。優先必要且有證據的修復。
+- LG-07 BASELINE_REGISTER_RECONCILED：單一工作帳與指定版本 8/8 ID 保留；既有歷史義務映射於本節。不宣稱全歷史對帳或新世代接任。
+- LG-08 RETAINED/PARTIAL：雙目、固定映射、抽樣及量測已有交付；跨感測器配準、遙測、小物件、資訊恢復等依需求與新證據逐項處理；原始任務允許完整科學規模，不因當前先導設定、免費額度或本機硬體設全局上限。
+
+**原 §六 roadmap 對帳／初步評估**：
+1. 新卷候選（映射 LG-01/08）：實際讀取 LIB-506 的具身導航/MPC/MPPI、LIB-602 的 test-time compute 段落、LIB-703 的代理規劃與 LIB-704 雙進程架構。已有宿主；現有證據不足以支持立即另立專卷，先保留候選 OPEN。若具身感知-行動閉環、通用控制／世界模型或推論時計算出現可驗證跨域知識缺口，重新按前沿原件評估。此次為結構與範圍評估，不是完整最新文獻調查，不宣稱選題飽和或研究停止。
+2. 消融腳本（映射 LG-05/06）：實際查 tree，只有 LIB-501 moments benchmark、RAG benchmark 及 provenance/RAG/CAG 測試；LIB-901 有 ProductionMNISTEngine 範例，LIB-905 是歷史藍圖，LIB-906 明載 unverified hypothesis、未完成實證。未找到對三卷的獨立持久化完整消融腳本；不代表其他倉庫不存在。先以可用原件、資料授權、可重現性及決策價值確認具體測試契約，保留 OPEN/NOT_RUN；研究實驗與費用仍需原授權，不因此增加操作。
+3. 日常初始化／雙庫同步（映射 LG-02/07）：遠端 bootstrap、現行 revision、單一帳與非破壞性同步規則已就緒；本機／OneDrive BLOCKED，無本機權限不得代操作。每次換 Thread 先讀指定工作帳版本及兩庫現行 Main，保留原 ID，若有本地環境再檢查 branch/remote/status/HEAD；同版本獨立對帳後才談接任。
+
+### 7.8 日常維護操作基準（延續本帳，不新增排程）
+
+- **觸發**：Owner/Paper 明確需求、可追溯的新原始證據、已重現錯誤或真實知識缺口、具決策影響的前沿變化。Foundation 依證據而非年份，Methodological 依實際方法/應用與反例，Frontier 依當日直接原件／版本／最強基準。無實質變化不製造提交、重複研究或機械更新日期。不啟用自動排程／背景監控。
+- **入場與雙向協作**：查現行 Library Main/AGENTS/本帳及受影響 LIB；D-project 作唯讀需求來源，讀實際相關 STATE/Owner 決策/研究 revision；私有證據留在內部交付，不進公開庫。Paper/Owner 提供問題、原始 path/revision、證據層級、所需答案及優先度；Library 回傳 LIB/來源/版本/查核日/限制/影響/未結問題。現行研究狀態、方法決策與實驗由 Paper/Owner 管理，Plan Bee 管外部交流。科學來源有獨立權威，不把企業個別經驗當普遍結論，不把 Library 當選題或新穎性通過證明。
+- **最小有價值批次**：先核對原始來源與當前實作，辨別事實、推導、文獻報告、假說、未核實；以最合適既有宿主為先，補定義、反例、假設、適用邊界、直觀及工程實作；雙語與穩定 LIB/RULE IDs/DAG 對齊。不為表面指標硬湊新卷。科學內容與基礎設施使用獨立 PR，修正僅限問題範圍；不改研究上限、付費、寄信或執行未授權科學實驗。
+- **驗證與交付**：先核對 exact revision/diff；語料變更重建三份報告、檢查 corpus SHA/clean provenance，執行 validator、現行 CI、Golden+Holdout 與受影響雙語代表查詢，必要時對照錯誤拒答；涉及呈現跑 verify-paths/build/Playwright/相關 viewport，Mermaid 變更才 render-mermaid。保存真實命令、環境、版本、結果與未測範圍。只在 gate 過後合併、核對 main tree/CI/適用 Pages；依 §一安全同步，未能核對標 BLOCKED。文檔-only 且 corpus/site/engine 不變可沿用同範圍證據，不重建衍生報告製造差異。
+- **停止與重開**：本批已達適用驗收、遠端讀回、工作帳記載及 Paper 回饋即可停止；局部阻塞不妨礙其他已授權工作。發現重大缺陷、證據失效、需求改變或尚未完成的具體義務才重開，避免無限審查。部分完成仍為 PARTIAL/NOT_RUN/BLOCKED；Owner 接受已知限制可作階段結案，但不能改寫未驗證為 PASS。若要全局結案或更換世代，依原始初始化要求獨立核對同一版本及全部 prior IDs；若範圍未核對則不得聲稱全局閉合。

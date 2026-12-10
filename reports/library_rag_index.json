@@ -2,17 +2,17 @@
   "summary": {
     "provenance_version": "2.0",
     "generation_mode": "clean_committed_corpus",
-    "git_commit_sha": "7c7e0d105116d2e84f4fb992d7391acf296b96cb",
-    "corpus_source_commit_sha": "7c7e0d105116d2e84f4fb992d7391acf296b96cb",
+    "git_commit_sha": "9bba5b8a903e0f6d8f04f0e2a91296ef3c58ba9f",
+    "corpus_source_commit_sha": "9bba5b8a903e0f6d8f04f0e2a91296ef3c58ba9f",
     "corpus_working_tree_dirty": false,
-    "corpus_sha256": "09971f0633dea2b838d612dd610d8b0b79403283137a141dc5821dcc5f077515",
+    "corpus_sha256": "6c27d37b8e4d3bff51171c6b1817b42ca4200d278f8e4c8637926eed18af1797",
     "volumes_indexed": 32,
     "bilingual_files_indexed": 64,
     "parent_sections_count": 522,
-    "child_chunks_count": 1090,
+    "child_chunks_count": 1094,
     "rules_indexed_zh": 130,
     "rules_indexed_en": 130,
-    "avg_chunk_tokens": 429.5
+    "avg_chunk_tokens": 430.6
   },
   "dag_prerequisites": {
     "LIB-000": [],
@@ -3389,6 +3389,20 @@
       ],
       "epistemic_weight": 1.0
     },
+    "LIB-301:zh:S03:C06": {
+      "call_number": "LIB-301",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：協變量漂移 (Covariate Shift) 與空間懲罰超平面",
+      "section_h3": "6. 跨資料集標籤映射與共同評估支援集 (Label Mapping & Common Evaluation Support)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
     "LIB-301:zh:S04:C00": {
       "call_number": "LIB-301",
       "lang": "zh",
@@ -3609,6 +3623,20 @@
       "lang": "en",
       "section_h2": "2. Mathematical Formalization",
       "section_h3": "6. Representation Loss & Fixed-Group Error Floor",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-301:en:S03:C07": {
+      "call_number": "LIB-301",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "7. Label Mapping & Common Evaluation Support",
       "rule_ids": [],
       "defined_rule_ids": [],
       "contract_levels": [],
@@ -11049,6 +11077,20 @@
       ],
       "epistemic_weight": 1.0
     },
+    "LIB-801:zh:S03:C09": {
+      "call_number": "LIB-801",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：Guo et al. (ICML 2017) 論文、ECE 與共形預測",
+      "section_h3": "9. 觀測、表徵與決策風險的分層診斷 (Observation, Representation & Decision Risk)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
     "LIB-801:zh:S04:C00": {
       "call_number": "LIB-801",
       "lang": "zh",
@@ -11259,6 +11301,20 @@
       "lang": "en",
       "section_h2": "2. Mathematical Formalization",
       "section_h3": "8. Selective Prediction, Risk-Coverage & Conditional Guarantees",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-801:en:S03:C09": {
+      "call_number": "LIB-801",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "9. Observation, Representation & Decision Risk",
       "rule_ids": [],
       "defined_rule_ids": [],
       "contract_levels": [],

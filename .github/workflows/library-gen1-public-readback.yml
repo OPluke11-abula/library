@@ -1,0 +1,41 @@
+name: Library GEN1 bounded public site readback
+on:
+  push:
+    branches:
+      - library-gen1/baseline-public-readback-20261210
+permissions:
+  contents: read
+jobs:
+  readback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read current public pages and verify distinctive corrected text
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import urllib.request
+          from html import unescape
+          base="https://opluke11-abula.github.io/library/"
+          cases=[
+              ("",None),
+              ("en/notes/lib-502/","Full Vh is required for the null direction"),
+              ("zh/notes/lib-502/","完整 Vh 才包含所需零空間方向"),
+              ("en/notes/lib-905/","Historical Research Case"),
+              ("zh/notes/lib-905/","歷史研究案例"),
+          ]
+          failures=[]
+          for path,marker in cases:
+              try:
+                  request=urllib.request.Request(base+path,headers={"User-Agent":"Library-baseline-readback/1.0","Cache-Control":"no-cache"})
+                  with urllib.request.urlopen(request,timeout=15) as res:
+                      html=unescape(res.read().decode("utf-8"))
+                      ok=res.status==200 and (marker is None or marker in html)
+                      print("PUBLIC_READBACK",path,res.status,"marker",ok,"bytes",len(html))
+                      if not ok: failures.append(path)
+              except Exception as exc:
+                  print("PUBLIC_READBACK_ERROR",path,str(exc))
+                  failures.append(path)
+          assert not failures,failures
+          PY

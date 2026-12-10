@@ -166,6 +166,16 @@ $$\Delta=R_{11}-R_{10}-R_{01}+R_{00}.$$
 
 例如四格風險 $(R_{00},R_{01},R_{10},R_{11})=(0.30,0.10,0.15,0.10)$ 時，$\Delta=0.15$，成像改善在兩策略下不相同；此為算術例而非實測。參見 NIST/SEMATECH e-Handbook §5.6.1.5 的因子交互作用分析。以原始物件／獨立群聚為統計單位，對完整成對差值計算不確定性；不可將重複影像當獨立樣本。若四格缺失或支援集不同，先限制可比較範圍並報告缺失，不以不同母體均值冒充交互作用。即使 $\Delta$ 非零也僅表示該損失尺度上的設定交互作用；無足夠干預控制不能識別因果效應，完整交叉亦不單獨識別物理資訊損失或最優風險。重訓與即時推論、重拍的成本與時間尺度須分開報告。
 
+### 11. 共同誤報率與配對失效評估 (Matched False-Positive Rates & Paired Failures)
+
+`[FACT]` 二元任務中令正類為目標事件、分數越高越傾向正類。固定獨立參考、有效支援集與評估單位，決策為 $d_t=1[S\ge t]$；$\mathrm{TPR}=TP/(TP+FN)$、$\mathrm{FPR}=FP/(FP+TN)$，分母為零時相應比率未定義。ROC 曲線比較不同閾值（scikit-learn 官方 ROC 定義）；整體 AUROC 較高不保證在指定低 FPR 範圍有較高 TPR。
+
+`[DESIGN_DECISION]` 區分兩種比較：(a) 描述性測試 ROC：在相同參考與母體支援集上，以共同 FPR 預算比較可達 TPR，事先指定閾值、分數 ties 與插值政策；離散階梯未必能達成精確 FPR，報告各方法實際可達點。插值不是已實現的固定閾值。 (b) 操作性評估：在獨立開發／校準資料上為各策略選擇符合共同目標 FPR 的閾值，凍結後評估同一未見測試集的實際 FPR、TPR 與不確定性；實際 FPR 可以不同，不可再利用測試標籤調整閾值。若聚合規則比較要求固定熱圖或中間表徵，需保存逐單位輸入、輸出與配對 ID；閾值改變與固定表徵的分數聚合改變分開控制。僅有 AUROC 或兩個混淆矩陣不足以重建共同 FPR 的 ROC 或個別救回。
+
+`[DERIVATION]` 在同一批 $n_+>0$ 個有獨立正類參考的單位上，令 $n_{ij}$ 為舊／新決策分別為 $i,j\in\{0,1\}$ 的計數。$n_{01}$ 為救回，$n_{10}$ 為新增漏檢，則 $\Delta\mathrm{TPR}=(n_{01}-n_{10})/n_+$；舊漏檢中的條件救回率為 $n_{01}/(n_{00}+n_{01})$（分母非零）。例如 100 個正類、$n_{00}=10,n_{01}=30,n_{10}=10,n_{11}=50$，TPR 從 60% 到 80%，淨增 20 個，但救回 30 個且新增漏檢 10 個。正常單位另報兩策略誤報轉移，不能以正類配對取代 FPR 評估。此為算術示例。
+
+`[SAFETY_BOUND]` 獨立同分布完整配對、固定策略下，McNemar 精確檢定在邊際相等虛無假設下，以 discordant pairs 總數 $m=n_{01}+n_{10}$ 為條件，$n_{01}\mid m\sim\mathrm{Binomial}(m,1/2)$（statsmodels 官方文件）。它檢驗邊際差異，不是效果量區間或等效性證明；$m=0$ 無方向差異資訊。重複視角與群聚不可當作獨立配對，應依獨立物件／場景抽樣單位估計配對效果和不確定性，保留共同缺失／失敗、配對不完整與少量群聚的限制。低誤報率樣本精度見 LIB-102 的精確二項信賴界限。若只有分數、沒有獨立定位參考，不能從影像級救回推論瑕疵空間定位成功，也不能證明特定失效機制。
+
 
 ---
 
@@ -310,3 +320,5 @@ assert ece_val <= 0.05, f"模型校準度不足: ECE={ece_val:.4f} 超出 0.05 �
    - 本卷聚焦影像分類與純機率輸出校準；若應用於**物件偵測邊界定位（`D-ECE`、`LaECE`、Loss-Attenuation 異質方差共形預測 `OD-CP`、兩階段共形邊界框與 `D-FINE` 離散分佈 `FDR`）**，請銜接閱讀 [[LIB-503 現代物件偵測架構、定位不確定性與遮擋校準 (Modern Object Detection, Localization & Occlusion Reliability)]]（Kuzucu et al. ECCV 2024 Oral; Timans et al. ECCV 2024 Oral; Ries et al. COPA 2026 Oral `arXiv:2605.07549`）。
 
 6. **適當機率評分與因子交互作用**：Gneiting, T., & Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and Estimation. *JASA*, 102(477), 359–378. [DOI](https://doi.org/10.1198/016214506000001437)；[作者 PDF](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf)，核對 p. 365 Table 1 與 §4.1（2026-12-10，非全文重審）。NIST/SEMATECH [e-Handbook §5.6.1.5](https://itl.nist.gov/div898/handbook/pri/section6/pri615.htm)，核對因子交互作用模型（2026-12-10）。
+
+7. **ROC 與配對二元決策**：scikit-learn [roc_curve](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.roc_curve.html) 與 statsmodels [mcnemar](https://www.statsmodels.org/stable/generated/statsmodels.stats.contingency_tables.mcnemar.html) 官方文件，核對閾值／FPR／TPR 定義及精確二項檢定（2026-12-10）；配對轉移等式為直接計數推導。

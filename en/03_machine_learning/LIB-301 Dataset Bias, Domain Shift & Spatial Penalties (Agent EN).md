@@ -102,6 +102,18 @@ The first term is the oracle minimum error imposed by this fixed one-label mappi
 
 Source: direct mathematical derivation from finite groups and zero-one loss, not a new algorithm or scientific experiment; applicable to point-cloud representatives, image blocks, and other many-to-one output mappings.
 
+### 7. Label Mapping & Common Evaluation Support
+
+`[DERIVATION]` Define stable original sample/point IDs, reference labels $y_i$, predictions $\hat y_i$, predeclared native-to-common class mapping $m$, and valid evaluation index set $V$. For common class $c$, on fixed $V$ let $C_{ab}=\sum_{i\in V}\mathbf1[m(y_i)=a,\ m(\hat y_i)=b]$ (use explicit separate reference and prediction mappings if their taxonomies differ). Then
+
+$$\operatorname{IoU}_c=\frac{C_{cc}}{\sum_b C_{cb}+\sum_a C_{ac}-C_{cc}}.$$
+
+Macro averaging over the predeclared class set gives mIoU; an empty union makes the metric undefined, requiring disclosure of the exclusion or assigned-value convention. See [scikit-learn Jaccard score](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.jaccard_score.html) for metric and averaging definitions (checked 2026-12-10). Never silently discard unknown classes, missing predictions or unmapped predictions. For valid references without an output, retain an explicit abstention/unknown prediction column and report coverage; count the corresponding class false negatives and report abstention costs under the task protocol.
+
+`[DERIVATION]` Example: ten valid original points contain two fine-class A and eight B; a model predicts B everywhere. Full two-class mIoU is $(0+8/10)/2=0.4$. Removing A reference points and evaluating B alone gives IoU 1; merging A and B into one common class also gives IoU 1. Outputs are unchanged but the estimand differs, so neither difference establishes model improvement. A one-vs-rest IoU for A must retain false positives from other valid classes, not calculate IoU only on the true-A subset.
+
+`[SAFETY_BOUND]` Before cross-sensor or cross-dataset comparison, fix class semantics, native/common ID mappings, ignore policy, valid support and denominator. Distinguish native all-class evaluation from shared-subset evaluation. Shared-class scores cannot establish performance on excluded classes. Separate input selection, native internal representation and output assignment, tracing lost, duplicate and unpredicted points by original ID; do not equate postprocessed counts with raw counts. Split and quantify uncertainty at appropriate independent scene/specimen/session units, not patches, views or lighting configurations of the same original item.
+
 
 ---
 

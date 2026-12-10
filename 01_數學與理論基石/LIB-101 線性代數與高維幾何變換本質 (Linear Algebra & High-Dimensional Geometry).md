@@ -112,6 +112,18 @@ $$\operatorname{Cov}(\hat q)=GJ^\dagger\Sigma(J^\dagger)^TG^T.$$
 
 來源：MIT OpenCourseWare 18.06 (2010), [Lecture 10: Four Fundamental Subspaces](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-10-the-four-fundamental-subspaces/index.html) and [Lecture 14: Orthogonal Vectors and Subspaces](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-14-orthogonal-vectors-and-subspaces/)（2026-12-09 查核）；上式任務判準與例子為既有線性代數直接推導，非新定理或實驗。
 
+### 5. 動態系統可觀測性與有限時間窗 (Dynamic Observability & Finite-Horizon Estimation)
+
+`[DERIVATION]` 對已知離散線性時不變系統 $x_{k+1}=Ax_k+Bu_k,\ y_k=Cx_k$，令狀態維度為 $n$，輸入序列已知，觀測 $k=0,\ldots,H-1$。扣除已知輸入對輸出的貢獻，堆疊得到 $\tilde y=\mathcal O_H x_0$，其中
+
+$$\mathcal O_H=\begin{bmatrix}C\\CA\\\vdots\\CA^{H-1}\end{bmatrix},\qquad W_H=\mathcal O_H^\top\mathcal O_H.$$
+
+全狀態在此無雜訊時間窗內可唯一恢復當且僅當 $\operatorname{rank}\mathcal O_H=n$（等價於 $W_H\succ0$）；若只需要線性任務量 $Gx_0$，則較弱的 $\ker\mathcal O_H\subseteq\ker G$ 即為充要條件。由 Cayley-Hamilton 定理，對已知 LTI 系統 $H=n$ 已足以判定全狀態是否可觀測，並非要求實際估計只用 $n$ 筆。參考 Stephen Boyd, [Stanford EE263 Lecture 20](https://see.stanford.edu/materials/lsoeldsee263/transcripts/IntroToLinearDynamicalSystems-Lecture20.html)（2026-12-10 核對課程逐字稿）。
+
+`[DERIVATION]` 例：位置與速度狀態 $(p,v)$，$A=\begin{bmatrix}1&\Delta t\\0&1\end{bmatrix}$，$C=[1,0]$，兩次位置觀測得到 $\mathcal O_2=\begin{bmatrix}1&0\\1&\Delta t\end{bmatrix}$。只要 $\Delta t\ne0$，理想上可求 $v=(y_1-y_0)/\Delta t$；若兩筆位置誤差獨立、零均值且方差皆 $\sigma^2$，速度估計方差為 $2\sigma^2/\Delta t^2$。因此可觀測不等於短時間窗下穩定估計。
+
+`[SAFETY_BOUND]` 若堆疊誤差的已知協方差 $\Sigma\succ0$，滿列秩線性廣義最小平方法的估計協方差為 $(\mathcal O_H^\top\Sigma^{-1}\mathcal O_H)^{-1}$（零均值、正確模型、無額外未知量）。數值條件須依單位、雜訊與任務量評估，不能直接由滿秩宣稱精度。未知輸入、未知動力參數、過程雜訊、非線性與不同觀測時刻需要各自的模型；上述矩陣不自動解決聯合狀態／參數識別、非線性全域可觀測或因果歸因。靜態不可補拍任務不得假設新增時間觀測可取得。
+
 
 ---
 

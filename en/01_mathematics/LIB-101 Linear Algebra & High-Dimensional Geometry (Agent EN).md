@@ -99,6 +99,18 @@ Applications include sensor fusion, industrial rigid registration, robotic state
 
 Source: MIT OpenCourseWare 18.06 (2010), [Lecture 10: Four Fundamental Subspaces](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-10-the-four-fundamental-subspaces/index.html) and [Lecture 14: Orthogonal Vectors and Subspaces](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-14-orthogonal-vectors-and-subspaces/) (checked 2026-12-09). The task criterion and examples are direct derivations of established linear algebra, not a new theorem or experiment.
 
+### 6. Dynamic Observability & Finite-Horizon Estimation
+
+`[DERIVATION]` Consider a known discrete linear time-invariant system $x_{k+1}=Ax_k+Bu_k,\ y_k=Cx_k$, state dimension $n$, known input sequence, and observations at $k=0,\ldots,H-1$. Subtract known input contributions and stack to obtain $\tilde y=\mathcal O_H x_0$, where
+
+$$\mathcal O_H=\begin{bmatrix}C\\CA\\\vdots\\CA^{H-1}\end{bmatrix},\qquad W_H=\mathcal O_H^\top\mathcal O_H.$$
+
+The full state is uniquely recoverable in this noiseless window iff $\operatorname{rank}\mathcal O_H=n$ (equivalently $W_H\succ0$); for a linear task $Gx_0$, the weaker $\ker\mathcal O_H\subseteq\ker G$ is necessary and sufficient. By Cayley-Hamilton, $H=n$ suffices to test full-state observability of a known LTI system, not a requirement to use only $n$ samples in estimation. See Stephen Boyd, [Stanford EE263 Lecture 20](https://see.stanford.edu/materials/lsoeldsee263/transcripts/IntroToLinearDynamicalSystems-Lecture20.html) (lecture transcript checked 2026-12-10).
+
+`[DERIVATION]` Example: position and velocity state $(p,v)$, $A=\begin{bmatrix}1&\Delta t\\0&1\end{bmatrix}$, $C=[1,0]$. Two position observations give $\mathcal O_2=\begin{bmatrix}1&0\\1&\Delta t\end{bmatrix}$. If $\Delta t\ne0$, ideally $v=(y_1-y_0)/\Delta t$; with independent zero-mean position errors each of variance $\sigma^2$, velocity-estimate variance is $2\sigma^2/\Delta t^2$. Observability thus does not imply stable short-horizon estimation.
+
+`[SAFETY_BOUND]` Given known positive definite stacked-error covariance $\Sigma$, full-column-rank linear generalized least squares has estimator covariance $(\mathcal O_H^\top\Sigma^{-1}\mathcal O_H)^{-1}$ (zero-mean errors, correct model, no extra unknowns). Assess numerical conditioning in task units and with noise, not precision from rank alone. Unknown inputs, unknown dynamic parameters, process noise, nonlinear dynamics and distinct observation times need their own models; this matrix does not automatically solve joint state/parameter identification, global nonlinear observability or causal attribution. Do not assume extra temporal measurements are available in a fixed-observation task.
+
 
 ---
 

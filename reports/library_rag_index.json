@@ -2,17 +2,17 @@
   "summary": {
     "provenance_version": "2.0",
     "generation_mode": "clean_committed_corpus",
-    "git_commit_sha": "9bba5b8a903e0f6d8f04f0e2a91296ef3c58ba9f",
-    "corpus_source_commit_sha": "9bba5b8a903e0f6d8f04f0e2a91296ef3c58ba9f",
+    "git_commit_sha": "da85029518c681653fb370163cf9c1c36676af14",
+    "corpus_source_commit_sha": "da85029518c681653fb370163cf9c1c36676af14",
     "corpus_working_tree_dirty": false,
-    "corpus_sha256": "6c27d37b8e4d3bff51171c6b1817b42ca4200d278f8e4c8637926eed18af1797",
+    "corpus_sha256": "2ca87ecaf2625a247e66b3e5166149e4e942549e7ce8042059c60074db519b2e",
     "volumes_indexed": 32,
     "bilingual_files_indexed": 64,
     "parent_sections_count": 522,
-    "child_chunks_count": 1094,
+    "child_chunks_count": 1098,
     "rules_indexed_zh": 130,
     "rules_indexed_en": 130,
-    "avg_chunk_tokens": 430.6
+    "avg_chunk_tokens": 431.7
   },
   "dag_prerequisites": {
     "LIB-000": [],
@@ -1360,6 +1360,20 @@
       ],
       "epistemic_weight": 1.0
     },
+    "LIB-101:zh:S03:C05": {
+      "call_number": "LIB-101",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：譜定理、SVD 與低秩逼近",
+      "section_h3": "5. 動態系統可觀測性與有限時間窗 (Dynamic Observability & Finite-Horizon Estimation)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
     "LIB-101:zh:S04:C00": {
       "call_number": "LIB-101",
       "lang": "zh",
@@ -1563,6 +1577,20 @@
       ],
       "epistemic_weight": 1.0
     },
+    "LIB-101:en:S03:C06": {
+      "call_number": "LIB-101",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "6. Dynamic Observability & Finite-Horizon Estimation",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
     "LIB-101:en:S04:C00": {
       "call_number": "LIB-101",
       "lang": "en",
@@ -1733,8 +1761,7 @@
       "contract_levels": [],
       "evidence_tags": [
         "DERIVATION",
-        "FACT",
-        "LITERATURE_RESULT"
+        "FACT"
       ],
       "epistemic_weight": 1.0
     },
@@ -1776,6 +1803,21 @@
       "contract_levels": [],
       "evidence_tags": [
         "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-102:zh:S03:C06": {
+      "call_number": "LIB-102",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：夏農熵、KL 散度、Fisher 資訊矩陣與變分證據下界 (ELBO)",
+      "section_h3": "6. 統計可識別性與實際估計限制 (Statistical Identifiability & Practical Estimation)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "FACT",
         "SAFETY_BOUND"
       ],
       "epistemic_weight": 1.0
@@ -2018,6 +2060,21 @@
       "contract_levels": [],
       "evidence_tags": [
         "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-102:en:S03:C06": {
+      "call_number": "LIB-102",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "6. Statistical Identifiability & Practical Estimation",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "FACT",
         "SAFETY_BOUND"
       ],
       "epistemic_weight": 1.0

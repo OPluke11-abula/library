@@ -118,7 +118,7 @@ $$s(\theta; x) \triangleq \nabla_\theta \log p_\theta(x) \in \mathbb{R}^d$$
    考慮無窮小參數擾動 $\theta + \delta\theta$，將 $D_{\mathrm{KL}}(p_\theta \parallel p_{\theta + \delta\theta})$ 在 $\delta\theta = \mathbf{0}$ 處進行二階泰勒展開：
    $$D_{\mathrm{KL}}(p_\theta \parallel p_{\theta + \delta\theta}) = \underbrace{D_{\mathrm{KL}}(p_\theta \parallel p_\theta)}_{=0} - \underbrace{\mathbb{E}_{p_\theta}[\nabla_\theta \log p_\theta(x)]^\top}_{=\mathbf{0}} \delta\theta - \frac{1}{2} \delta\theta^\top \mathbb{E}_{p_\theta}[\nabla_\theta^2 \log p_\theta(x)] \delta\theta + \mathcal{O}(\|\delta\theta\|^3)$$
    $$\implies D_{\mathrm{KL}}(p_\theta \parallel p_{\theta + \delta\theta}) = \frac{1}{2} \delta\theta^\top \mathbf{F}(\theta) \delta\theta + \mathcal{O}(\|\delta\theta\|^3)$$
-   這證明了 **Fisher 資訊矩陣 $\mathbf{F}(\theta)$ 正是機率分佈流形（Statistical Manifold）上的唯一局部黎曼度量張量（Riemannian Metric Tensor）**（Amari, 1998） `[LITERATURE_RESULT]`，直接奠定了 LIB-104 自然梯度下降（Natural Gradient Descent, $\tilde{\nabla}_\theta \mathcal{L} = \mathbf{F}(\theta)^{-1} \nabla_\theta \mathcal{L}$）與強化學習 TRPO/PPO 信賴域約束的幾何根基。
+   此式給出 Fisher 資訊矩陣作為 KL 局部二階幾何（Amari, 1998）。上列三階餘項須有適當三階導數控制；僅二階可微時使用 $o(\|\delta\theta\|^2)$。Fisher 資訊為半正定，於正則且正定座標下形成黎曼度量；此展開本身不能證明所有度量中之唯一性。LIB-104 自然梯度的反矩陣須可逆，否則需明確說明廣義逆或正則化的條件。
 
 ---
 
@@ -169,6 +169,14 @@ $$\hat T=\sum_{i=1}^N m_i+\sum_{i\in S}\frac{y_i-m_i}{\pi_i}.$$
 `[SAFETY_BOUND]` 信心最低或錯誤最大的 top-k 審查若排除其餘單位，通常不能直接估計整體誤差或總量；可分開「優先修正」與「機率抽樣估計」流程。抽樣框缺漏、不可見物件、重複計數、無效參考及未處理的無回應偏差不會因逆機率權重自動消失。影像、場景、場次或零件等抽樣單位與群聚相關性須按實際設計處理，不能將每個像素或框視作獨立重複。
 
 來源：US EPA [spsurvey Technical Details — Horvitz-Thompson Estimator](https://usepa.github.io/spsurvey/articles/technical.html)（2026-12-09 查核）。上述差值估計量為對固定殘差套用既有 HT 原理的直接推導，非新演算法；適用於模型輔助調查、品質稽核與有限母體估計。
+
+### 6. 統計可識別性與實際估計限制 (Statistical Identifiability & Practical Estimation)
+
+`[FACT]` 固定模型族與觀測設計，令 $P_\theta$ 為完整可觀測資料的聯合分布。全域參數可識別性指 $P_\theta=P_{\theta'}$ 蘊涵 $\theta=\theta'$；特定參數點的局部識別僅要求在其鄰域成立，任務函數 $q$ 則可用較弱的 $P_\theta=P_{\theta'}\Rightarrow q(\theta)=q(\theta')$。Rothenberg (1971), [Identification in Parametric Models](https://doi.org/10.2307/1913267), Theorem 1 在開參數空間、共同支撐、平滑密度及資訊矩陣連續等正則假設下，並要求該點鄰域的 Fisher 資訊矩陣具有常秩，給出局部識別與資訊矩陣非奇異的等價性（2026-12-10 核對原文文字 §2–3，頁面截圖未能取得）。不能把此定理用於任意奇異或邊界模型。
+
+`[DERIVATION]` 例一：$Y\sim\mathcal N(a+b,\sigma^2)$，已知 $\sigma^2>0$，每次觀測的 Fisher 資訊矩陣為 $\sigma^{-2}\begin{bmatrix}1&1\\1&1\end{bmatrix}$。無論獨立重複多少次，都只能從此分布識別 $a+b$，不能分離 $a,b$；識別兩者需額外資訊或可驗證約束。例二：$Y\sim\mathcal N(\theta^3,\sigma^2)$，$\theta\in\mathbb R$，模型全域可識別，但 $\theta=0$ 時 Fisher 資訊為 $9\theta^4/\sigma^2=0$，該點不是常秩正則點。零一階資訊本身不證明不可識別。
+
+`[SAFETY_BOUND]` 結構可識別不代表有限資料可精準估計。實際識別困難可來自雜訊、有限樣本及不良觀測設計；Raue 等 (2009) [DOI 10.1093/bioinformatics/btp358](https://doi.org/10.1093/bioinformatics/btp358) 使用 profile likelihood 區分結構與實際識別困難（2026-12-10 核對 [PubMed 原作者摘要](https://pubmed.ncbi.nlm.nih.gov/19505944/)，出版社全文未能讀取）。若 $\ell$ 為對數似然，固定興趣參數 $\psi$ 並對其餘參數 $\lambda$ 取 $\ell_p(\psi)=\sup_\lambda\ell(\psi,\lambda)$；寬廣或平坦輪廓是診斷線索，需排除最佳化失敗、界限及模型錯置，信賴區間另有正則／校準條件。先驗、正則化或唯一最佳化解可選擇觀測等價類中的成員，不代表資料本身已識別它；後驗集中亦須區分資料與先驗的貢獻。統計模型的可識別性不同於動態系統的已知狀態模型可觀測性（LIB-101）。
 
 
 ---
@@ -364,7 +372,7 @@ if __name__ == "__main__":
    - *Application*: 提出變分證據下界（ELBO）端到端隨機梯度優化、重參數化技巧與對角高斯閉式 KL 公式。
 5. **自然梯度與資訊幾何奠基作 (Neural Computation)**
    - *Paper*: Amari, S.-I. (1998). "Natural Gradient Works Efficiently in Learning." *Neural Computation*, 10(2), 251–276. DOI: [10.1162/089976698300017746](https://doi.org/10.1162/089976698300017746).
-   - *Application*: 證明 Fisher 資訊矩陣 $\mathbf{F}(\theta)$ 為機率流形之唯一不變黎曼度量張量。
+   - *Application*: 建立 Fisher 資訊幾何與自然梯度；唯一性若需援引資訊幾何特徵定理，須另行明確指定不變性公理及適用的模型族。
 6. **變分推論統計學權威綜述 (JASA)**
    - *Paper*: Blei, D. M., Kucukelbir, A., & McAuliffe, J. D. (2017). "Variational Inference: A Review for Statisticians." *Journal of the American Statistical Association (JASA)*, 112(518), 859–877. DOI: [10.1080/01621459.2017.1285773](https://doi.org/10.1080/01621459.2017.1285773).
    - *Application*: 嚴格闡述平均場變分推論（Mean-Field VI）與前向/反向 KL 散度之幾何偏置。

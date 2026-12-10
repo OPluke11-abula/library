@@ -126,6 +126,29 @@ Proof: every score-based rule composes with $g$ into a representation-based rule
 
 `[SAFETY_BOUND]` Changing thresholds on fixed scores, replacing representations/models on the same image, and changing acquisition conditions on the same specimen are distinct interventions. Fixed-score operating points diagnose decision limitations. Success of another method on the same image, with controlled false alarms and independently confirmed localization, is positive evidence of usable information; failure of a finite human/model panel does not establish its absence. Success of the same detector after better lighting supports acquisition sensitivity but alone cannot distinguish physical information loss from learned appearance sensitivity. Use independent specimen/defect references, paired observations, blinded image-only judgment and normal controls; freeze thresholds on development data and isolate test specimens. Do not define independent visibility truth using the evaluated model's confidence or localization success. Preserve unknown/mixed causes; report misses at matched false-positive budgets, coverage, reacquisition/remeasurement/adaptation costs and decision benefit. Without independent references or raw images, restrict claims to the available score/observation scope.
 
+### 10. Log-Loss Decomposition & Crossed Controls
+
+`[DERIVATION]` Let $Y$ be a finite categorical target; retain the fixed population and $Z=f(X), S=g(Z)$. Let $q(y\mid S)$ be a valid predictive probability distribution, positive wherever the true conditional probability is positive, with finite expected log loss. Use natural logarithms and the lower-is-better loss convention. Gneiting & Raftery (2007), p. 365, Table 1 and §4.1 describe the logarithmic score and strict propriety; the following is a direct finite-category derivation:
+
+$$
+\begin{aligned}
+L(q)&=\mathbb E[-\log q(Y\mid S)]\\
+&=H(Y\mid S)+\mathbb E_S D_{\mathrm{KL}}(p(\cdot\mid S)\|q(\cdot\mid S))\\
+&=H(Y\mid X)+I(Y;X\mid Z)+I(Y;Z\mid S)\\
+&\quad+\mathbb E_S D_{\mathrm{KL}}(p(\cdot\mid S)\|q(\cdot\mid S)).
+\end{aligned}
+$$
+
+Condition on $S$ and split cross-entropy into entropy and KL. Deterministic mappings give $H(Y\mid X,Z)=H(Y\mid X)$ and $H(Y\mid Z,S)=H(Y\mid Z)$; subtract successive conditional entropies to obtain the identity. The four nonnegative terms are the optimal log risk under the raw observation, task information lost by the representation, information lost by the fixed score mapping, and predictive discrepancy from the true score-conditional posterior, all in nats. This is not a zero-one loss or mIoU decomposition; the last term cannot be attributed entirely to calibration, capacity or insufficient training. Redefine the problem if the target, population or information source changes. $H(Y\mid X)$ is not a direct measurement of physical invisibility; finite-model failure does not identify unknown conditional distributions.
+
+`[DERIVATION]` Counterexample: let $Y=X$ be a fair binary variable, $Z=S=0$ and $q(1\mid S)=1/2$. The prediction is perfectly calibrated with zero KL discrepancy, but $H(Y\mid X)=0$, $I(Y;X\mid Z)=\log 2$, and total log loss remains $\log 2$. Good score calibration does not establish good information retention when raw observations and representations are unavailable.
+
+`[DESIGN_DECISION]` **Crossed controls:** on the same independently referenced specimens, cross two acquisition settings $a\in\{0,1\}$ with two fixed models/inference strategies $b\in\{0,1\}$; define $R_{ab}=\mathbb E[\ell_{ab}]$ using a common target, support and loss. Obtain both observations for each specimen and run both strategies on each; freeze strategies and their operating points after development, controlling order and other acquisition variables. The acquisition effect at fixed strategy $b$ is $R_{1b}-R_{0b}$; the interaction contrast is
+
+$$\Delta=R_{11}-R_{10}-R_{01}+R_{00}.$$
+
+For illustrative risks $(R_{00},R_{01},R_{10},R_{11})=(0.30,0.10,0.15,0.10)$, $\Delta=0.15$: acquisition improvement differs by strategy. This is an arithmetic example, not an experiment. See NIST/SEMATECH e-Handbook §5.6.1.5 on factorial interactions. Treat original specimens or independent clusters as statistical units and quantify uncertainty from complete paired contrasts; do not treat repeated images as independent. If cells or support differ, restrict comparison and report missingness instead of treating different population means as an interaction. A nonzero $\Delta$ only establishes a settings interaction on this loss scale; causal effects require adequate intervention controls, and even complete crossing alone cannot identify physical information loss or optimal risk. Report the costs and time scales of offline retraining, online inference and reacquisition separately.
+
 
 ---
 
@@ -200,3 +223,5 @@ class TemperatureScaler(nn.Module):
 3. **Platt, J.** (1999). "Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods." *Advances in Large Margin Classifiers*, 10(3), 61–74.
 4. **Naeini, M. P., Cooper, G., & Hauskrecht, M.** (2015). "Obtaining Well Calibrated Probabilities Using Bayesian Binning." *Proceedings of the AAAI Conference on Artificial Intelligence (AAAI 2015)*, 29(1), 2901–2907.
 5. **Object Detection Calibration & Conformal Boxes (Cross-Volume Extension)**: For spatial localization reliability beyond image classification (`D-ECE`, `LaECE`, loss-attenuation scaled Conformal Boxes `OD-CP`, two-step RAPS + Conformal intervals, and discrete edge distributions `FDR`), continue directly to [[LIB-503 Modern Object Detection, Localization & Occlusion Reliability (Agent EN)]] (Kuzucu et al. ECCV 2024 Oral; Timans et al. ECCV 2024 Oral; Ries et al. COPA 2026 Oral `arXiv:2605.07549`).
+
+6. **Proper scoring rules and factorial interactions**: Gneiting, T., & Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and Estimation. *JASA*, 102(477), 359–378. [DOI](https://doi.org/10.1198/016214506000001437); [author PDF](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf), p. 365 Table 1 and §4.1 checked (2026-12-10, not a full-text re-review). NIST/SEMATECH [e-Handbook §5.6.1.5](https://itl.nist.gov/div898/handbook/pri/section6/pri615.htm), factorial interaction model checked (2026-12-10).

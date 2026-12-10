@@ -400,7 +400,7 @@
 
 ### 7.7 日常基準維護準備與義務對帳（2026-12-10）
 
-**裁決：REMOTE_BASELINE_MAINTENANCE_READY / OWNER_LIMITATION_ACCEPTANCE_PENDING / GLOBAL_SCOPE_PARTIAL。** 此為遠端基準維護能力就緒，不是全部科學主張、全部歷史義務、所有平台、原件及實體裝置完成。尚未取得 Owner 對剩餘限制的明確接受，不能稱階段正式結案或全局結案。
+**基準提案當時裁決：REMOTE_BASELINE_MAINTENANCE_READY / OWNER_LIMITATION_ACCEPTANCE_PENDING / GLOBAL_SCOPE_PARTIAL。** 此為原 PR #47 提案快照，後續 Owner 接受及階段結案見 §7.9；不是全部科學主張、全部歷史義務、所有平台、原件及實體裝置完成。
 
 **對帳依據**：初始化指定 Library Main `c79b837d79d347e3ee1ae6dcaf84f91e331b01b6`、原工作文件 blob `4ad937a7f57fa73f47217b2e16c5a3c8e25a900e`；本輪基準 Main `92efcca4e2fcc98b560b39fb1aa06161a3812fa5`、tree `75b4b35fb84a90f2408ccc27cf674f0f73790bc2`、前版工作文件 blob `f9535a8a7ce8363b48eb5e6453847247b99c134a`。原始 Master Initialization v1.0 (2026-12-09, Owner 已授權之聊天附件) 已重讀；對照 Git 23 commits（base behind 0）、24 個變更檔、24 個既有歷史里程碑標題完整保留；原 §六三項 roadmap 均可找到。LG-01～08 指定帳本 8/8 對帳、無缺失 ID，沒有新增 Owner-approved deferral。非所有舊聊天／原始文獻／全部歷史 commits 或跨代理接任雙重獨立審查；超出指定帳本的歷史範圍未核對。Paper/Plan Bee 的研究與通信義務不移轉。D-project 已唯讀核對最新 STATE、Owner 決策及相關研究增量；私有版本與檔案路徑在給 Owner/Paper 的交付紀錄，不寫入公開庫。
 
@@ -429,3 +429,14 @@
 - **最小有價值批次**：先核對原始來源與當前實作，辨別事實、推導、文獻報告、假說、未核實；以最合適既有宿主為先，補定義、反例、假設、適用邊界、直觀及工程實作；雙語與穩定 LIB/RULE IDs/DAG 對齊。不為表面指標硬湊新卷。科學內容與基礎設施使用獨立 PR，修正僅限問題範圍；不改研究上限、付費、寄信或執行未授權科學實驗。
 - **驗證與交付**：先核對 exact revision/diff；語料變更重建三份報告、檢查 corpus SHA/clean provenance，執行 validator、現行 CI、Golden+Holdout 與受影響雙語代表查詢，必要時對照錯誤拒答；涉及呈現跑 verify-paths/build/Playwright/相關 viewport，Mermaid 變更才 render-mermaid。保存真實命令、環境、版本、結果與未測範圍。只在 gate 過後合併、核對 main tree/CI/適用 Pages；依 §一安全同步，未能核對標 BLOCKED。文檔-only 且 corpus/site/engine 不變可沿用同範圍證據，不重建衍生報告製造差異。
 - **停止與重開**：本批已達適用驗收、遠端讀回、工作帳記載及 Paper 回饋即可停止；局部阻塞不妨礙其他已授權工作。發現重大缺陷、證據失效、需求改變或尚未完成的具體義務才重開，避免無限審查。部分完成仍為 PARTIAL/NOT_RUN/BLOCKED；Owner 接受已知限制可作階段結案，但不能改寫未驗證為 PASS。若要全局結案或更換世代，依原始初始化要求獨立核對同一版本及全部 prior IDs；若範圍未核對則不得聲稱全局閉合。
+
+### 7.9 Owner 接受與初始化階段結案（2026-12-10）
+
+**現行裁決：BASELINE_MAINTENANCE_ACCEPTED_WITH_KNOWN_LIMITATIONS / LIBRARY_GEN_1_0_ACTIVE / GLOBAL_SCOPE_PARTIAL。**
+
+- 授權依據：Owner 在本 Library GEN 1.0 對話中，對前一輪明列剩餘限制、提出接受後結束初始化與基準整備並轉入正常增量維護的提案，回覆「批准繼續」。此處按該提案理解為接受已知限制及階段結案，並非批准刪除義務、研究上限、額外操作、換代或全局閉合。
+- 接受基準：PR #47 merged，Main `b3185af1f2269f180605e1f1a6cdc6f4f39f4fda`、tree `5db6ab5988987dbaac98b84badce22b810a28ba1`、工作帳 blob `f684a0f3ce78e00e91ea6c54ffbedaa8cb33e95c`；[PR CI #48478911172](https://github.com/OPluke11-abula/library/actions/runs/48478911172)、[Main CI #48478993851](https://github.com/OPluke11-abula/library/actions/runs/48478993851)、[Pages #48478993762](https://github.com/OPluke11-abula/library/actions/runs/48478993762) 均已實際讀回 success。既有公開 HTTP 5/5 讀回 #48478578081 是 PR #46 發布內容之抽查；PR #47 只改工作帳，語料、網站與引擎不變，不將舊 HTTP 結果說成新一次測試。報告 SHA-256 `09971f0633dea2b838d612dd610d8b0b79403283137a141dc5821dcc5f077515`、1090 chunks 讀回一致。
+- 結案範圍：僅 Library GEN 1.0 初始化與遠端基準整備工作包；長期科學知識維護角色 ACTIVE，§7.8 為日常維護操作基準。不再要求每一輪重做初始化審查；按需求、實質證據和已確認缺陷增量處理。未啟動自動排程或背景任務。
+- 固定義務對帳：LG-07 的指定基準帳本對帳已完成，保留持續維護責任；LG-02 遠端已交付、雙庫同步 BLOCKED；LG-01/03/04/05/06/08 原 PARTIAL 義務全部保留（詳 §7.7）。8/8 ID 不變；原 §六三項 roadmap 不變；無新增延期 ID、無刪除 ID、無缺失 ID。接受限制不等於延期或免除具體義務，不改寫原狀態為 PASS。
+- 已接受的限制：Windows 主工作區與 OneDrive Obsidian 仍無本機存取證據；部分歷史原件、科學主張、metadata 語意及文獻全文未逐一核對；模型 tokenizer/KV cache 未實測；dense-only 既有一例錯誤拒答、八點法未持久化 PyTorch CI；實體裝置未驗。全部歷史聊天、未取得原件與歷史 commits 的全域範圍未核對。不得因此宣稱零漂移、全面科學驗證或全局結案。前次 PR #44 治理偏差及修正保留。未變更任何研究、費用、資料、實驗或外部通信授權。
+- 後續首選：按最新研究需求與通用價值，優先 LG-04 標籤映射、獨立參考、成對觀測與失效歸因，其餘 LG 按真實證據處理，不另立固定研究上限。Paper/Plan Bee 仍各自維護權威狀態；Library 不修改 D-project。由 Owner/Paper 接收本次成果摘要後依權責同步其狀態。

@@ -2,17 +2,17 @@
   "summary": {
     "provenance_version": "2.0",
     "generation_mode": "clean_committed_corpus",
-    "git_commit_sha": "224a325fd9b179bb47bf1035de2de6d4ca3ae159",
-    "corpus_source_commit_sha": "224a325fd9b179bb47bf1035de2de6d4ca3ae159",
+    "git_commit_sha": "bc6ec03f146acb14342776e856525a0355332c39",
+    "corpus_source_commit_sha": "bc6ec03f146acb14342776e856525a0355332c39",
     "corpus_working_tree_dirty": false,
-    "corpus_sha256": "ee7781ce577b5ed4985fada01d767187b99d583cef38361b2c644271d271062e",
+    "corpus_sha256": "e291e1427ed857a37eca5eb17c7d2e75277db07dbd0b7f7fd5236e0ff19c1017",
     "volumes_indexed": 32,
     "bilingual_files_indexed": 64,
     "parent_sections_count": 522,
-    "child_chunks_count": 1100,
+    "child_chunks_count": 1104,
     "rules_indexed_zh": 130,
     "rules_indexed_en": 130,
-    "avg_chunk_tokens": 432.9
+    "avg_chunk_tokens": 434.2
   },
   "dag_prerequisites": {
     "LIB-000": [],
@@ -1822,6 +1822,20 @@
       ],
       "epistemic_weight": 1.0
     },
+    "LIB-102:zh:S03:C07": {
+      "call_number": "LIB-102",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：夏農熵、KL 散度、Fisher 資訊矩陣與變分證據下界 (ELBO)",
+      "section_h3": "7. 稀有事件與精確二項信賴界限 (Rare Events & Exact Binomial Bounds)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
     "LIB-102:zh:S04:C00": {
       "call_number": "LIB-102",
       "lang": "zh",
@@ -2075,6 +2089,20 @@
       "evidence_tags": [
         "DERIVATION",
         "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-102:en:S03:C07": {
+      "call_number": "LIB-102",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "7. Rare Events & Exact Binomial Bounds",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
         "SAFETY_BOUND"
       ],
       "epistemic_weight": 1.0
@@ -11162,6 +11190,22 @@
       ],
       "epistemic_weight": 1.0
     },
+    "LIB-801:zh:S03:C11": {
+      "call_number": "LIB-801",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：Guo et al. (ICML 2017) 論文、ECE 與共形預測",
+      "section_h3": "11. 共同誤報率與配對失效評估 (Matched False-Positive Rates & Paired Failures)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "DESIGN_DECISION",
+        "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
     "LIB-801:zh:S04:C00": {
       "call_number": "LIB-801",
       "lang": "zh",
@@ -11406,6 +11450,22 @@
       "evidence_tags": [
         "DERIVATION",
         "DESIGN_DECISION"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-801:en:S03:C11": {
+      "call_number": "LIB-801",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "11. Matched False-Positive Rates & Paired Failures",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "DESIGN_DECISION",
+        "FACT",
+        "SAFETY_BOUND"
       ],
       "epistemic_weight": 1.0
     },

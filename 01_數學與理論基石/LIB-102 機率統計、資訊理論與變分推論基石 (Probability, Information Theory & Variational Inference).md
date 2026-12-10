@@ -178,6 +178,16 @@ $$\hat T=\sum_{i=1}^N m_i+\sum_{i\in S}\frac{y_i-m_i}{\pi_i}.$$
 
 `[SAFETY_BOUND]` 結構可識別不代表有限資料可精準估計。實際識別困難可來自雜訊、有限樣本及不良觀測設計；Raue 等 (2009) [DOI 10.1093/bioinformatics/btp358](https://doi.org/10.1093/bioinformatics/btp358) 使用 profile likelihood 區分結構與實際識別困難（2026-12-10 核對 [PubMed 原作者摘要](https://pubmed.ncbi.nlm.nih.gov/19505944/)，出版社全文未能讀取）。若 $\ell$ 為對數似然，固定興趣參數 $\psi$ 並對其餘參數 $\lambda$ 取 $\ell_p(\psi)=\sup_\lambda\ell(\psi,\lambda)$；寬廣或平坦輪廓是診斷線索，需排除最佳化失敗、界限及模型錯置，信賴區間另有正則／校準條件。先驗、正則化或唯一最佳化解可選擇觀測等價類中的成員，不代表資料本身已識別它；後驗集中亦須區分資料與先驗的貢獻。統計模型的可識別性不同於動態系統的已知狀態模型可觀測性（LIB-101）。
 
+### 7. 稀有事件與精確二項信賴界限 (Rare Events & Exact Binomial Bounds)
+
+`[DERIVATION]` 固定決策規則與目標母體，令 $B_i\in\{0,1\}$ 為每個獨立同分布評估單位的事件指標，$B_i\sim\mathrm{Bernoulli}(p)$，$K=\sum_{i=1}^n B_i\sim\mathrm{Binomial}(n,p)$，$n>0$。NIST Dataplot 的 exact binomial 方法反演二項尾機率；單側 $1-\alpha$ Clopper–Pearson 上界在 $k<n$ 時解 $P_{p_U}(K\le k)=\alpha$，$k=n$ 時取 1。對零事件，
+
+$$P_p(K=0)=(1-p)^n,\qquad p_U=1-\alpha^{1/n}.$$
+
+因此在零事件條件下，要使上界不超過目標 $p_0\in(0,1)$，需要 $n\ge\lceil\log(\alpha)/\log(1-p_0)\rceil$。例如 $\alpha=0.05$，$n=4$ 上界 52.71%，$n=59$ 約 4.95%，$n=299$ 約 1.00%（未四捨五入值低於 1%）。此為解析計算而非實測；不是一般樣本數或統計檢定力公式。離散反演的程序覆蓋率至少為名目值，不是觀察後參數有 95% 機率落在區間。
+
+`[SAFETY_BOUND]` 若同一物件有多個視角或同一受試者有多次量測，不能將重複觀測直接當作獨立 Bernoulli 單位。可預先定義獨立物件的「任一觀測發生事件」指標，再推論此物件層級風險；它不是單影像 FPR。若目標是影像或時間加權風險，另採與抽樣和群聚設計一致的估計及區間，少量獨立群聚時應披露精度限制。閾值、模型與選擇規則應在獨立測試前固定；同一測試集反覆挑選最佳設定、資料漂移或任意停止都不能直接沿用此固定樣本保證。零事件不等於零風險（LIB-801）。
+
 
 ---
 
@@ -379,3 +389,5 @@ if __name__ == "__main__":
 7. **Online Normalizer Calculation (FlashAttention 數學前驅)**
    - *Paper*: Milakov, M., & Gimelshein, N. (2018). "Online normalizer calculation for softmax." *NVIDIA Technical Report*, [arXiv:1805.02867](https://arxiv.org/abs/1805.02867).
    - *Application*: 推導單趟暫存器歸約之 Online Softmax / LSE 演算法，消除多趟 HBM 讀寫。
+
+8. **精確二項界限**：NIST Dataplot [EXACT BINOMIAL](https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/exacbino.htm)，核對二項尾機率反演及單側界限（2026-12-10）；零事件公式為直接推導。

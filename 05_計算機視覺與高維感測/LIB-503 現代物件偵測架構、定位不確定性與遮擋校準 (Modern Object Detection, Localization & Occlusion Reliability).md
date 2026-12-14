@@ -95,6 +95,13 @@ $$\mathrm{NWD}(\mathcal{N}_a, \mathcal{N}_b) = \exp\left(-\frac{\sqrt{W_2^2(\mat
    - **邊際覆蓋、條件覆蓋與所有前提邊界（Marginal vs. Conditional Coverage & Statistical Preconditions）`[FACT]` `[DERIVATION]`**：上述標準 Split Conformal 方法的保證僅在以下嚴格前提同時滿足時成立 `[SAFETY_BOUND]`：(1) **僅作用於「已成功偵測且與真值配對的 True Positive 目標」**（後處理座標區間**絕對無法涵蓋漏檢的 False Negatives**，故必須獨立追蹤 Recall 與 `LRP Error`）；(2) **影像／場景級可交換性（Exchangeability）與切分隔離**：同一張影像內的多個物件存在空間／脈絡相依性，不可直接打散單框充當獨立同分佈樣本跨越 Calibration Split 與 Test Split；(3) **分佈偏移敏感性（Distribution Shift）**：當測試域出現光照、天候或遮擋結構漂移時，可交換性即失效且保證退化；(4) **邊際 vs. 遮擋條件覆蓋**：全資料集邊際覆蓋 $\mathbb{P}(B_{\text{test}} \subseteq \hat{\mathcal{B}}_\alpha) \ge 1-\alpha$ 容易掩蓋少數難例（如高遮擋子群）的嚴重覆蓋不足，且逐點無分佈條件覆蓋已被證明不可達成 `[FACT]`，必須在獨立 `Image-/Scene-disjoint` 切分上對遮擋分層採用 **Mondrian 分層共形校準（Group/Occlusion-Conditional Calibration）** 並承受有限樣本分位數變異上升之代價 `[SAFETY_BOUND]`。
    - **與 `D-FINE FDR` 及 `Kuzucu (2024)` 的邊界區分 `[FACT]`**：`D-FINE` 原生於解碼器內計算四邊離散分佈（`pred_corners`），本質反映離散位置機率而非具有限樣本統計保證之共形安全集合；`Kuzucu et al. (2024)`（`ECCV 2024 Oral`, `arXiv:2405.20459`）提出 `LaECE` 等局部化期望校準誤差指標以評估不確定性排序與區間校準度，三者分屬「原生特徵分佈」、「離散/回歸誤差診斷」與「後處理共形覆蓋保證」。
 
+### 5. 偵測框、實體計數與漏檢對帳 (Detection Records, Entity Counts & Miss Reconciliation)
+
+`[DESIGN_DECISION]` AP、框定位、NMS/切片融合與共形框覆蓋均非物理母體計數保證。先固定資料範圍、類別與實體身份、可見性及獨立參考；重疊切片/視角的預測須追蹤原圖、位置、時間與來源 ID，按事前配對政策與容差裁決唯一實體。框重疊不足不等同不同實體，框重疊很高也可能是不同相鄰實體。保留重複預測、未配對參考、非目標預測及未知配對，並分別報告逐實體 recall、precision（分母非零）、計數偏差和未知支援。LIB-301 給出總量相等但漏檢及多餘預測同時存在的反例。
+
+`[SAFETY_BOUND]` 模型提議可引導機率抽樣審查（LIB-102），但只核准預測框不能發現未提議的實體；零分數區域須保有抽樣支撐，人工參考需遵守目標量且能新增漏檢。不同觀測條件下，實體納入機率不是分類 confidence。無獨立物理參考時，影像內可辨識且符合標註規則的唯一實體數不能替代現場總量。此為評估契約，不新增模型性能或研究新穎性主張。
+
+
 ---
 
 ## 三、⚙️ 計算機體系結構與硬體資源分析：官方程式推論掛鉤與計算成本邊界

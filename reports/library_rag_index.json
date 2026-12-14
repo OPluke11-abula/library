@@ -2,17 +2,17 @@
   "summary": {
     "provenance_version": "2.0",
     "generation_mode": "clean_committed_corpus",
-    "git_commit_sha": "bc6ec03f146acb14342776e856525a0355332c39",
-    "corpus_source_commit_sha": "bc6ec03f146acb14342776e856525a0355332c39",
+    "git_commit_sha": "048d82ad67f8f2a4b7b682d070e21a002e7f41ab",
+    "corpus_source_commit_sha": "048d82ad67f8f2a4b7b682d070e21a002e7f41ab",
     "corpus_working_tree_dirty": false,
-    "corpus_sha256": "e291e1427ed857a37eca5eb17c7d2e75277db07dbd0b7f7fd5236e0ff19c1017",
+    "corpus_sha256": "1209bdc9dd9e954dfb021b14b71b567c4c69322d4eecd5e13ec063be48b0c9b5",
     "volumes_indexed": 32,
     "bilingual_files_indexed": 64,
     "parent_sections_count": 522,
-    "child_chunks_count": 1104,
+    "child_chunks_count": 1112,
     "rules_indexed_zh": 130,
     "rules_indexed_en": 130,
-    "avg_chunk_tokens": 434.2
+    "avg_chunk_tokens": 436.3
   },
   "dag_prerequisites": {
     "LIB-000": [],
@@ -1836,6 +1836,21 @@
       ],
       "epistemic_weight": 1.0
     },
+    "LIB-102:zh:S03:C08": {
+      "call_number": "LIB-102",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：夏農熵、KL 散度、Fisher 資訊矩陣與變分證據下界 (ELBO)",
+      "section_h3": "8. 不完全觀測、計數可識別性與抽樣支撐 (Incomplete Detection, Count Identification & Sampling Support)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "LITERATURE_RESULT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
     "LIB-102:zh:S04:C00": {
       "call_number": "LIB-102",
       "lang": "zh",
@@ -2103,6 +2118,21 @@
       "contract_levels": [],
       "evidence_tags": [
         "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-102:en:S03:C08": {
+      "call_number": "LIB-102",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "8. Incomplete Detection, Count Identification & Sampling Support",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "LITERATURE_RESULT",
         "SAFETY_BOUND"
       ],
       "epistemic_weight": 1.0
@@ -3488,6 +3518,21 @@
       ],
       "epistemic_weight": 1.0
     },
+    "LIB-301:zh:S03:C07": {
+      "call_number": "LIB-301",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：協變量漂移 (Covariate Shift) 與空間懲罰超平面",
+      "section_h3": "7. 記錄、實體與配對母體契約 (Record, Entity & Linkage Population Contract)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "DESIGN_DECISION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
     "LIB-301:zh:S04:C00": {
       "call_number": "LIB-301",
       "lang": "zh",
@@ -3727,6 +3772,21 @@
       "contract_levels": [],
       "evidence_tags": [
         "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-301:en:S03:C08": {
+      "call_number": "LIB-301",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "8. Record, Entity & Linkage Population Contract",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "DESIGN_DECISION",
         "SAFETY_BOUND"
       ],
       "epistemic_weight": 1.0
@@ -6695,6 +6755,20 @@
       ],
       "epistemic_weight": 1.0
     },
+    "LIB-503:zh:S03:C05": {
+      "call_number": "LIB-503",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：端對端分佈精修、微目標 Wasserstein 度量與定位感知校準",
+      "section_h3": "5. 偵測框、實體計數與漏檢對帳 (Detection Records, Entity Counts & Miss Reconciliation)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DESIGN_DECISION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 0.98
+    },
     "LIB-503:zh:S04:C00": {
       "call_number": "LIB-503",
       "lang": "zh",
@@ -6902,6 +6976,20 @@
         "SAFETY_BOUND"
       ],
       "epistemic_weight": 1.0
+    },
+    "LIB-503:en:S03:C05": {
+      "call_number": "LIB-503",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "5. Detection Records, Entity Counts & Miss Reconciliation",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DESIGN_DECISION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 0.98
     },
     "LIB-503:en:S04:C00": {
       "call_number": "LIB-503",
@@ -11206,6 +11294,20 @@
       ],
       "epistemic_weight": 1.0
     },
+    "LIB-801:zh:S03:C12": {
+      "call_number": "LIB-801",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：Guo et al. (ICML 2017) 論文、ECE 與共形預測",
+      "section_h3": "12. 選擇母體與未知分層的風險界 (Selected Population & Unknown-Stratum Risk Bounds)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
     "LIB-801:zh:S04:C00": {
       "call_number": "LIB-801",
       "lang": "zh",
@@ -11465,6 +11567,20 @@
         "DERIVATION",
         "DESIGN_DECISION",
         "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-801:en:S03:C12": {
+      "call_number": "LIB-801",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "12. Selected Population & Unknown-Stratum Risk Bounds",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
         "SAFETY_BOUND"
       ],
       "epistemic_weight": 1.0

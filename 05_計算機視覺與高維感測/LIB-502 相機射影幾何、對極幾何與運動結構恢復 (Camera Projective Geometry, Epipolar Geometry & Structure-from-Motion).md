@@ -159,6 +159,32 @@ $$\frac{u_Z^2}{Z^2}\approx\frac{u_f^2}{f^2}+\frac{u_B^2}{B^2}+\frac{u_d^2}{d^2}.
 
 來源核對日期：2026-12-09。依 [OpenCV 3.4.11 官方雙目深度教學](https://docs.opencv.org/3.4.11/dd/d53/tutorial_py_depthmap.html) 的理想雙目關係及 [NIST TN 1297 Appendix A](https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-appendix-law-propagation-uncertainty) 的一階協方差傳播法則推導。屬長期基礎／方法知識，非最新模型能力、實驗結果或研究新穎性主張。
 
+### 6. 指定點與法向的 SE(3) 擾動雅可比 (Task Point & Normal Perturbation Jacobians)
+
+`[DERIVATION]` 固定 $T=(R,t)$ 將物件映至參考座標，指定點 $p$ 與有向單位法向 $n$ 固定於物件，$q=Rp+t,\ m=Rn$。定義 $[a]_\times b=a\times b$，增量 $\xi=(\rho,\phi)$（平移、弧度旋轉），$\xi^\wedge=\begin{bmatrix}[\phi]_\times&\rho\\0&0\end{bmatrix}$。左擾動 $T'=\exp(\xi_L^\wedge)T$ 在參考框架，右擾動 $T'=T\exp(\xi_R^\wedge)$ 在物件框架。由 $\exp(\xi^\wedge)\simeq I+\xi^\wedge$ 得
+
+$$J_{q,L}=[I,-[q]_\times],\quad J_{q,R}=[R,-R[p]_\times],$$
+$$J_{m,L}=[0,-[m]_\times],\quad J_{m,R}=[0,-R[n]_\times].$$
+
+$\xi_L=\operatorname{Ad}_T\xi_R$，$\operatorname{Ad}_T=\begin{bmatrix}R &[t]_\times R\\0&R\end{bmatrix}$，故 $J_R=J_L\operatorname{Ad}_T$。若點、法向本身不確定，須納入其導數及交叉協方差。有向單位法向角度誤差為 $\arccos(\operatorname{clip}(\hat m^Tm,-1,1))$；只有任務確實不分正反才取絕對內積。局部一階近似非全域誤差界。來源：Solà, Deray & Atchuthan, [A micro Lie theory for state estimation in robotics](https://arxiv.org/abs/1812.01537)，Appendix D (169),(175),(181)–(183)，2026-12-15 核對原文及圖頁；右點及 adjoint 依原公式，左點及法向為直接推導。
+
+### 7. 物件對稱與任務等價 (Object Symmetry & Task Equivalence)
+
+`[DERIVATION]` 剛體對稱 $S\mathcal P=\mathcal P$ 使表面集合 $T\mathcal P=TS\mathcal P$，但任務量 $g(T)$ 未必等於 $g(TS)$。形狀對稱、觀測不可區分、任務等價是不同條件；任務等價需由相同任務量或其明確不變群定義（見 LIB-101）。例：半徑 $r$ 圓柱繞軸旋轉 $\pi$，表面集合不變，指定材質點 $(r,0,0)$ 位移 $2r$，有向徑向法向反向。標記、加工孔及夾取目標須納入實際任務模型。公差內相近也未必遞移，例如 $0,0.8\tau,1.6\tau$（$\tau>0$）。
+
+`[LITERATURE_RESULT]` [BOP 官方評估說明](https://bop.felk.cvut.cz/tasks/) 區分 VSD（可見表面差異）、MSSD（最大對稱感知三維表面距離）、MSPD（最大對稱感知投影距離），在指定標註、對稱集合及閾值下評估姿態。其分數不可直接當指定加工點或法向真值、實際製程驗收。2026-12-15 核對官方 tasks。
+
+### 8. 共同參考與絕對度量誤差 (Shared Reference & Absolute Metric Error)
+
+`[DERIVATION]` 同一座標、單位及線性化約定下，$d=\hat q-q_{\rm ref}$ 的協方差為
+
+$$\Sigma_d=\Sigma_{\hat q}+\Sigma_{\rm ref}-C-C^T,\quad C=\operatorname{Cov}(\hat q,q_{\rm ref}).$$
+
+共享校準參數 $c$ 的一階共享貢獻為 $(J_{\hat q,c}-J_{{\rm ref},c})\Sigma_c(J_{\hat q,c}-J_{{\rm ref},c})^T$；其他相關誤差須納入完整聯合協方差，不任意令 $C=0$。例：$\hat q=q_*+b+e_1,\ q_{\rm ref}=q_*+b+e_2$，共同偏差 $b$ 消失於差值，但兩者都可能偏離真值。若 $\hat{\mathcal P}=\mathcal P+t$，最佳剛體配準後殘差可為零，對應點的絕對誤差仍為 $\|t\|$。分開報告固定參考的指定點/法向誤差與允許配準後的形狀誤差。
+
+`[SAFETY_BOUND]` 依 [NIST 量測溯源政策](https://www.nist.gov/calibrations/traceability) 及 LIB-801，記錄被測量、獨立或相關參考、校正鏈、不確定性、任務公差及驗收規則。溯源不自動保證足夠精度；固定偏差須另估或設界。不把推導、模擬或配準殘差宣稱為實測加工精度。2026-12-15 核對政策原文。
+
+
 ---
 
 ## 三、⚙️ 計算機體系結構與硬體微架構映射：視錐近平面裁剪、批次 $3 \times 3$ 求逆與記憶體佈局

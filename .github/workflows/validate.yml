@@ -32,6 +32,9 @@ jobs:
         run: |
           python -m unittest -v tests/test_cag_contract.py
 
+      - name: Run Pages Artifact Guard Regression
+        run: python -m unittest -v tests/test_pages_artifact_guard.py
+
       - name: Run Library Integrity Validator
         run: |
           python scripts/validate_library.py

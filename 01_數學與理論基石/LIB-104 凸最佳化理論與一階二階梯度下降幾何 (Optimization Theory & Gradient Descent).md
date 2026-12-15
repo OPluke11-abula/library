@@ -130,6 +130,21 @@ $$f(x, y) = 0.5x^2 + 2.5y^2, \quad \nabla f(x, y) = \begin{bmatrix} x \\ 5y \end
 4. **RMSprop 與 Adam 指數移動平均 (EMA) 遺忘機制與偏差修正**：
    RMSprop 將無界累加改為指數衰減移動平均 $v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t \odot g_t$（$\beta_2 \in [0.9, 0.999]$），使有效記憶視窗限制於近 $\frac{1}{1 - \beta_2}$ 步內，徹底根除 AdaGrad 早衰停滯；Adam 進一步結合一階動量 $m_t$ 與初期零初始化偏差修正 $\hat{m}_t = \frac{m_t}{1 - \beta_1^t}, \hat{v}_t = \frac{v_t}{1 - \beta_2^t}$，在 $f(x,y) = 0.5x^2 + 2.5y^2$ 上自動將 $y$ 軸步長相對於 $x$ 軸壓縮約 $\frac{\|\nabla_y f\|}{\|\nabla_x f\|}$，沿對角最短測地線平滑收斂至 $(0, 0)$。
 
+### 6. 反問題正則化：唯一最佳化解不等於量測可識別 (Inverse-Problem Regularization)
+
+`[DERIVATION]` 以已知線性正向矩陣 $A$、觀測 $y$ 和平方資料保真項為例，零中心 Tikhonov 正則化為
+
+$$\hat x_\lambda=\arg\min_x\left(\tfrac12\|Ax-y\|_2^2+\tfrac{\lambda}{2}\|x\|_2^2\right),\qquad \lambda>0.$$
+
+一階最優條件給出 $(A^TA+\lambda I)\hat x_\lambda=A^Ty$。因 Hessian $A^TA+\lambda I$ 正定，解唯一；實作應使用穩定的線性求解或增廣最小平方，而非顯式反矩陣。若 $A=U S V^T$，解在非零奇異方向上的係數為 $\frac{s_i}{s_i^2+\lambda}u_i^Ty$，零空間係數為零。對比未正則化的 $1/s_i$，正則化限制小奇異值放大，但同時引入偏差。
+
+`[DERIVATION]` 反例：$A=[1,0]$、$y=3$，無雜訊原問題允許所有 $(3,b)$；$\lambda=0.5$ 時正則解為 $(2,0)$。解唯一，但第二分量完全由懲罰項決定，第一分量亦被縮減。即使最佳化誤差為零，也不能宣稱恢復了真實狀態。任務可識別性的判準見 LIB-101，統計先驗與量測資訊見 LIB-102。
+
+`[SAFETY_BOUND]` 若真實觀測為 $y=(A+E)x+\epsilon$，估計器仍使用 $A$，則有效殘差含 $Ex+\epsilon$；$Ex$ 是模型錯置，通常依賴狀態，不能在無證據下當作獨立零均值雜訊。資料保真項與正則化強度應依誤差模型、可用校準及任務參考選擇；小殘差、正定 Hessian 或快速收斂均不是物理真值保證。對非線性、非高斯、未知正向算子或約束問題，上式的閉式解不自動成立。
+
+來源：Bungert, Burger, Korolev & Schönlieb (2020), [Variational regularisation for inverse problems with imperfect forward operators and general noise models, Introduction, Eqs. (1.1)–(1.4)](https://pmc.ncbi.nlm.nih.gov/articles/PMC8208616/)（2026-12-15 核對原文 HTML），區分資料保真與正則項、量測噪聲與正向算子誤差。本文有限維平方損失與反例為直接推導，並非重現該文一般 Banach 空間收斂結果。
+
+
 ---
 
 ## 三、⚙️ 計算機體系結構與硬體微架構映射：訓練顯存佔用剖析

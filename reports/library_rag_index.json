@@ -2,17 +2,17 @@
   "summary": {
     "provenance_version": "2.0",
     "generation_mode": "clean_committed_corpus",
-    "git_commit_sha": "048d82ad67f8f2a4b7b682d070e21a002e7f41ab",
-    "corpus_source_commit_sha": "048d82ad67f8f2a4b7b682d070e21a002e7f41ab",
+    "git_commit_sha": "cf07b5e83a200225137ac8dc4c96900ad3a1b416",
+    "corpus_source_commit_sha": "cf07b5e83a200225137ac8dc4c96900ad3a1b416",
     "corpus_working_tree_dirty": false,
-    "corpus_sha256": "1209bdc9dd9e954dfb021b14b71b567c4c69322d4eecd5e13ec063be48b0c9b5",
+    "corpus_sha256": "3a9a61190750330ee358704e944333a481809b16c919c85047c552ddbcacb324",
     "volumes_indexed": 32,
     "bilingual_files_indexed": 64,
     "parent_sections_count": 522,
-    "child_chunks_count": 1112,
+    "child_chunks_count": 1120,
     "rules_indexed_zh": 130,
     "rules_indexed_en": 130,
-    "avg_chunk_tokens": 436.3
+    "avg_chunk_tokens": 436.6
   },
   "dag_prerequisites": {
     "LIB-000": [],
@@ -1374,6 +1374,44 @@
       ],
       "epistemic_weight": 1.0
     },
+    "LIB-101:zh:S03:C06": {
+      "call_number": "LIB-101",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：譜定理、SVD 與低秩逼近",
+      "section_h3": "6. 觀測設計與等價類 (Observation Design & Equivalence Classes)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [],
+      "epistemic_weight": 1.0
+    },
+    "LIB-101:zh:S03:C07": {
+      "call_number": "LIB-101",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：譜定理、SVD 與低秩逼近",
+      "section_h3": "7. 干擾參數與投影目標敏感度 (Nuisance Parameters & Projected Target Sensitivity)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-101:zh:S03:C08": {
+      "call_number": "LIB-101",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：譜定理、SVD 與低秩逼近",
+      "section_h3": "8. 互補量測與重複觀測 (Complementary Measurements & Repeated Observations)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
     "LIB-101:zh:S04:C00": {
       "call_number": "LIB-101",
       "lang": "zh",
@@ -1582,6 +1620,44 @@
       "lang": "en",
       "section_h2": "2. Mathematical Formalization",
       "section_h3": "6. Dynamic Observability & Finite-Horizon Estimation",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-101:en:S03:C07": {
+      "call_number": "LIB-101",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "7. Observation Design & Equivalence Classes",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [],
+      "epistemic_weight": 1.0
+    },
+    "LIB-101:en:S03:C08": {
+      "call_number": "LIB-101",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "8. Nuisance Parameters & Projected Target Sensitivity",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-101:en:S03:C09": {
+      "call_number": "LIB-101",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "9. Complementary Measurements & Repeated Observations",
       "rule_ids": [],
       "defined_rule_ids": [],
       "contract_levels": [],
@@ -2367,6 +2443,21 @@
       ],
       "epistemic_weight": 1.0
     },
+    "LIB-104:zh:S03:C06": {
+      "call_number": "LIB-104",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：Lipschitz 連續性 `[FACT]`、條件數與 2024 正交化前沿",
+      "section_h3": "6. 反問題正則化：唯一最佳化解不等於量測可識別 (Inverse-Problem Regularization)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
     "LIB-104:zh:S04:C00": {
       "call_number": "LIB-104",
       "lang": "zh",
@@ -2573,6 +2664,20 @@
         "LITERATURE_RESULT"
       ],
       "epistemic_weight": 0.95
+    },
+    "LIB-104:en:S03:C07": {
+      "call_number": "LIB-104",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "7. Inverse-Problem Regularization: Unique Optimization Is Not Measurement Identifiability",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
     },
     "LIB-104:en:S04:C00": {
       "call_number": "LIB-104",

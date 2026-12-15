@@ -91,6 +91,21 @@ Initialized at $(x_0, y_0) = (-7.0, 2.0)$ with base step size $\eta = 0.3 < 2/L 
 - **AdamW (Loshchilov & Hutter, ICLR 2019)**: Standard $L_2$ regularization in Adam mixes $\lambda \theta$ into $g_t$, normalizing weight decay by $\sqrt{\hat{v}_t}$. AdamW decouples weight decay directly: $\theta_{t+1} = (1 - \eta \lambda)\theta_t - \frac{\eta}{\sqrt{\hat{v}_t}+\epsilon}\hat{m}_t$.
 - **Muon (Jordan et al., 2024)**: Applies 5-step Newton-Schulz iteration $X_{k+1} = \frac{1}{2} X_k (3I - X_k^T X_k)$ to orthogonalize 2D momentum matrices ($G \to UV^T$), equalizing singular values to $1$.
 
+### 7. Inverse-Problem Regularization: Unique Optimization Is Not Measurement Identifiability
+
+`[DERIVATION]` For a known linear forward matrix $A$, observation $y$ and squared data fidelity, zero-centered Tikhonov regularization is
+
+$$\hat x_\lambda=\arg\min_x\left(\tfrac12\|Ax-y\|_2^2+\tfrac{\lambda}{2}\|x\|_2^2\right),\qquad \lambda>0.$$
+
+First-order optimality yields $(A^TA+\lambda I)\hat x_\lambda=A^Ty$. The Hessian $A^TA+\lambda I$ is positive definite, so the solution is unique; use stable linear solves or augmented least squares rather than explicit inversion. For $A=U S V^T$, coefficients along nonzero singular directions are $\frac{s_i}{s_i^2+\lambda}u_i^Ty$ and null-space coefficients are zero. Compared with unregularized $1/s_i$, regularization limits small-singular-value amplification but introduces bias.
+
+`[DERIVATION]` Counterexample: $A=[1,0]$, $y=3$. The exact noiseless original problem admits all $(3,b)$; with $\lambda=0.5$ the regularized solution is $(2,0)$. It is unique, but the second component is determined solely by the penalty and the first is also shrunk. Even zero optimization error does not imply recovery of the true state. See LIB-101 for task identifiability and LIB-102 for statistical priors and measurement information.
+
+`[SAFETY_BOUND]` If the true observation is $y=(A+E)x+\epsilon$ but estimation uses $A$, the effective residual includes $Ex+\epsilon$. $Ex$ is model mismatch, generally state-dependent, and cannot be assumed independent zero-mean noise without evidence. Select data fidelity and regularization strength using the error model, available calibration and task references; low residual, positive definite Hessian or fast convergence does not guarantee physical truth. The closed form does not automatically apply to nonlinear, non-Gaussian, unknown-forward-operator or constrained problems.
+
+Source: Bungert, Burger, Korolev & Schönlieb (2020), [Variational regularisation for inverse problems with imperfect forward operators and general noise models, Introduction, Eqs. (1.1)–(1.4)](https://pmc.ncbi.nlm.nih.gov/articles/PMC8208616/) (original HTML checked 2026-12-15), distinguishes data fidelity and regularization as well as measurement noise and forward-operator error. The finite-dimensional squared-loss case and counterexample here are direct derivations, not a reproduction of the paper's general Banach-space convergence results.
+
+
 ---
 
 ## 3. Production Convergence Diagnostic Script

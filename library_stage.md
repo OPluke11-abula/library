@@ -538,3 +538,10 @@ Owner 要求研究最新需求並重排任務流。此節更新 §7.17 工作順
 | F1 / LG-01/05/08 | 繼續獨立基礎/前沿入口；保留原三項 roadmap 與通用3DGS，Embodied AI 主動感知與計算感測可連結但不取代 Test-Time Compute 等其他方向。不以近期需求或現有硬體限制整庫。 |
 
 下一工作：K6a 與 M1 按實際證據/可行性獨立小批；K2 可並行準備，K6b/K3/K4/K5 不等待全知識支線結束，根據可用來源與實質需求排序。每次只交付有證據的最小完整雙語增量，適用 §7.8 的來源、DAG、報告、檢索、網站/跨裝置、PR/CI/Pages 與讀回；無新增知識則 NO_CHANGE。新子批均 PLANNED，未執行實驗、資料取得、硬體採購、付費、通信、背景排程或 Work/Codex；全部 LG-01–08 及原三項 roadmap 保留，無新增延期或全局結案。 
+
+### 7.20 Library GEN 1.3 正式接任與唯一維護權移轉（2026-12-15，Asia/Taipei）
+
+**治理裁決：HANDOFF_ACCEPTED_WITH_KNOWN_LIMITATIONS / LIBRARY_GEN_1_3_ACTIVE / GEN_1_2_CLOSED / GLOBAL_SCOPE_PARTIAL。** 交接 ID LIB-HO-1.2-1.3；Owner 明確批准「正式批准 Library GEN 1.3 接任，接受上述已揭露的限制，關閉 GEN 1.2，移轉唯一帳本維護權，依中央交接協定完成權威文件同步及讀回，並延續既有任務流。」依 Workspace §04 D/§04.1，離任者僅執行本次獲准之最終接任記錄與導航同步；本次移轉完成後不再維護帳本，GEN 1.3 為唯一維護代理人，Owner 保留最終決策權。此為角色結案，非全局結案或新研究授權。
+- 共同固定審查 Main `bf4f99c0791512d47ae959be86bd13bdd7acccbb`、tree `78f7a686f3104ec7de14851a8c48ac3727b6bbc5`、ledger blob `e61b87f4d8c7f24e057f2b56d92cd4d8c94c1e4f`（541 行）、AGENTS blob `4bcafcd4de93672fa62fada8f34c68f6003e7e9a`；批准後重核 Main 未移動。相較 GEN1.2 接任基準 +5 commits、帳本 +58/−0；原 LG 八項、三項 roadmap、24 歷史里程碑標題及既有 FINDING 處置保留。候任與離任各讀同版，已完成原件交換與反向比對，無重大未解分歧；候任審查雜湊與收據一致，實際固定時間/全部閱讀順序未獨立證實，預先取得版本/狀態資訊，非完全盲審；歷代限制不改寫 PASS。具名審查原件/雜湊及私有路由保存在工作區，非第二工作帳。
+- LG-01/03/04/05/06/08 RETAINED/PARTIAL；LG-02 RETAINED/REMOTE_DELIVERED/LOCAL_SYNC_BLOCKED；LG-07 RETAINED/BASELINE_REGISTER_RECONCILED，持續唯一維護權。固定頂層 ID：保留 8、關閉 0、批准延後 0、已知缺失 0；未知歷史 ID 數不明。原三 roadmap 不變；GEN1.0/1.1 已結角色與 FINDING-01/02/03 不重開，FINDING-04 歷史保留。K1 REMOTE_KNOWLEDGE_DELIVERED；#57 Pages FAIL 保留，#58 同語料 Pages PASS 不證根治或公開 HTTP 驗收。語料 64 路徑/blob 與三份報告 blob 共 67/67 對應原隔離生成版本；§7.18–7.19 原有 CI/測試證據保留，非本次重跑。
+- 接續 §7.19：K6a NEXT、M1 P0 OPEN 獨立推進；K6b/K2–5/F1 保留，K3/K5 凍結輸出控制保留。公共導航 Rules 舊 v1.1 標記於本次同步修正為既有 v1.2，非規則改版；Node20 棄用告警納入 M1 按實際相容性處理，不盲升級；隔離測試啟動暫時 curl 失敗後成功，不重寫歷史。全域歷史、未取得科研原件、Windows/OneDrive、最新 HTTP、實體裝置、真 tokenizer/KV、八點法持久 CI、dense-only 及 metadata 等限制仍保留（範圍未核對 / NO_VERIFIED_REPLACEMENT 於未核範圍）。無新增付費、實驗、資料取得、對外通信、排程、Work/Codex 或其他 Thread 維護權。維護依 §7.8 與 AGENTS，不重建、不降 gate。此提交僅治理帳本增量；正式合併/CI 及 Drive 同步讀回以實際完成證據為準。

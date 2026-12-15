@@ -2,17 +2,17 @@
   "summary": {
     "provenance_version": "2.0",
     "generation_mode": "clean_committed_corpus",
-    "git_commit_sha": "cf07b5e83a200225137ac8dc4c96900ad3a1b416",
-    "corpus_source_commit_sha": "cf07b5e83a200225137ac8dc4c96900ad3a1b416",
+    "git_commit_sha": "90164083e0d40577ac30462393855e7720be3851",
+    "corpus_source_commit_sha": "90164083e0d40577ac30462393855e7720be3851",
     "corpus_working_tree_dirty": false,
-    "corpus_sha256": "3a9a61190750330ee358704e944333a481809b16c919c85047c552ddbcacb324",
+    "corpus_sha256": "207e4af292624f9b8e83ea498b340572bd408e98dfd2fa984944737db8b053cc",
     "volumes_indexed": 32,
     "bilingual_files_indexed": 64,
     "parent_sections_count": 522,
-    "child_chunks_count": 1120,
+    "child_chunks_count": 1126,
     "rules_indexed_zh": 130,
     "rules_indexed_en": 130,
-    "avg_chunk_tokens": 436.6
+    "avg_chunk_tokens": 436.4
   },
   "dag_prerequisites": {
     "LIB-000": [],
@@ -6465,6 +6465,47 @@
       ],
       "epistemic_weight": 1.0
     },
+    "LIB-502:zh:S03:C06": {
+      "call_number": "LIB-502",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：射影變換、本質矩陣奇異值結構、Hartley 正規化與舒爾補",
+      "section_h3": "6. 指定點與法向的 SE(3) 擾動雅可比 (Task Point & Normal Perturbation Jacobians)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-502:zh:S03:C07": {
+      "call_number": "LIB-502",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：射影變換、本質矩陣奇異值結構、Hartley 正規化與舒爾補",
+      "section_h3": "7. 物件對稱與任務等價 (Object Symmetry & Task Equivalence)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "LITERATURE_RESULT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-502:zh:S03:C08": {
+      "call_number": "LIB-502",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：射影變換、本質矩陣奇異值結構、Hartley 正規化與舒爾補",
+      "section_h3": "8. 共同參考與絕對度量誤差 (Shared Reference & Absolute Metric Error)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
     "LIB-502:zh:S04:C01": {
       "call_number": "LIB-502",
       "lang": "zh",
@@ -6667,6 +6708,47 @@
       "evidence_tags": [
         "DERIVATION",
         "DESIGN_DECISION"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-502:en:S03:C06": {
+      "call_number": "LIB-502",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "6. Task Point & Normal Perturbation Jacobians",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-502:en:S03:C07": {
+      "call_number": "LIB-502",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "7. Object Symmetry & Task Equivalence",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "LITERATURE_RESULT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-502:en:S03:C08": {
+      "call_number": "LIB-502",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "8. Shared Reference & Absolute Metric Error",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
       ],
       "epistemic_weight": 1.0
     },

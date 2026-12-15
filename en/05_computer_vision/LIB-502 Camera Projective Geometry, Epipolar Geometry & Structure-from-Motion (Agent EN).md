@@ -106,6 +106,32 @@ For disparity uncertainty alone, $u_Z\approx Z^2u_d/(fB)$. With illustrative $f=
 
 Sources checked 2026-12-09: ideal stereo relation in the [OpenCV 3.4.11 official tutorial](https://docs.opencv.org/3.4.11/dd/d53/tutorial_py_depthmap.html) and first-order covariance propagation in [NIST TN 1297 Appendix A](https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-appendix-law-propagation-uncertainty). Foundational/methodological knowledge, not a claim about current model capabilities, experimental performance or research novelty.
 
+### 6. Task Point & Normal Perturbation Jacobians
+
+`[DERIVATION]` Fix $T=(R,t)$ mapping object to reference coordinates, with object-fixed point $p$ and oriented unit normal $n$, $q=Rp+t,\ m=Rn$. Define $[a]_\times b=a\times b$ and increment $\xi=(\rho,\phi)$ (translation, rotation in radians), $\xi^\wedge=\begin{bmatrix}[\phi]_\times&\rho\\0&0\end{bmatrix}$. Left perturbation $T'=\exp(\xi_L^\wedge)T$ is in the reference frame; right perturbation $T'=T\exp(\xi_R^\wedge)$ is in the object frame. From $\exp(\xi^\wedge)\simeq I+\xi^\wedge$,
+
+$$J_{q,L}=[I,-[q]_\times],\quad J_{q,R}=[R,-R[p]_\times],$$
+$$J_{m,L}=[0,-[m]_\times],\quad J_{m,R}=[0,-R[n]_\times].$$
+
+$\xi_L=\operatorname{Ad}_T\xi_R$, $\operatorname{Ad}_T=\begin{bmatrix}R &[t]_\times R\\0&R\end{bmatrix}$, hence $J_R=J_L\operatorname{Ad}_T$. Uncertain points/normals require their own derivatives and cross-covariances. For oriented unit normals, angle error is $\arccos(\operatorname{clip}(\hat m^Tm,-1,1))$; use absolute dot product only for genuinely sign-invariant tasks. Local first-order approximations are not global error bounds. Source: Solà, Deray & Atchuthan, [A micro Lie theory for state estimation in robotics](https://arxiv.org/abs/1812.01537), Appendix D (169),(175),(181)–(183), original text and page images checked 2026-12-15; right point and adjoint follow the source, left point and normal expressions follow by direct expansion.
+
+### 7. Object Symmetry & Task Equivalence
+
+`[DERIVATION]` Rigid symmetry $S\mathcal P=\mathcal P$ implies surface sets $T\mathcal P=TS\mathcal P$, but task quantity $g(T)$ need not equal $g(TS)$. Shape symmetry, observational indistinguishability and task equivalence are distinct; define the latter by identical task quantities or an explicit invariant group (see LIB-101). Example: a cylinder of radius $r$ rotated by $\pi$ about its axis retains its surface set; designated material point $(r,0,0)$ moves $2r$ and its oriented radial normal reverses. Include markers, machining holes and grasp targets in the actual task model. Proximity within tolerance need not be transitive: e.g. $0,0.8\tau,1.6\tau$ for $\tau>0$.
+
+`[LITERATURE_RESULT]` [BOP official evaluation methodology](https://bop.felk.cvut.cz/tasks/) distinguishes VSD (visible surface discrepancy), MSSD (maximum symmetry-aware surface distance) and MSPD (maximum symmetry-aware projection distance), for pose evaluation with specified annotations, symmetry sets and thresholds. These scores are not a substitute for metric truth of a designated machining point/normal or actual process acceptance. Official tasks page checked 2026-12-15.
+
+### 8. Shared Reference & Absolute Metric Error
+
+`[DERIVATION]` In common coordinates, units and linearization convention, the covariance of $d=\hat q-q_{\rm ref}$ is
+
+$$\Sigma_d=\Sigma_{\hat q}+\Sigma_{\rm ref}-C-C^T,\quad C=\operatorname{Cov}(\hat q,q_{\rm ref}).$$
+
+The first-order shared contribution of calibration parameter $c$ is $(J_{\hat q,c}-J_{{\rm ref},c})\Sigma_c(J_{\hat q,c}-J_{{\rm ref},c})^T$; other correlated errors require full joint covariance, not an arbitrary $C=0$. Example: $\hat q=q_*+b+e_1,\ q_{\rm ref}=q_*+b+e_2$: common bias $b$ cancels in the difference, but both may deviate from truth. If $\hat{\mathcal P}=\mathcal P+t$, optimal rigid alignment can yield zero residual while corresponding points retain absolute error $\|t\|$. Report fixed-reference designated point/normal errors separately from permitted post-alignment shape errors.
+
+`[SAFETY_BOUND]` Following [NIST metrological traceability policy](https://www.nist.gov/calibrations/traceability) and LIB-801, document measurand, independent or correlated reference, calibration chain, uncertainty, task tolerance and decision rule. Traceability does not automatically guarantee sufficient accuracy; fixed bias must be estimated or bounded separately. Do not label derivations, simulations or registration residuals as measured machining accuracy. Original policy checked 2026-12-15.
+
+
 ---
 
 ## 3. Systems & Hardware Alignment

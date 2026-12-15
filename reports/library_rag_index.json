@@ -2,17 +2,17 @@
   "summary": {
     "provenance_version": "2.0",
     "generation_mode": "clean_committed_corpus",
-    "git_commit_sha": "90164083e0d40577ac30462393855e7720be3851",
-    "corpus_source_commit_sha": "90164083e0d40577ac30462393855e7720be3851",
+    "git_commit_sha": "c3cbe180e0568df4765b6c04bd1afd13cd60691b",
+    "corpus_source_commit_sha": "c3cbe180e0568df4765b6c04bd1afd13cd60691b",
     "corpus_working_tree_dirty": false,
-    "corpus_sha256": "207e4af292624f9b8e83ea498b340572bd408e98dfd2fa984944737db8b053cc",
+    "corpus_sha256": "1c47556c931477c69e8f786f42f24efe468280db71e25de3819a3eda6b296142",
     "volumes_indexed": 32,
     "bilingual_files_indexed": 64,
     "parent_sections_count": 522,
-    "child_chunks_count": 1126,
+    "child_chunks_count": 1132,
     "rules_indexed_zh": 130,
     "rules_indexed_en": 130,
-    "avg_chunk_tokens": 436.4
+    "avg_chunk_tokens": 437.0
   },
   "dag_prerequisites": {
     "LIB-000": [],
@@ -5581,7 +5581,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.65
+      "epistemic_weight": 1.0
     },
     "LIB-408:zh:S01:C00": {
       "call_number": "LIB-408",
@@ -5592,7 +5592,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.65
+      "epistemic_weight": 1.0
     },
     "LIB-408:zh:S02:C01": {
       "call_number": "LIB-408",
@@ -5603,7 +5603,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.65
+      "epistemic_weight": 1.0
     },
     "LIB-408:zh:S03:C01": {
       "call_number": "LIB-408",
@@ -5614,7 +5614,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.65
+      "epistemic_weight": 1.0
     },
     "LIB-408:zh:S03:C02": {
       "call_number": "LIB-408",
@@ -5625,7 +5625,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.65
+      "epistemic_weight": 1.0
     },
     "LIB-408:zh:S03:C03": {
       "call_number": "LIB-408",
@@ -5636,7 +5636,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.65
+      "epistemic_weight": 1.0
     },
     "LIB-408:zh:S03:C04": {
       "call_number": "LIB-408",
@@ -5647,7 +5647,34 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.65
+      "epistemic_weight": 1.0
+    },
+    "LIB-408:zh:S03:C05": {
+      "call_number": "LIB-408",
+      "lang": "zh",
+      "section_h2": "二、數學形式化推導 (Mathematical Formulation)",
+      "section_h3": "5. BRDF 與物理反射量測 (BRDF & Physical Reflectance Measurement)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-408:zh:S03:C06": {
+      "call_number": "LIB-408",
+      "lang": "zh",
+      "section_h2": "二、數學形式化推導 (Mathematical Formulation)",
+      "section_h3": "6. 光度立體與互補照明 (Photometric Stereo & Complementary Lighting)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
     },
     "LIB-408:zh:S04:C00": {
       "call_number": "LIB-408",
@@ -5658,7 +5685,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.65
+      "epistemic_weight": 1.0
     },
     "LIB-408:zh:S05:C00": {
       "call_number": "LIB-408",
@@ -5675,7 +5702,7 @@
         "QUALITY_BOUND"
       ],
       "evidence_tags": [],
-      "epistemic_weight": 0.65
+      "epistemic_weight": 1.0
     },
     "LIB-408:zh:S06:C01": {
       "call_number": "LIB-408",
@@ -5739,7 +5766,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.65
+      "epistemic_weight": 1.0
     },
     "LIB-408:en:S00:C00": {
       "call_number": "LIB-408",
@@ -5750,7 +5777,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.75
+      "epistemic_weight": 1.0
     },
     "LIB-408:en:S01:C00": {
       "call_number": "LIB-408",
@@ -5761,7 +5788,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.75
+      "epistemic_weight": 1.0
     },
     "LIB-408:en:S02:C00": {
       "call_number": "LIB-408",
@@ -5772,7 +5799,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.75
+      "epistemic_weight": 1.0
     },
     "LIB-408:en:S02:C01": {
       "call_number": "LIB-408",
@@ -5783,7 +5810,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.75
+      "epistemic_weight": 1.0
     },
     "LIB-408:en:S02:C02": {
       "call_number": "LIB-408",
@@ -5794,7 +5821,34 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.75
+      "epistemic_weight": 1.0
+    },
+    "LIB-408:en:S02:C03": {
+      "call_number": "LIB-408",
+      "lang": "en",
+      "section_h2": "1. Physical Formulation of Realistic Object Insertion",
+      "section_h3": "BRDF & Physical Reflectance Measurement",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-408:en:S02:C04": {
+      "call_number": "LIB-408",
+      "lang": "en",
+      "section_h2": "1. Physical Formulation of Realistic Object Insertion",
+      "section_h3": "Photometric Stereo & Complementary Lighting",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
     },
     "LIB-408:en:S03:C00": {
       "call_number": "LIB-408",
@@ -5811,7 +5865,7 @@
         "QUALITY_BOUND"
       ],
       "evidence_tags": [],
-      "epistemic_weight": 0.75
+      "epistemic_weight": 1.0
     },
     "LIB-408:en:S04:C01": {
       "call_number": "LIB-408",
@@ -5828,7 +5882,7 @@
         "CRITICAL_INVARIANT"
       ],
       "evidence_tags": [],
-      "epistemic_weight": 0.75
+      "epistemic_weight": 1.0
     },
     "LIB-408:en:S04:C02": {
       "call_number": "LIB-408",
@@ -5845,7 +5899,7 @@
         "HIGH_INVARIANT"
       ],
       "evidence_tags": [],
-      "epistemic_weight": 0.75
+      "epistemic_weight": 1.0
     },
     "LIB-408:en:S04:C03": {
       "call_number": "LIB-408",
@@ -5862,7 +5916,7 @@
         "QUALITY_BOUND"
       ],
       "evidence_tags": [],
-      "epistemic_weight": 0.75
+      "epistemic_weight": 1.0
     },
     "LIB-408:en:S05:C00": {
       "call_number": "LIB-408",
@@ -5873,7 +5927,7 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [],
-      "epistemic_weight": 0.75
+      "epistemic_weight": 1.0
     },
     "LIB-501:zh:S00:C00": {
       "call_number": "LIB-501",
@@ -5979,6 +6033,20 @@
       "lang": "zh",
       "section_h2": "二、🎓 博士級數學形式化推導：取樣定理、Lanczos 濾波與二維力矩",
       "section_h3": "5. 單張影像防除零標準化 (`per_image_standardization`) 與兩階段隨機裁切擴增 (`Resize 247` $\\to$ `RandomCrop 227`) `[DERIVATION]` `[SAFETY_BOUND]`",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-501:zh:S03:C06": {
+      "call_number": "LIB-501",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：取樣定理、Lanczos 濾波與二維力矩",
+      "section_h3": "6. 輻射定標與灰階資訊保留 (Radiometric Calibration & Intensity Preservation)",
       "rule_ids": [],
       "defined_rule_ids": [],
       "contract_levels": [],
@@ -6220,6 +6288,20 @@
       "lang": "en",
       "section_h2": "2. Mathematical Formalization",
       "section_h3": "6. Per-Image Zero-Mean Standardization Floor & Two-Stage Scale-Jittered Cropping `[DERIVATION]` `[SAFETY_BOUND]`",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "DERIVATION",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-501:en:S03:C07": {
+      "call_number": "LIB-501",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "7. Radiometric Calibration & Intensity Preservation",
       "rule_ids": [],
       "defined_rule_ids": [],
       "contract_levels": [],

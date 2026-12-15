@@ -1,0 +1,44 @@
+name: K2 fresh Pages public HTTP readback
+on:
+  push:
+    branches: [library-gen1-3/k2-http-readback-20261215]
+permissions:
+  contents: read
+jobs:
+  http:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify publicly served Library content after successful K2 deployment
+        run: |
+          python3 - <<'PY'
+          from urllib.request import Request, urlopen
+          from html.parser import HTMLParser
+          from datetime import datetime,timezone
+          class Headings(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.active=False
+                  self.text=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag in ('h1','h2','h3','h4'): self.active=True
+              def handle_endtag(self,tag):
+                  if tag in ('h1','h2','h3','h4'):
+                      self.active=False
+                      self.text.append(" ")
+              def handle_data(self,d):
+                  if self.active:self.text.append(d)
+          root="https://opluke11-abula.github.io/library/"
+          cases=[("",None),("zh/notes/lib-502/","共同參考與絕對度量誤差"),("en/notes/lib-502/","Shared Reference & Absolute Metric Error")]
+          print("OBSERVED_UTC",datetime.now(timezone.utc).isoformat())
+          for path,marker in cases:
+              with urlopen(Request(root+path,headers={"User-Agent":"Grand-Library-K2-HTTP-Readback","Cache-Control":"no-cache"}),timeout=15) as r:
+                  html=r.read().decode("utf-8")
+                  assert r.status==200,(path,r.status)
+                  if marker:
+                      p=Headings();p.feed(html)
+                      assert marker in "".join(p.text),(path,marker)
+                  else:
+                      assert "<html" in html.lower(), "not HTML"
+                  print("PUBLIC_HTTP_PASS",path or "/",r.status,marker or "HTML")
+          PY

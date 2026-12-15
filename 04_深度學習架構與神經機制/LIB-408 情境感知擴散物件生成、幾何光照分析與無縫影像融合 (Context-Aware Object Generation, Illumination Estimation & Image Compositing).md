@@ -87,6 +87,17 @@ $$\mathcal{L} = \lambda_{\text{light}} \mathcal{L}_{\text{light}} + \lambda_{\te
 - $\mathcal{L}_{\text{scale}}$：實際生成長寬比與實體真實長寬比之偏差懲罰。
 - $\mathcal{L}_{\text{harmon}}$：背景環境色與物件邊緣反射率的 Wasserstein 色彩直方圖距離。
 
+### 5. BRDF 與物理反射量測 (BRDF & Physical Reflectance Measurement)
+
+`[FACT]` 對不發光、不透射、局部表面反射模型，出射輻亮度可寫為 $L_o(x,\omega_o)=\int_{\Omega^+} f_r(x,\omega_i,\omega_o)L_i(x,\omega_i)(n\cdot\omega_i)_+\,d\omega_i$，$f_r$ 為雙向反射分布函數 BRDF（sr^-1），$(s)_+=\max(0,s)$。$L_i$ 可包含直接及間接入射光；若另乘可見性係數，需明確只作用於相應直射路徑，避免重複計入遮擋。Lambertian 理想漫反射 $f_r=\rho/\pi$，$0\le\rho\le1$，不是金屬高光、次表面散射或一般材質的普遍模型。來源：Pharr, Jakob & Humphreys, [Physically Based Rendering, 4e §4.3.1](https://pbr-book.org/4ed/Radiometry%2C_Spectra%2C_and_Color/Surface_Reflection) 及 [§9.2](https://www.pbr-book.org/4ed/Reflection_Models/Diffuse_Reflection)，2026-12-15 核對線上原文。相機輻射定標見 LIB-501。
+
+### 6. 光度立體與互補照明 (Photometric Stereo & Complementary Lighting)
+
+`[DERIVATION]` 固定相機與物件，假設已知遠距方向光強及方向、線性定標、Lambertian 表面、無飽和且所用量測沒有陰影或未建模間接光。令 $g=\rho n$，將已知光強及比例因子納入矩陣 $L$ 各列，逐像素有 $y=Lg+\epsilon$。若 $L$ 滿列秩（3）且 $g\ne0$，則最小平方 $\hat g=L^\dagger y$，$\hat\rho=\|\hat g\|$、$\hat n=\hat g/\|\hat g\|$；估計須檢查反射率可行性及誤差。滿秩不保證良好條件數；噪聲放大受奇異值影響。單一光源下 $(\rho,n_z)=(0.4,1)$ 與 $(0.5,0.8)$ 可產生相同 0.4 灰階（光強正規化），多次同光源仍秩1；三個獨立光向可在上述模型下分離反射率與法向。來源：Woodham (1980), [Photometric method for determining surface orientation from multiple images, §§I–III](https://www.cs.ubc.ca/~woodham/papers/Woodham80c.pdf)，核對 pp.139,141 圖頁；矩陣及反例為直接推導。
+
+`[SAFETY_BOUND]` 陰影、高光及遮擋可使上述線性模型失效；遮罩後需逐像素重新檢查秩及條件，不把零亮度當有效零內積。未知光源、光強漂移、物件運動及非 Lambertian 反射須另建模；法向不是絕對深度，積分另需可積分性與邊界/尺度參考。上文既有陰影合成衰減與角度門檻是合成啟發式，不是經校準的反演定律；尤其衰減量與透過率的語意需區分，既有程式與規範一致性須另核，不用其推論物理真值。先比較已保存影像重讀、受控照明追加量測及額外硬體的採集/校準成本，再以獨立任務參考驗證；不以亮度變化本身宣稱新增可識別資訊（LIB-101、LIB-502）。散射、間接光反演及更完整共設計另批處理。
+
+
 ---
 
 ## 三、端到端系統微架構管線 (End-to-End Pipeline)

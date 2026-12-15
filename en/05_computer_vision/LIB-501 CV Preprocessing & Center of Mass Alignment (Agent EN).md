@@ -86,6 +86,15 @@ When executing real-time image augmentation on GPU (e.g., gain adjustments and c
   The floor $\frac{1}{\sqrt{N}}$ `[SAFETY_BOUND]` prevents division-by-zero (`NaN`) on uniform or blank frames ($\sigma_I \to 0$) by capping maximum noise amplification to $\sqrt{N}$.
 - **Two-Stage Oversampled Cropping (`Resize 247` $\to$ `RandomCrop 227`)**: Resizing input images to $247 \times 247$ prior to extracting random $227 \times 227$ crops during training (and `central_crop` at inference) yields $(247 - 227 + 1)^2 = 441$ translation-augmented views while retaining $\ge 84.5\%$ spatial field coverage.
 
+### 7. Radiometric Calibration & Intensity Preservation
+
+**Measurement model:** under a fixed spectral response, linear unsaturated operating range, the expected digital gray value is $\mu_D=b+K\eta\mu_p$. Here $b$ is the dark offset, $K$ system gain (DN/electron), $\eta$ effective quantum efficiency, and $\mu_p$ expected incident photon count during exposure. For steady monochromatic illumination, $\mu_p=AE t_{\rm exp}/(hc/\lambda)$ with pixel area $A$ and sensor-plane irradiance $E$. Spectral integration is needed for polychromatic light. Digital outputs additionally involve noise, quantization, clipping and potentially nonlinear ISP (auto-exposure, gamma, tone mapping). Check dark-field, exposure, gain and flat-field calibration at the relevant conditions; JPEG gray values are not automatically irradiance.
+
+`[DERIVATION]` Under a Poisson photoelectron model and independent readout/quantization noise approximation, with $\mu_e=\eta\mu_p$, $\mathrm{SNR}=\mu_e/\sqrt{\mu_e+\sigma_d^2+\sigma_q^2/K^2}$. In the shot-noise-dominated unsaturated regime it approaches $\sqrt{\mu_e}$; increasing exposure is not unboundedly beneficial (motion, saturation and acquisition time constrain it). Source: [EMVA 1288 Release 4.0 Linear (2021), §§2.1,2.6–2.7](https://www.emva.org/wp-content/uploads/EMVA1288Linear_4.0Release.pdf), pp.7,11 page images checked 2026-12-15; nonlinear or unknown preprocessing requires assessment of the General model and actual calibration.
+
+`[SAFETY_BOUND]` Classification preprocessing and physical measurement are distinct tasks. If the per-image standardization floor is inactive, $I'=aI+c$ for $a>0$ and $I$ have identical standardized outputs: absolute amplitude and offset information can be lost. Eight-bit clipping maps different inputs (e.g. 300 and 500) to 255, which cannot uniquely recover either input. Preserve raw data, exposure/gain, calibration version and saturation mask; evaluate raw and processed signals separately. Available originals may be re-read; discarded information is not recovered merely by claiming reconstruction. See LIB-101 on observation equivalence and LIB-102 on data processing. These are analytic counterexamples, not measurements of a particular camera.
+
+
 ---
 
 ## 3. Production PyTorch / OpenCV Preprocessing Implementation

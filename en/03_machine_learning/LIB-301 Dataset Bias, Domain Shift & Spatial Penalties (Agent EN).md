@@ -114,6 +114,15 @@ Macro averaging over the predeclared class set gives mIoU; an empty union makes 
 
 `[SAFETY_BOUND]` Before cross-sensor or cross-dataset comparison, fix class semantics, native/common ID mappings, ignore policy, valid support and denominator. Distinguish native all-class evaluation from shared-subset evaluation. Shared-class scores cannot establish performance on excluded classes. Separate input selection, native internal representation and output assignment, tracing lost, duplicate and unpredicted points by original ID; do not equate postprocessed counts with raw counts. Split and quantify uncertainty at appropriate independent scene/specimen/session units, not patches, views or lighting configurations of the same original item.
 
+### 8. Record, Entity & Linkage Population Contract
+
+`[DESIGN_DECISION]` Define entity IDs, survey-event IDs, scene/sampling units, original record IDs, annotation policy and prediction IDs first. One entity may generate several views or observations; one image may contain several entities. Record counts are not entity counts. Preserve literal and normalized fields, source, time, coordinate system/uncertainty, independent field versus image-derived annotation provenance, candidate links and ambiguity. Do not infer identity solely from close timestamps, filenames or nearest coordinates. For moving entities, distinguish instantaneous inventory from event counts or distinct individuals over an interval and check closure assumptions (LIB-102).
+
+`[DERIVATION]` Fix the auditable reference entity set and eligible predictions, then establish one-to-one primary matches using predeclared spatial, temporal and class criteria. Let $M$ count matched entities, $U$ unmatched reference entities, $D$ extra duplicate predictions of matched entities, and $F$ other confirmed non-target predictions. Under complete adjudication, no other categories and identical count units, $\hat C=M+D+F$ and $C_{\rm ref}=M+U$, hence $\hat C-C_{\rm ref}=D+F-U$. Example: $M=70,U=30,D=20,F=10$ yields two totals of 100 despite 30 misses and 30 excess predictions. Equal totals do not prove correct entity-level identification. Report ambiguous and unknown references separately, not forced into these four categories.
+
+`[SAFETY_BOUND]` The identity concerns only adjudicated valid reference support, not invisible entities. Retain field-only, image-derived, placed-control and unknown provenance categories. For overlapping patches/views establish unique entity allocation or use an appropriate multiplicity sampling design. Unknown links and nonresponse can change population support; inverse-probability weights do not automatically correct them. Report frame coverage, matching policy, duplicates, misses, false positives and unknown counts. Evaluate image-record totals, visible unique-entity totals and physical population totals separately. See LIB-102 for estimation, LIB-503 for detection and LIB-801 for unknown-stratum risk bounds. This is a definition and algebraic derivation, not a dataset experiment.
+
+
 
 ---
 

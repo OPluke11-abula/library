@@ -1,0 +1,48 @@
+name: K6a isolated rank diagnostic
+on:
+  push:
+    branches: [library-gen1-3/k6a-rank-diagnostic-20261215]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Compare frozen holdout rankings without tuning
+        shell: bash
+        run: |
+          set -euo pipefail
+          git worktree add --detach /tmp/k6a-base 3694e7f2d2595dfc7ed289e3f8b028cb058349ea
+          git worktree add --detach /tmp/k6a-candidate e2d122cb19677e8504e2d3b0529766b2e95221d6
+          cmp /tmp/k6a-base/tests/holdout_rag_benchmark.json /tmp/k6a-candidate/tests/holdout_rag_benchmark.json
+          cmp /tmp/k6a-base/scripts/library_rag.py /tmp/k6a-candidate/scripts/library_rag.py
+          python - <<'PY'
+          import json,sys
+          from pathlib import Path
+          sys.path.insert(0,"/tmp/k6a-base/scripts")
+          import library_rag as lr
+          roots=[Path("/tmp/k6a-base"),Path("/tmp/k6a-candidate")]
+          engines=[lr.LibraryGraphRAGEngine(p) for p in roots]
+          for e in engines: e.build_index(save_json=False)
+          cases=json.loads((roots[0]/"tests/holdout_rag_benchmark.json").read_text())["queries"]
+          def describe(e,q):
+              r=e.search(query=q["query"],lang=q.get("target_lang") or q["lang"],mode="hybrid_rrf",top_k_init=30,top_k_final=5,expand_dag=True)
+              ids=list(dict.fromkeys(rid for h in r["hits"] for rid in h["rule_ids"]))
+              rule=q.get("expected_rule")
+              return {"rank":ids.index(rule)+1 if rule in ids else None,"abstain":r["low_confidence_abstain"],"hits":[{k:h[k] for k in ("chunk_id","breadcrumb","score","bm25_score","dense_cosine","rule_ids","defined_rule_ids")} for h in r["hits"]]}
+          count=0
+          for q in cases:
+              a,b=[describe(e,q) for e in engines]
+              if (a["rank"],a["abstain"]) != (b["rank"],b["abstain"]):
+                  count+=1
+                  print("RANK_DELTA",json.dumps({"id":q["id"],"rule":q.get("expected_rule"),"base":a,"candidate":b},ensure_ascii=False))
+          print("DIAGNOSTIC_COMPLETE",len(cases),"changed",count)
+          PY

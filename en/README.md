@@ -38,10 +38,6 @@ Each module is organized across four technical layers:
 
 The foundation of modern deep learning rests upon high-dimensional coordinate transforms and numerical optimization.
 
-<div align="center">
-  <img src="../assets/01_principles_navigator.svg" alt="Deep Learning Principles" width="100%" />
-</div>
-
 ### Six Core Theoretical Pillars
 | Pillar ID | Core Principle | Technical Problem Addressed | Reference Note |
 | :--- | :--- | :--- | :--- |
@@ -57,10 +53,6 @@ The foundation of modern deep learning rests upon high-dimensional coordinate tr
 ## 2. Code & Architecture Pipeline
 
 Taking handwritten digit recognition as a concrete case study, production deployment requires balancing hardware memory alignment, distribution shift mitigation, and inference latency.
-
-<div align="center">
-  <img src="../assets/02_code_pipeline.svg" alt="Production Code Pipeline" width="100%" />
-</div>
 
 ### Lifecycle Modules (LIB-901 Architecture)
 1. **Module 01: Environment & CUDA Diagnostics**: Dynamic validation of CUDA runtime, driver capabilities, and memory availability.
@@ -79,10 +71,6 @@ Taking handwritten digit recognition as a concrete case study, production deploy
 
 Real-world user inputs typically suffer from severe scale and centering drift. Naive resizing often degrades thin strokes into disconnected artifacts or shifts strokes into negative-weight penalty zones.
 
-<div align="center">
-  <img src="../assets/03_application_cv.svg" alt="Computer Vision Preprocessing" width="100%" />
-</div>
-
 ### Core Failure Modes and Solutions
 - **Scale Collapse on Large Canvases**:
   - *Failure*: Resizing a large canvas directly crushes small strokes into unrecognizable noise.
@@ -99,10 +87,6 @@ Real-world user inputs typically suffer from severe scale and centering drift. N
 
 ## 4. Calibration & Modern Frontiers
 
-<div align="center">
-  <img src="../assets/04_logic_calibration_frontiers.svg" alt="Model Calibration and Frontiers" width="100%" />
-</div>
-
 1. **Model Calibration**: Unregularized deep networks often output overconfident probabilities (100% vs 0%) on ambiguous inputs. Expected Calibration Error (ECE) and Temperature Scaling restore probabilistic reliability (Guo et al., ICML 2017).
 2. **Generative Modeling Frontiers**: Moving from multi-step Score-based SDE diffusion to straight-line Optimal Transport Flow Matching (zero curvature $\kappa = 0$, 5-step Euler integration) and Diffusion Transformers (DiT).
 3. **Dual-Process Neural Agents**: System 1 non-autoregressive token/byte reflex models (50ms latency) handling high-frequency interactions, backed by System 2 deliberate planning when uncertainty is high.
@@ -111,9 +95,7 @@ Real-world user inputs typically suffer from severe scale and centering drift. N
 
 ## 5. Dependency Graph
 
-<div align="center">
-  <img src="../assets/00_grand_roadmap.svg" alt="Knowledge Dependency Graph" width="100%" />
-</div>
+See [LIB-000 Master Index & Topological Graph](00_overview/LIB-000%20Grand%20Library%20Index%20&%20Navigator%20%28Agent%20EN%29.md) for the complete DAG dependency topology and learning paths.
 
 ---
 

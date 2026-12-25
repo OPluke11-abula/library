@@ -3,7 +3,7 @@
 > **文檔名稱**: `library_stage.md`  
 > **更新時間**: 2026-12-26  
 > **當前交接基準 HEAD**: 動態查詢遠端 `main`；語料來源提交與雜湊另見 `reports/library_integrity.json`（不等同 repository HEAD）  
-> **專案狀態**: 33 卷雙語完備（共 66 個核心雙語檔案），137 條決策合約不變量（100% 合約等級對稱與 Chunk 級權威映射），拓樸 DAG、雙套件 RAG 基準測試（16 題 Golden + 32 題零洩漏 Holdout）與 11 項自動化檢驗全數通過。
+> **專案狀態**: 33 卷雙語完備（共 66 個核心雙語檔案），137 條決策合約不變量（100% 合約等級對稱與 Chunk 級權威映射），拓樸 DAG、雙套件 RAG 基準測試（16 題 Golden + 32 題零洩漏 Holdout）與 11 項自動化檢驗全數通過；依 Owner 2026-12-26 裁決於獨立基礎設施批次移除靜態網站（`site/`）、AI 圖片（`assets/`）與 GitHub Pages 自動部署管線，採 AI-first 知識庫架構（詳見 §7.27）。
 
 ---
 
@@ -37,6 +37,7 @@
 - **決策合約不變量**：精確維持 137 條 `RULE-xxx-xx` 不變量，ID、合約等級（Contract Level）通過中英雙語一致性檢查（0 重複、0 缺失、0 等級漂移）；量化閾值之科學適用性及逐條語義一致性仍需人工查核。
 - **DAG 拓樸結構**：嚴格有向無環圖，Kahn 演算法拓樸排序與內文 `前置依賴`/`後續節點` 100% 驗證通過，零循環、零孤島、零失效鏈接。
 - **自動化驗證保證**：執行 `python scripts/validate_library.py`（涵蓋 11 項檢查，含強制內文導航、證據分類學覆蓋、文獻引證完整性與 AST 語法）每次實際執行並確認 Exit Code 為 `0` 才能宣稱通過。
+- **基礎設施與呈現層狀態（2026-12-26）**：已依 Owner 裁決於獨立基礎設施批次移除靜態網站（`site/`，42 檔）、AI 圖片資產（`assets/`，5 張 SVG）、`.github/workflows/deploy-pages.yml`、`scripts/pages_artifact_guard.py` 與 `tests/test_pages_artifact_guard.py`；現行 CI（`.github/workflows/validate.yml`）保留 Provenance v2.0、RAG 拒答回歸、CAG 輸入契約與 11 項完整性驗證。
 
 ### 2.2 交接文件聲明與元指引 (Handover Document Declarations)
 本文件（`library_stage.md`）作為首席圖書館管理員之跨階段交接藍圖，負責記錄專案演進脈絡、里程碑會計、規範合約與後續維護指引。交接聲明本身隨版本演進持續維護，不影響核心知識庫卷冊之不可變合約。
@@ -585,3 +586,11 @@ Owner 要求研究最新需求並重排任務流。此節更新 §7.17 工作順
 - 四篇指定文獻查核後收錄：LIB-906 新增「概念改變與知識修訂」節（Chi 1994 理論主張並列動態本體批評、Friedman & Forbus 2011、Friedman et al. 2018 全文查核、Zhang & Fiorella 2024 摘要層級與陰性結果），LIB-904 索引四篇（正式題名、作者、年份、DOI、判定）。不推定與個人經驗之因果。
 - 本地驗證（候選工作樹）：validator 11 integrity PASS（33 卷、66 檔、137 規則/語系、DAG 零循環零不對稱、0 broken links）；回歸測試 29/30 PASS，唯一失敗為 provenance clean-committed gate（reports 為 uncommitted_working_tree，須於提交後以乾淨樹重建三報告再驗，非語料缺陷）；RAG build 543 parents、1185 chunks；Holdout hybrid R@1 .9643、R@5 1、MRR .9821、nDCG .9868、exact-rule R@5 .9643、chunk-rule MRR .9018、4/4 abstain，與前基準一致；Golden hybrid volume R@1/R@5 1、exact-rule R@5 .9375（15/16，新章節 chunk 擠出一位，卷冊召回未退步，保留觀察）。代表查詢：zh「視覺記憶 物件檢索」與 en「episodic memory visual query」皆 LIB-509 rank1，zh「權重矩陣 形狀」LIB-001 rank1，無關天氣查詢正確 abstain。site verify-paths/build NOT_RUN（Owner 已裁決移除網站，獨立基礎設施批次刪除）。
 - 保留限制：GLOBAL_SCOPE_PARTIAL、SCOPE_NOT_FULLY_RECONCILED、NO_VERIFIED_REPLACEMENT；LG-01–08、三 roadmap、K6b/K3/K4/K5/F1、M1 根因、dense-only 例外、真 tokenizer/KV、實體裝置等既有限制不取消。本批無付費、實驗、外部委派、排程或通信。
+
+### 7.27 Library Infrastructure｜移除網站與 AI 圖片資產收據（2026-12-26，Asia/Taipei）
+
+- **Owner 裁決與基準**：依 Owner 2026-12-26 架構裁決（AI-first 三層架構，知識與基礎設施分開 PR），以 PR #64 合併後 `main` 提交 `1e96bf5125878c827c87fe8bc3d8afb975b22476`（33 卷 / 66 雙語檔 / 137 條不變量）為基準，於分支 `infra/remove-site-assets-20261226` 執行獨立基礎設施移除批次。
+- **刪除清單（共 50 檔）**：`site/`（42 檔）、`assets/`（5 張 SVG：`00_grand_roadmap.svg`、`01_principles_navigator.svg`、`02_code_pipeline.svg`、`03_application_cv.svg`、`04_logic_calibration_frontiers.svg`）、`.github/workflows/deploy-pages.yml`（1 檔）、`scripts/pages_artifact_guard.py`（1 檔）、`tests/test_pages_artifact_guard.py`（1 檔）。
+- **CI 與現行敘述同步**：`.github/workflows/validate.yml` 移除 `Run Pages Artifact Guard Regression` 步驟並保留其餘 4 項驗證步驟（Provenance、RAG Abstention、CAG Contract、Library Integrity Validator）；`AGENTS.md` 移除或標記網站呈現層相關規範已廢止並更新目錄樹與驗證規則；`README.md` 移除網站入口與 5 處 `assets/*.svg` 引用；`en/README.md` 移除 5 處 `../assets/*.svg` 引用並於 §5 改指 `LIB-000`；`README.en.md` 查核為純入口導向（無網站連結與頁數宣稱）未變動。全部 66 份卷冊正文（`LIB-*.md`）、三份已提交語料報告（`reports/*`）與既有歷史段落（§三、§7.1–§7.26）皆未改動。
+- **本地驗證結果**：`python scripts/validate_library.py` 實測 `ALL 11 INTEGRITY INVARIANTS PASSED!`（33 卷 / 66 雙語檔 / 137 條不變量 / 0 循環 / 0 不對稱 / 0 斷鏈）；`python -m unittest -v tests/test_provenance_regression.py tests/test_rag_abstention_regression.py tests/test_cag_contract.py` 實測 `Ran 20 tests ... OK`（Provenance 6/6、RAG Abstention 8/8、CAG Contract 6/6 全數 PASS）。正式 PR CI、squash merge 與合併後 `main` 讀回依遠端實際執行結果確認，不預標 PASS。
+- **未完成事項（需 Owner 手動關閉 Pages）與保留限制**：刪除 `.github/workflows/deploy-pages.yml` 與 `site/` 不會自動下線既已上線之 GitHub Pages 靜態站點，**需 Owner 於 GitHub Repository Settings → Pages 手動關閉／取消發布（Unpublish / Disable GitHub Pages）**。雙庫拓樸中 OneDrive Obsidian 主庫已同步至基準，但 §一所列 `d:\GitHub\library` 目錄於本機未存在，零漂移同步維持 `PARTIAL / UNVERIFIED`；LG-01–08（含原 M1 歷史 FAIL 紀錄保留，Pages 部署維護隨網站移除停止）、三項 roadmap 與 `GLOBAL_SCOPE_PARTIAL` 限制保留。本批無新增個人資訊、實驗、付費、排程或外部委派。

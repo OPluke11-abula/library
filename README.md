@@ -20,8 +20,6 @@
 
 </div>
 
-> 🌐 **Grand Library Web Atlas 網站入口**：可透過瀏覽器閱讀的「資訊工程與人工智慧雙語知識圖書館」靜態網站原始碼與建置管線（位於 [`site/`](site/)），支援十大分館分類、文章搜尋、KaTeX 數學式渲染與 DAG 拓樸學習路徑。本地預覽與建置說明詳見 [`site/README.md`](site/README.md)。
-
 ---
 
 ## 關於本知識庫 (About This Repository)
@@ -40,10 +38,6 @@
 
 深度學習的底層是高維空間變換與數值最佳化。以下梳理模型學習過程中的六大關鍵環節：
 
-<div align="center">
-  <img src="assets/01_principles_navigator.svg" alt="深度學習核心原理導覽" width="100%" />
-</div>
-
 ### 核心理論模組索引
 | 模組編號 | 核心原理 | 解決問題 | 參考筆記 |
 | :--- | :--- | :--- | :--- |
@@ -59,10 +53,6 @@
 ## 二、工程管線 (Pipeline)
 
 以 MNIST 手寫辨識系統為例，實際落地的模型管線需要兼顧 GPU 硬體執行緒排程、記憶體階層、分佈漂移抑制與網頁推論延遲。
-
-<div align="center">
-  <img src="assets/02_code_pipeline.svg" alt="生產級代碼模組管線" width="100%" />
-</div>
 
 ### 模組架構（LIB-901 實證管線）
 1. **Module 01: 環境與硬體偵測**：動態偵測 CUDA 驅動、GPU 記憶體與執行框架版本，防止執行期例外。
@@ -83,10 +73,6 @@
 
 在手繪畫板等真實場景中，使用者輸入的筆劃粗細、位置與角度與標準測試集往往存在分佈漂移（Domain Shift）。若直接使用常規 `resize()`，容易引發嚴重的誤判問題。
 
-<div align="center">
-  <img src="assets/03_application_cv.svg" alt="前處理與質心演算法" width="100%" />
-</div>
-
 ### 常見問題與對應演算法
 - **大面積留白導致筆劃斷裂**：
   - **問題機制**：畫布邊界過大時，直接縮小會使筆劃壓細甚至斷裂，觸發特徵盲區（例如將「1」誤判為「5」）。
@@ -104,10 +90,6 @@
 ---
 
 ## 四、統計校準與前沿機制 (Frontiers)
-
-<div align="center">
-  <img src="assets/04_logic_calibration_frontiers.svg" alt="模型校準與前沿演進" width="100%" />
-</div>
 
 ### 1. 模型校準 (Model Calibration)
 - **深層網路的過度自信**：未經正則化約束的深層網路（如 8 層全連接）容易產生極端 Logits，使 Softmax 輸出趨於 100% 或 0%，失去對不確定性的量度能力（引證 Guo et al., ICML 2017《On Calibration of Modern Neural Networks》）。
@@ -129,9 +111,7 @@
 
 ## 五、知識圖譜與依賴關係 (Roadmap)
 
-<div align="center">
-  <img src="assets/00_grand_roadmap.svg" alt="知識拓樸依賴圖譜" width="100%" />
-</div>
+完整 DAG 拓樸圖與分館相依關係詳見：[LIB-000 圖書館總覽與拓樸導覽系統](00_總覽與拓樸導覽/LIB-000%20圖書館總覽與拓樸導覽系統%20%28Grand%20Library%20Index%20&%20Navigator%29.md)。
 
 ### 推薦閱讀路徑
 - **【基礎路徑】資工基礎與模型原理**：

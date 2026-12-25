@@ -37,6 +37,7 @@ prerequisites:
 successors:
   - "[[LIB-904 學術科研文獻體系與前沿研究對齊 (Academic Research Corpus & Literature Synthesis)]]"
   - "[[LIB-907 科研缺口發掘、方法層級撞題審查與低算力先導選題方法論 (Research Gap Discovery, Novelty Collision & Topic Selection)]]"
+  - "[[LIB-509 第一人稱情節記憶與視覺查詢定位 (Egocentric Episodic Memory & Visual Query Localization)]]"
 ---
 
 > 🌐 **語言切換 / Language**: 🇹🇼 **繁體中文** | [🇺🇸 English (AI Agent & Research Edition)](../en/05_computer_vision/LIB-503%20Modern%20Object%20Detection,%20Localization%20%26%20Occlusion%20Reliability%20%28Agent%20EN%29.md)
@@ -45,7 +46,7 @@ successors:
 
 ## 🧭 拓樸導航與概念座標
 - **前置依賴**：[[LIB-401 全連結網路空間極限與卷積神經網路理論必然性 (DNN Spatial Limits & CNN Inductive Bias)]]、[[LIB-405 注意力機制、Transformer 革命與位置編碼幾何 (Attention Mechanism & Transformer Revolution)]]、[[LIB-501 計算機視覺前處理規範與影像質心定位演算法 (CV Preprocessing & Center of Mass Alignment)]]、[[LIB-801 現代深度學習之模型校準、不確定性估計與過度自信 (Model Calibration & Uncertainty Estimation)]]。
-- **後續節點**：[[LIB-904 學術科研文獻體系與前沿研究對齊 (Academic Research Corpus & Literature Synthesis)]]、[[LIB-907 科研缺口發掘、方法層級撞題審查與低算力先導選題方法論 (Research Gap Discovery, Novelty Collision & Topic Selection)]]。
+- **後續節點**：[[LIB-904 學術科研文獻體系與前沿研究對齊 (Academic Research Corpus & Literature Synthesis)]]、[[LIB-907 科研缺口發掘、方法層級撞題審查與低算力先導選題方法論 (Research Gap Discovery, Novelty Collision & Topic Selection)]]、[[LIB-509 第一人稱情節記憶與視覺查詢定位 (Egocentric Episodic Memory & Visual Query Localization)]]。
 - **核心定位**：填補 2D 影像前處理（LIB-501）與高階科研文獻（LIB-904）之間欠缺的「**現代即時端對端物件偵測理論、困難幾何失效剖析與偵測專項校準**」。涵蓋即時 Transformer 偵測譜系（`RT-DETR`、`D-FINE`、`DEIM`、`RF-DETR`）、微小目標 IoU 崩塌（`NWD` / `RFLA` / `DQ-DETR`）、密集擁擠遮擋與 Amodal 分割邊界辨析，以及 `LaECE` 定位感知校準與統計共形預測區間。
 
 ---

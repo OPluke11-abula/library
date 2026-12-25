@@ -47,7 +47,7 @@ successors:
 
 ## 1. Conceptual Mental Model
 
-In deep learning, data matrices are not static tabular sheets; they represent metric spaces and geometric point clouds residing on low-dimensional submanifolds embedded in $\mathbb{R}^D$. Matrix multiplications $Y = X W^T$ project, rotate, and stretch geometric energy across principal axes.
+In deep learning, data matrices are not static tabular sheets; they represent metric spaces and geometric point clouds residing on low-dimensional submanifolds embedded in $\mathbb{R}^D$. For a batch $X \in \mathbb{R}^{N \times d_{\text{in}}}$, a linear layer is $Y = XW + b$ with $W \in \mathbb{R}^{d_{\text{in}} \times d_{\text{out}}}$ (e.g. $4 \to 3$: $W$ is $4 \times 3$, 12 weights + 3 biases; $N \times 4$ times $4 \times 3$ gives $N \times 3$). PyTorch `nn.Linear` stores the transpose, `weight.shape == (d_out, d_in)`, computing $Y = X W_{\text{stored}}^T + b$ — same mathematics, different storage convention. Do not conflate depth (layers), feature dimension, tensor shape, weight shape, and parameter-space dimension (total parameter count).
 
 ---
 
@@ -65,10 +65,12 @@ where:
 - $\Sigma \in \mathbb{R}^{m \times n}$ is diagonal, containing singular values $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r > 0$.
 - $V \in \mathbb{R}^{n \times n}$ is orthogonal ($V^T V = I_n$), spanning the right singular vectors (eigenvectors of $A^T A$).
 
+**Energy is squared.** $\|A\|_F^2 = \sum_i \sigma_i^2$; the fraction of energy retained by rank-$k$ truncation is $\sum_{i\le k}\sigma_i^2 / \sum_i \sigma_i^2$, not the ratio of singular-value sums.
+
 ### 3. Eckart-Young-Mirsky Theorem (Optimal Low-Rank Approximation) `[DERIVATION]`
 For any target rank $k < r$, the truncated SVD matrix $A_k = \sum_{i=1}^k \sigma_i u_i v_i^T$ is the unique minimizer of the reconstruction error under Frobenius and spectral norms:
 $$\min_{\text{rank}(B) \le k} \|A - B\|_F = \|A - A_k\|_F = \sqrt{\sum_{i=k+1}^r \sigma_i^2}$$
-This fundamental theorem forms the theoretical bedrock of **LoRA (Low-Rank Adaptation)** and neural parameter compression.
+This theorem motivates, but does not prove, **LoRA (Low-Rank Adaptation)** `[HEURISTIC]`: Eckart–Young optimally approximates a *known* matrix, whereas LoRA *trains* a low-rank parameterization $\Delta W = BA$ from scratch. That fine-tuning updates have low intrinsic dimension is an empirical hypothesis (Hu et al., 2022), to be validated per task and rank.
 
 ### 4. High-Dimensional Geometry & Curse of Dimensionality
 In high dimensions ($d \gg 100$):

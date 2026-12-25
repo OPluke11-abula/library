@@ -35,6 +35,7 @@ prerequisites:
 successors:
   - "[[LIB-703 現代大模型代理人 (LLM Agent) 認知架構與推論協議 (LLM Agent Cognitive Architecture & Protocols)]]"
   - "[[LIB-906 對話質疑下的選擇性認知修訂：研究基準與實驗藍圖 (LLM Conversational Epistemic Revision)]]"
+  - "[[LIB-509 第一人稱情節記憶與視覺查詢定位 (Egocentric Episodic Memory & Visual Query Localization)]]"
 ---
 
 > 🌐 **語言切換 / Language**: 🇹🇼 **繁體中文** | [🇺🇸 English (AI Agent & Research Edition)](../en/06_nlp_and_llms/LIB-603%20Dense%20Retrieval,%20RAG%20%26%20Cache-Augmented%20Generation%20Architecture%20%28Agent%20EN%29.md)
@@ -43,8 +44,8 @@ successors:
 
 ## 🧭 拓樸導航與概念座標
 - **前置依賴**：[[LIB-102 機率統計、資訊理論與變分推論基石 (Probability, Information Theory & Variational Inference)]]、[[LIB-602 現代大語言模型架構解剖與縮放定律 (Modern LLM Architecture & Scaling Laws)]]。
-- **後續節點**：[[LIB-703 現代大模型代理人 (LLM Agent) 認知架構與推論協議 (LLM Agent Cognitive Architecture & Protocols)]]、[[LIB-906 對話質疑下的選擇性認知修訂：研究基準與實驗藍圖 (LLM Conversational Epistemic Revision)]]。
-- **核心定位**：大語言模型本質上是對預訓練語料分佈進行自迴歸機率抽樣的生成器，當面臨私有領域知識、高時效性事實或嚴格法規條文時，單純依賴參數記憶必然產生不可控的幻覺（Hallucination）。本卷從資訊理論互資訊下界（InfoNCE）出發，嚴密推導密集向量檢索（Dense Passage Retrieval）、雙編碼器與交叉編碼器重排序（Bi-Encoder vs. Cross-Encoder Reranking）、結構化 Metadata 分塊工程，並建立檢索增強生成（RAG）與長上下文緩存增強生成（CAG）之微架構與記憶體預算決策邊界。
+- **後續節點**：[[LIB-703 現代大模型代理人 (LLM Agent) 認知架構與推論協議 (LLM Agent Cognitive Architecture & Protocols)]]、[[LIB-906 對話質疑下的選擇性認知修訂：研究基準與實驗藍圖 (LLM Conversational Epistemic Revision)]]、[[LIB-509 第一人稱情節記憶與視覺查詢定位 (Egocentric Episodic Memory & Visual Query Localization)]]。
+- **核心定位**：大語言模型本質上是對預訓練語料分佈進行自迴歸機率抽樣的生成器。當問題涉及私有領域知識、高時效性事實或嚴格法規條文——即答案不在參數知識覆蓋範圍、或已過時——單純依賴參數記憶**有高風險**產生無依據的捏造（Hallucination），且模型通常不會可靠地標示自己不知道。風險高低取決於問題與訓練分佈的距離、解碼設定與拒答機制，不是「必然」發生；反之，檢索增強也不保證消除幻覺（檢索錯誤、證據衝突或生成未遵循證據時仍會發生，見本卷引用接地相關段落）。本卷從資訊理論互資訊下界（InfoNCE）出發，嚴密推導密集向量檢索（Dense Passage Retrieval）、雙編碼器與交叉編碼器重排序（Bi-Encoder vs. Cross-Encoder Reranking）、結構化 Metadata 分塊工程，並建立檢索增強生成（RAG）與長上下文緩存增強生成（CAG）之微架構與記憶體預算決策邊界。
 
 ---
 
@@ -56,6 +57,12 @@ OpenAI 共同創辦人 Andrej Karpathy 曾精闢指出：從數學本質來看�
 1. **檢索增強生成 (RAG, Retrieval-Augmented Generation)**：如同讓學生參加「開卷考試」，遇到問題 $q$ 時，先透過嵌入模型（Embedding Model）去外部文獻庫翻找最相關的 $K$ 個段落放入 Prompt，再根據證據作答 `[FACT]`。
 2. **緩存增強生成 (CAG, Cache-Augmented Generation)**：當考卷參考資料總量不大（例如整本規章僅數萬字），與其每次提問都重新翻書切塊，不如在考試開始前把整本規章直接讀進大腦的短期工作記憶（預先計算並鎖定 GPU 的 **KV-Cache**），後續提問直接基於快取秒速作答 `[DESIGN_DECISION]`。
 3. **LLM Wiki（結構化知識編譯）**：針對中等規模（約 $10^2$ 篇文獻、$40\text{萬}$ 字）的核心領域知識，與其把文章暴力切碎成 500 字的盲目片段（破壞跨段落推導脈絡），不如由 LLM 預先將原始資料（`raw/`）編譯為帶有總目錄（`index.md`）、摘要與雙向連結（Backlinks）的結構化 Markdown 維基（`wiki/`），讓 Agent 沿著拓樸圖譜精準閱讀 `[DESIGN_DECISION]`。
+
+#### 外部記憶的邊界：進 Context 不等於寫進參數
+
+RAG 檢索到的段落、CAG 預載的 KV Cache、LLM Wiki 編譯的頁面，進入的都是本次推論的 **Context（上下文）**，經 Tokenization 與 Embedding 參與前向運算，改變的是條件分佈 $P_\theta(y \mid x, \text{context})$ 的條件，**不改變參數 $\theta$ 本身**。推論結束、Context 清空後，模型對這些資料一無所知；下一次請求必須重新檢索或重新預載。這與 Training 有本質區別：Training 以梯度更新把知識（不完美地）寫入參數，跨請求持久存在；Inference 使用外部記憶只是「開卷作答」，合上書就忘記。
+
+三個實務後果：(1) 外部知識的更新成本在索引/文件側（改文件即生效），不必重訓；但每次請求都要付檢索與 Context 的 Token 成本。(2) 把「模型這次答對」誤判為「模型學會了」會導致錯誤的部署決策——移除檢索後能力即消失。(3) 若要把外部知識真正內化，須走微調/持續訓練路徑，並承擔遺忘與資料治理成本；兩條路徑不可互相冒充（狀態對照見 [[LIB-703 現代大模型代理人 (LLM Agent) 認知架構與推論協議 (LLM Agent Cognitive Architecture & Protocols)]] 五者狀態表；訓練與推論的後果區分見 [[LIB-906 對話質疑下的選擇性認知修訂：研究基準與實驗藍圖 (LLM Conversational Epistemic Revision)]] §11）。
 
 ### 2. 為什麼「無腦固定字數切塊」會導致檢索失敗？
 傳統初學者實作 RAG 時，常將所有 PDF/Word 丟進資料夾，無腦按「每 500 字一塊、重疊 50 字」切分。這在法規或技術文件上會引發兩大災難：

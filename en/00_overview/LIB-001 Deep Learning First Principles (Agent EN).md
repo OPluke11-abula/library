@@ -1,7 +1,7 @@
 ---
 call_number: LIB-001
 status: source-verified
-invariants_count: 5
+invariants_count: 7
 title: Deep Learning First Principles - The Six Pillars of How Models Learn
 module: DL-Foundations
 category: Theory-Core
@@ -28,6 +28,15 @@ prerequisites:
 successors:
   - "[[LIB-101 Linear Algebra & High-Dimensional Geometry (Agent EN)]]"
   - "[[LIB-102 Probability, Information Theory & Variational Inference (Agent EN)]]"
+aliases:
+  - parametric knowledge
+  - distributed representation
+  - activations
+  - context
+  - external memory
+  - weight matrix shape
+  - architecture taxonomy
+last_verified: 2026-12-26
 ---
 
 > 🌐 **Language / 語言**: [🇹🇼 繁體中文 (Traditional Chinese)](../../00_%E7%B8%BD%E8%A6%BD%E8%88%87%E6%8B%93%E6%A8%B8%E5%B0%8E%E8%A6%BD/LIB-001%20%E6%B7%B1%E5%BA%A6%E5%AD%B8%E7%BF%92%E7%AC%AC%E4%B8%80%E6%80%A7%E5%8E%9F%E7%90%86%E5%85%88%E4%BF%AE%E7%B2%BE%E8%A6%81%EF%BC%9A%E6%A8%A1%E5%9E%8B%E5%A6%82%E4%BD%95%E5%AD%B8%E7%BF%92%E7%9A%84%E5%85%AD%E5%A4%A7%E5%9F%BA%E7%9F%B3%20%28Deep%20Learning%20First%20Principles%20-%20The%20Six%20Pillars%20of%20How%20Models%20Learn%29.md) | 🇺🇸 **English (AI Agent & Research Edition)**
@@ -52,6 +61,22 @@ Learning consists of adjusting weight parameters $\theta \in \mathbb{R}^P$ via n
 A raw input image $x \in [0, 1]^{784}$ represents a point in a 784-dimensional Euclidean hypercube. A linear dense transformation:
 $$z = W x + b, \quad W \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}, \quad b \in \mathbb{R}^{d_{\text{out}}}$$
 geometrically rotates, shears, and scales the coordinate space. Single-layer linear projections cannot separate non-convex decision boundaries (Minsky & Papert XOR limitation).
+
+### Pillar 01.5: Where Knowledge Lives — Parameters / Activations / Context / External Memory / Tools
+
+Five distinct state types MUST NOT be conflated:
+
+- **Parametric knowledge**: regularities compressed into weights $\theta \in \mathbb{R}^P$ during training. Not a row-addressable database; answers are computed, not retrieved. Memorization of specific training fragments remains possible — "not stored verbatim" is a default, not a guarantee.
+- **Distributed representation**: a concept is encoded by an activation pattern across many units; no single unit owns a concept, and no single parameter is addressable as "the stored fact".
+- **Activations**: intermediate values for one input under frozen parameters. Input-dependent, ephemeral; KV Cache is an engineering cache, not knowledge storage.
+- **Training vs Inference**: only training (loss → backpropagation → optimizer step) modifies parameters. Correcting a model in conversation changes Context, not weights; a fresh session reverts to parametric defaults unless an external memory was written.
+- **Context / External Memory / RAG / Tool Calling**: Context is the tokenized input of the current request. External memory persists outside the model and is invisible until retrieved into Context. RAG changes what the model sees this turn, not what it knows. Tool Calling is a structured request executed externally; results re-enter via Context. **External data entering Context does NOT imply parameter update; inference with external memory is NOT training.**
+
+**Shape micro-example** ($XW$ convention): input dim 4 → output dim 3 gives $W \in \mathbb{R}^{4 \times 3}$ (12 weights) plus 3 biases = 15 parameters. Batch $X \in \mathbb{R}^{N \times 4} \Rightarrow Y \in \mathbb{R}^{N \times 3}$; batch size does not affect parameter count. A linear layer acts on the last dimension: $2 \times 3 \times 4 \to 2 \times 3 \times 3$, which is the shape basis for per-token shared weights in Transformers. Framework storage may transpose: PyTorch `nn.Linear(4, 3)` stores weight as $(out, in) = (3, 4)$ and computes $Y = XW^T + b$. Shape alone does not fix semantics; the convention does.
+
+**Five distinct "dimensions"**: depth (layer count, convention-dependent), feature dimension (vector length per position), data tensor shape, weight matrix shape (framework-dependent), parameter-space dimension $P$. Conflating them is the most common shape-debugging failure.
+
+**Partial derivative**: $\partial \mathcal{L} / \partial w_i$ holds all other independent variables fixed *by definition*. This does not imply training updates one parameter at a time: the gradient collects all partials, backpropagation computes them jointly via the chain rule, and the optimizer updates all parameters simultaneously. Partial derivative (definition) ≠ backpropagation (algorithm) ≠ optimizer (update rule); none replaces another. **Loss may be negative** depending on its definition; sign alone is not an error signal.
 
 ### Pillar 02: Neural Backbone & Activation Functions
 To shatter linear subspaces, pointwise non-linear mappings $\sigma: \mathbb{R} \to \mathbb{R}$ are applied.
@@ -118,6 +143,14 @@ enforces:
 1. **Local Receptive Fields**: Pixels strongly correlate with local neighbors.
 2. **Weight Sharing**: A pattern learned at $(0, 0)$ is recognized at $(H, W)$.
 3. **Translation Equivariance**: $f(T_v x) = T_v f(x)$.
+
+### Pillar 06.5: Architecture Taxonomy — DNN Is an Umbrella Term, Attention Is a Mechanism
+
+**Architecture taxonomy**: DNN is an umbrella term (any sufficiently deep network), not mutually exclusive with MLP / CNN / RNN / Transformer. Attention is a *mechanism* (data-dependent weighted mixing of Values by Query–Key similarity), not a complete architecture; using Attention does not make a model a Transformer. Per-token linear layers share weights across positions without cross-token mixing; Attention is the step that mixes information across tokens. Dense adjacent-layer matrices are MLP's weight form only — CNN kernels, RNN recurrent matrices, and Attention projections differ, and Attention mixing weights are computed from data, not stored parameters.
+
+### Learning-Method Note: Diagnose the Blocker Before Adding Content
+
+**Learning-method note** (single personal case, NOT general validity evidence, no causal claim): establish structure–data–math correspondence first; name every dimension's semantics; use one minimal complete example end-to-end; diagnose the blocker before adding content — distinguish factual error from category misassignment (cf. Chi, Slotta & de Leeuw 1994, theoretical claim with published critiques; see LIB-906); separate mathematics / algorithm / hardware; verify with a novel same-type case (near transfer), design far transfer separately (cf. Zhang & Fiorella 2024: scaffolded self-explanation improved error correction and near transfer, not far transfer; abstract-level audit); scaffold error feedback (locate error → correct principle → same-type item) — unstructured "self-explain" prompts showed no significant effect; retain competing explanations and revise locally (cf. Friedman & Forbus 2011; Friedman, Forbus & Sherin 2018; see LIB-906, index LIB-904); state applicability conditions and exceptions for every conclusion.
 
 ---
 
@@ -189,6 +222,16 @@ class CanonicalPillarClassifier(nn.Module):
 - **Contract Level**: `STABILITY_CRITICAL`
 - **Specification**: (1) Deep hidden layers MUST NOT use unnormalized non-zero-centered Sigmoid activations alone (which force $\text{sign}(\partial \mathcal{L}/\partial w_i) = \text{sign}(\delta)$ across all fan-in weights and induce orthant zig-zagging); agents MUST use ReLU/GELU/Tanh or pair activations with BatchNorm/LayerNorm; (2) Cross-entropy losses MUST consume raw unnormalized logits (`F.cross_entropy(logits, y)` or `from_logits=True`) via the shifted Log-Sum-Exp trick rather than chaining `log(softmax(z))`.
 - **Violation Consequence**: Unfused `log(softmax(z))` underflows to `-inf`/`NaN` when $|z| > 88.7$ (FP32) or $|z| > 11.0$ (FP16).
+
+### [RULE-001-06] Knowledge-State Category Invariant
+- **Contract Level**: `HIGH_INVARIANT`
+- **Specification**: Any claim that a model "knows / remembers / learned" something MUST name the state category — parametric knowledge, activations, Context, external memory, or tool results. Context content, RAG retrievals, and tool outputs MUST NOT be reported as parameter updates or completed learning. Persistence MUST NOT be claimed without a training step or an explicit external-memory write.
+- **Violation Consequence**: Category confusion produces false system decisions (e.g., treating document pasting as training, or in-conversation correction as cross-session learning) that silently recur in fresh sessions.
+
+### [RULE-001-07] Dimension Semantics & Framework Transpose Invariant
+- **Contract Level**: `HIGH_INVARIANT`
+- **Specification**: Shape derivations MUST state which quantity is meant — depth, feature dimension, data tensor shape, weight matrix shape, or parameter-space dimension. Weight shapes MUST cite the framework convention (e.g., PyTorch `nn.Linear` stores $(out, in)$, computing $Y = XW^T + b$); input/output semantics MUST NOT be inferred from shape numbers alone.
+- **Violation Consequence**: Dimension conflation and transpose misreading shift the entire shape derivation; under broadcast-compatible shapes the result is silently wrong instead of raising an error.
 
 ## 5. Canonical Open Courseware Mapping & Textual Synthesis
 

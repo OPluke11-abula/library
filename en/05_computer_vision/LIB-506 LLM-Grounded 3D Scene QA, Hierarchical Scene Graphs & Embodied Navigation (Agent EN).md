@@ -32,6 +32,7 @@ prerequisites:
   - "[[LIB-505 Open-Vocabulary 3D Gaussian Splatting & Semantic Retrieval (Agent EN)]]"
   - "[[LIB-602 Modern LLM Architecture & Scaling Laws (Agent EN)]]"
   - "[[LIB-703 LLM Agent Cognitive Architecture & Protocols (Agent EN)]]"
+  - "[[LIB-509 Egocentric Episodic Memory & Visual Query Localization (Agent EN)]]"
 successors:
   - "[[LIB-905 Frontier Vision & Multimodal Capstone Blueprints (Agent EN)]]"
 ---
@@ -41,7 +42,7 @@ successors:
 # LLM-Grounded 3D Scene QA, Hierarchical Scene Graphs & Embodied Navigation
 
 ## Conceptual Coordinates & Topological Navigation
-- **Prerequisites**: [[LIB-504 3D Gaussian Splatting Theory & Rasterization (Agent EN)]], [[LIB-505 Open-Vocabulary 3D Gaussian Splatting & Semantic Retrieval (Agent EN)]], [[LIB-602 Modern LLM Architecture & Scaling Laws (Agent EN)]], [[LIB-703 LLM Agent Cognitive Architecture & Protocols (Agent EN)]].
+- **Prerequisites**: [[LIB-504 3D Gaussian Splatting Theory & Rasterization (Agent EN)]], [[LIB-505 Open-Vocabulary 3D Gaussian Splatting & Semantic Retrieval (Agent EN)]], [[LIB-602 Modern LLM Architecture & Scaling Laws (Agent EN)]], [[LIB-703 LLM Agent Cognitive Architecture & Protocols (Agent EN)]], [[LIB-509 Egocentric Episodic Memory & Visual Query Localization (Agent EN)]].
 - **Successors**: [[LIB-905 Frontier Vision & Multimodal Capstone Blueprints (Agent EN)]].
 
 ## 1. Mathematical Foundations & Hierarchical Architecture

@@ -35,6 +35,7 @@ prerequisites:
 successors:
   - "[[LIB-703 LLM Agent Cognitive Architecture & Protocols (Agent EN)]]"
   - "[[LIB-906 LLM Conversational Epistemic Revision (Agent EN)]]"
+  - "[[LIB-509 Egocentric Episodic Memory & Visual Query Localization (Agent EN)]]"
 ---
 
 > 🌐 **Language / 語言**: [🇹🇼 繁體中文 (Traditional Chinese)](../../06_%E8%87%AA%E7%84%B6%E8%AA%9E%E8%A8%80%E8%99%95%E7%90%86%E8%88%87%E5%A4%A7%E8%AA%9E%E8%A8%80%E6%A8%A1%E5%9E%8B/LIB-603%20%E5%AF%86%E9%9B%86%E6%AA%A2%E7%B4%A2%E3%80%81%E6%AA%A2%E7%B4%A2%E5%A2%9E%E5%BC%B7%E7%94%9F%E6%88%90%20%28RAG%29%20%E8%88%87%E7%B7%A9%E5%AD%98%E5%A2%9E%E5%BC%B7%E7%94%9F%E6%88%90%20%28CAG%29%20%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B%20%28Dense%20Retrieval,%20RAG%20%26%20Cache-Augmented%20Generation%20Architecture%29.md) | 🇺🇸 **English (AI Agent & Research Edition)**
@@ -43,14 +44,16 @@ successors:
 
 ## Conceptual Coordinates & Topological Navigation
 - **Prerequisites**: [[LIB-102 Probability, Information Theory & Variational Inference (Agent EN)]], [[LIB-602 Modern LLM Architecture & Scaling Laws (Agent EN)]].
-- **Successors**: [[LIB-703 LLM Agent Cognitive Architecture & Protocols (Agent EN)]], [[LIB-906 LLM Conversational Epistemic Revision (Agent EN)]].
+- **Successors**: [[LIB-703 LLM Agent Cognitive Architecture & Protocols (Agent EN)]], [[LIB-906 LLM Conversational Epistemic Revision (Agent EN)]], [[LIB-509 Egocentric Episodic Memory & Visual Query Localization (Agent EN)]].
 
 ## 1. Conceptual Mental Model
 
-Autoregressive Large Language Models sample from a parametric distribution $P_\theta(y_t \mid y_{<t}, x)$. Without external grounding, sampling over regions of low training density produces ungrounded hallucinations—acting as unconstrained "dream machines" rather than factual assistants `[HEURISTIC]`. **Content Engineering** anchors conditional generation by injecting verified non-parametric context across three architectural paradigms:
+Autoregressive Large Language Models sample from a parametric distribution $P_\theta(y_t \mid y_{<t}, x)$. Without external grounding, questions outside parametric coverage (private, time-sensitive, or strictly regulated facts) carry a **high risk** of ungrounded hallucination — not a certainty, and retrieval does not guarantee its elimination either `[HEURISTIC]`. **Content Engineering** anchors conditional generation by injecting verified non-parametric context across three architectural paradigms:
 1. **Two-Stage Hybrid RAG (Retrieval-Augmented Generation)**: Dynamically retrieves relevant chunks from massive corpora ($>10^5$ tokens) via asymmetric dense embeddings, filters by structured metadata predicates, re-ranks via cross-attention, and expands local context windows before generation `[FACT]`.
 2. **CAG (Cache-Augmented Generation)**: When a static domain corpus $\mathcal{D}$ fits within the effective context window ($\le 32\text{K}\text{--}128\text{K}$ tokens), CAG precomputes and pins the corpus KV-Cache $\mathcal{K}\mathcal{V}_{\mathcal{D}}$ in GPU HBM, bypassing retrieval recall errors and per-query document prefill overhead `[DESIGN_DECISION]`.
 3. **LLM Wiki (Structured Knowledge Compilation)**: For medium-scale, high-density knowledge bases (~$10^2$ documents, ~$400\text{K}$ tokens), an LLM compiles raw sources (`raw/`) into a hierarchically indexed, bidirectionally linked Markdown graph (`wiki/` + `index.md` + automated consistency linting), enabling topological navigation without chunk-boundary fragmentation `[DESIGN_DECISION]`.
+
+**External memory enters context, not parameters.** Retrieved passages, preloaded KV cache, and compiled wiki pages condition $P_\theta(y \mid x, \text{context})$ for this request only; $\theta$ is unchanged, and the model retains none of it once the context is cleared. Inference with external memory is open-book answering, not training — correct answers with retrieval do not imply the model has learned the material.
 
 ---
 

@@ -33,6 +33,12 @@ successors:
   - "[[LIB-503 Modern Object Detection, Localization & Occlusion Reliability (Agent EN)]]"
   - "[[LIB-602 Modern LLM Architecture & Scaling Laws (Agent EN)]]"
   - "[[LIB-703 LLM Agent Cognitive Architecture & Protocols (Agent EN)]]"
+aliases:
+  - attention mask
+  - causal mask
+  - padding mask
+  - transformer
+last_verified: 2026-12-26
 ---
 
 > 🌐 **Language / 語言**: [🇹🇼 繁體中文 (Traditional Chinese)](../../04_%E6%B7%B1%E5%BA%A6%E5%AD%B8%E7%BF%92%E6%9E%B6%E6%A7%8B%E8%88%87%E7%A5%9E%E7%B6%93%E6%A9%9F%E5%88%B6/LIB-405%20%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%A9%9F%E5%88%B6%E3%80%81Transformer%20%E9%9D%A9%E5%91%BD%E8%88%87%E4%BD%8D%E7%BD%AE%E7%B7%A8%E7%A2%BC%E5%B9%BE%E4%BD%95%20%28Attention%20Mechanism%20%26%20Transformer%20Revolution%29.md) | 🇺🇸 **English (AI Agent & Research Edition)**
@@ -76,7 +82,7 @@ $$\langle PE_t^{(i)}, PE_{t+k}^{(i)} \rangle = \sin(\omega_i t) \sin(\omega_i (t
 Via the cosine angle-subtraction identity, the inner product depends strictly on relative offset $k$, fully invariant to absolute step $t$.
 
 #### Transition from Additive to Multiplicative RoPE
-Additive injection $\tilde{x}_t = x_t + PE_t$ generates unwanted cross-terms $(x_m + PE_m)^T (x_n + PE_n) = x_m^T x_n + x_m^T PE_n + PE_m^T x_n + PE_m^T PE_n$, where $x_m^T PE_n$ tangles semantic content with absolute coordinates. This limitation directly motivated RoPE's orthogonal multiplicative rotation.
+Additive injection $\tilde{x}_t = x_t + PE_t$ generates content–absolute-position cross-terms $(x_m + PE_m)^T (x_n + PE_n) = x_m^T x_n + x_m^T PE_n + PE_m^T x_n + PE_m^T PE_n$: the score then depends on content and **absolute** position jointly. The cross-terms are not pure contamination — they do carry absolute-position information — but they couple semantics and coordinates in a single inner product. RoPE instead injects position by orthogonal rotation, avoiding the additive cross-term form; position still couples with content through the relative rotation $q^T R_{\Theta,\,n-m} k$, which is exactly how relative distance modulates attention.
 
 ### 3. Rotary Position Embedding (RoPE)
 Instead of adding absolute position vectors ($x + p_m$), RoPE applies an orthogonal rotation to the query and key vectors in 2D coordinate pairs.
@@ -99,18 +105,29 @@ The training stability of deep Transformer stacks depends critically on the plac
 - **Post-LN (Vaswani et al., 2017)**:
   $$x_{l+1} = \text{LayerNorm}\big(x_l + F_l(x_l)\big)$$
   Residual identity additions are trapped inside LayerNorm. Unrolling across $L$ layers reveals no pristine identity highway to $x_0$.
-  - **Gradient Decay Trap (Xiong et al., ICML 2020)** `[DERIVATION]`: At random initialization, bottom-layer parameter gradient norms scale as $\mathcal{O}(1 / \sqrt{L})$ while top-layer gradients scale as $\mathcal{O}(1)$. Without rigorous Learning Rate Warmup, initial optimizer steps at the top layers shatter initialization structures, causing catastrophic training divergence.
+  - **Gradient Decay Trap (Xiong et al., ICML 2020)** `[DERIVATION]`: At random initialization, bottom-layer parameter gradient norms scale as $\mathcal{O}(1 / \sqrt{L})$ while top-layer gradients scale as $\mathcal{O}(1)$. Without learning-rate warmup (or an equivalent stabilizer such as DeepNorm, below), early updates are prone to instability or divergence, so Post-LN in practice usually requires careful Learning Rate Warmup.
 - **Pre-LN (GPT-2, LLaMA, Modern Foundations)**:
   $$x_{l+1} = x_l + F_l\big(\text{LayerNorm}(x_l)\big)$$
   - **Identity Highway**: $x_L = x_0 + \sum_{l=0}^{L-1} F_l(\text{LayerNorm}(x_l))$.
   - Taking the gradient with respect to $x_0$: $\frac{\partial x_L}{\partial x_0} = \mathbf{I} + \sum_{l=0}^{L-1} \frac{\partial F_l}{\partial x_0}$.
-  - The direct identity matrix $\mathbf{I}$ guarantees that gradient scales remain uniform $\mathcal{O}(1)$ across all layers, enabling warmup-free stable training up to hundreds of layers.
+  - Under random-initialization and simplifying assumptions (mean-field approximation, controlled sublayer Jacobians), Xiong et al. (ICML 2020) derive that Pre-LN gradient scales do not decay with depth and remain $\mathcal{O}(1)$, making Pre-LN far less dependent on warmup than Post-LN. This is a conclusion near initialization under stated assumptions, not a guarantee for every training stage; many large Pre-LN models still use warmup and learning-rate schedules, so 'warmup-free' is conditional experience, not an architectural guarantee.
 - **The Pre-Norm Dilemma & Architectural Evolutions** `[LITERATURE_RESULT]`:
   - In Pre-LN, residual stream norms grow with depth ($\|x_l\| \sim \mathcal{O}(\sqrt{l})$), causing the relative contribution $\frac{\|F_l\|}{\|x_l\|} \to 0$ in deeper layers (representation capacity dilution).
   - Modern LLMs counter this via:
     1. **Pre-RMSNorm (LLaMA/Mistral/Qwen)**: Replaces LayerNorm with fast reciprocal square root scaling (`torch.rsqrt`).
     2. **DeepNorm (Wang et al., 2022)**: Bounded residual scaling parameters $\alpha, \beta$ that enable 1,000-layer Post-LN training.
     3. **QK-Norm (Dehghani et al., 2023 / Gemma 2)**: Normalizes $Q$ and $K$ heads directly prior to dot products to suppress logit growth in extreme scale regimes.
+
+
+### 6. Masks: Visibility Boundaries and Position Validity `[FACT]`
+
+The bare formula $\text{Softmax}(QK^T/\sqrt{d_k})V$ assumes every query may attend to every key and every position holds real data. Masks remove positions from the Softmax competition before normalization:
+
+- **Padding** only aligns tensor shapes for batched computation; it carries no semantics. A **padding mask** marks which positions are real. A padding token's embedding is **not necessarily zero** — it is a learnable lookup vector unless explicitly frozen (e.g. `padding_idx`), and positional encodings, biases, and normalization can make padded representations nonzero regardless. A measured zero (valid observation) and a padding zero (no observation) are indistinguishable in the tensor; only the mask or length record separates them.
+- A **causal mask** sets future positions ($j>i$) to $-\infty$ before Softmax, enforcing the autoregressive information boundary. Causal masks restrict *visibility*; padding masks mark *validity*; batched decoding normally needs both. Bidirectional encoders need only the padding mask.
+- **A mask guarantees mathematical correctness, not skipped hardware work.** Dense matmuls still compute over padded positions; actually skipping them depends on the kernel (e.g. variable-length FlashAttention interfaces, block-sparse kernels), batching strategy (length bucketing, sequence packing), and hardware. "Masked" does not imply "cheaper" without a named implementation and measurements.
+- **FFN vs Attention**: the feed-forward sublayer applies shared weights independently per token and moves no information across positions; attention is the only cross-token information channel, and masks are boundaries on that channel. Shared weights and cross-token interaction are compatible, not contradictory.
+- **Attention is a mechanism** (compatibility-weighted aggregation, usable inside CNNs, RNNs, GNNs, retrieval); **Transformer is an architecture** (multi-head self-attention + per-token FFN + residuals + normalization + positional information, stacked). Attribute failures and capabilities to the correct level.
 
 ---
 
@@ -139,22 +156,38 @@ class ProductionMHA(nn.Module):
         self.v_proj = nn.Linear(d_model, d_model, bias=False)
         self.out_proj = nn.Linear(d_model, d_model, bias=False)
 
-    def forward(self, x: torch.Tensor, mask: torch.Tensor = None) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, padding_mask: torch.Tensor | None = None) -> torch.Tensor:
+        # x: [B, S, D]; padding_mask: [B, S] bool, True = real token, False = padding
         B, S, D = x.shape
         # [B, S, D] -> [B, S, H, d_k] -> [B, H, S, d_k]
         q = self.q_proj(x).view(B, S, self.n_heads, self.d_k).transpose(1, 2)
         k = self.k_proj(x).view(B, S, self.n_heads, self.d_k).transpose(1, 2)
         v = self.v_proj(x).view(B, S, self.n_heads, self.d_k).transpose(1, 2)
-        
-        # PyTorch 2.x native fused scaled dot-product attention (calls FlashAttention-2/3)
-        context = torch.nn.functional.scaled_dot_product_attention(
-            q, k, v, attn_mask=mask, dropout_p=0.0, is_causal=(mask is None and False)
-        )
-        
+
+        # Causal mask enforces the autoregressive boundary; the padding mask
+        # removes padded keys. Without padding, is_causal=True lets SDPA use
+        # its fused kernel; otherwise build the combined boolean mask
+        # (True = may attend) so both boundaries hold at once.
+        if padding_mask is None:
+            context = torch.nn.functional.scaled_dot_product_attention(
+                q, k, v, dropout_p=0.0, is_causal=True
+            )
+        else:
+            causal_allowed = torch.ones(S, S, dtype=torch.bool, device=x.device).tril()
+            attn_mask = causal_allowed[None, None, :, :] & padding_mask[:, None, None, :]
+            context = torch.nn.functional.scaled_dot_product_attention(
+                q, k, v, attn_mask=attn_mask, dropout_p=0.0, is_causal=False
+            )
+        # Fully masked rows (e.g. an all-padding sequence) can yield NaN;
+        # exclude them via length records or zero them afterwards.
+        context = torch.nan_to_num(context, nan=0.0)
+
         # Concatenate heads: [B, H, S, d_k] -> [B, S, H * d_k] = [B, S, D]
         context = context.transpose(1, 2).contiguous().view(B, S, D)
         return self.out_proj(context)
 ```
+
+Note: masks guarantee mathematical correctness, not skipped hardware work over padded positions (see §6); route production workloads per RULE-405-02 to a FlashAttention/SDPA path that supports masking and variable-length sequences.
 
 ---
 

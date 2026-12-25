@@ -34,6 +34,7 @@ prerequisites:
   - "[[LIB-506 LLM-Grounded 3D Scene QA, Hierarchical Scene Graphs & Embodied Navigation (Agent EN)]]"
   - "[[LIB-508 Gaussian Optimization, Densification, Surface Fidelity & Fast Iteration (Agent EN)]]"
   - "[[LIB-903 Capstone Blueprint & Academic Research Evolution (Agent EN)]]"
+  - "[[LIB-509 Egocentric Episodic Memory & Visual Query Localization (Agent EN)]]"
 successors: []
 ---
 
@@ -42,7 +43,7 @@ successors: []
 # Frontier Vision & Multimodal Capstone Blueprints: Five Grand Research Specifications
 
 ## Conceptual Coordinates & Dependencies
-- **Prerequisites**: [[LIB-407 Fine-Grained Instruction Image Editing & Cross-Attention Preservation (Agent EN)]], [[LIB-408 Context-Aware Object Generation, Illumination Estimation & Image Compositing (Agent EN)]], [[LIB-504 3D Gaussian Splatting Theory & Rasterization (Agent EN)]], [[LIB-505 Open-Vocabulary 3D Gaussian Splatting & Semantic Retrieval (Agent EN)]], [[LIB-506 LLM-Grounded 3D Scene QA, Hierarchical Scene Graphs & Embodied Navigation (Agent EN)]], [[LIB-508 Gaussian Optimization, Densification, Surface Fidelity & Fast Iteration (Agent EN)]], [[LIB-903 Capstone Blueprint & Academic Research Evolution (Agent EN)]].
+- **Prerequisites**: [[LIB-407 Fine-Grained Instruction Image Editing & Cross-Attention Preservation (Agent EN)]], [[LIB-408 Context-Aware Object Generation, Illumination Estimation & Image Compositing (Agent EN)]], [[LIB-504 3D Gaussian Splatting Theory & Rasterization (Agent EN)]], [[LIB-505 Open-Vocabulary 3D Gaussian Splatting & Semantic Retrieval (Agent EN)]], [[LIB-506 LLM-Grounded 3D Scene QA, Hierarchical Scene Graphs & Embodied Navigation (Agent EN)]], [[LIB-508 Gaussian Optimization, Densification, Surface Fidelity & Fast Iteration (Agent EN)]], [[LIB-903 Capstone Blueprint & Academic Research Evolution (Agent EN)]], [[LIB-509 Egocentric Episodic Memory & Visual Query Localization (Agent EN)]].
 - **Successors**: None (Terminal capstone node).
 - **Core Scope**: Translates five historical faculty capstone blueprints into systems architectures (*Note: hardware specs below represent `HISTORICAL_WORKSTATION_TARGET` configs rather than constrained student hardware; for active multi-direction collision auditing and low-compute pilots, consult [[LIB-907 Research Gap Discovery, Novelty Collision & Topic Selection (Agent EN)]]*).
 

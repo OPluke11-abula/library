@@ -68,9 +68,23 @@ successors:
   - 任何接手的後續 Agent 只要讀取 `index.md` 與各分館 `LIB-XXX`，能在 3 秒內無縫繼承人類團隊數個月沉澱的全部認知。
 - **Karpathy 的「LLM Wiki」知識編譯範式 vs. 碎塊化 RAG** `[DESIGN_DECISION]`：
   - 傳統 Naive RAG 將文件盲目切為固定字數碎塊，容易切斷跨段落的數學推導與系統依賴。
-  - 在「LLM Wiki」架構中，原始素材（論文、簡報、代碼庫）先放入 `raw/`，再由 LLM 代理「編譯（Compile）」為結構化 Markdown 維基（`wiki/`，對應本庫之 `LIB-000` 總索引與各分館專卷），自動維護摘要、雙向反向連結（Backlinks）與自動化健檢（Linting，如 `validate_library.py` 檢查前後矛盾與斷鏈），使 Agent 在百篇專卷規模（$\sim 400\text{K}$ 字）下無需碎塊化向量切分即可實現 100% 拓樸精準推理。
+  - 在「LLM Wiki」架構中，原始素材（論文、簡報、代碼庫）先放入 `raw/`，再由 LLM 代理「編譯（Compile）」為結構化 Markdown 維基（`wiki/`，對應本庫之 `LIB-000` 總索引與各分館專卷），自動維護摘要、雙向反向連結（Backlinks）與自動化健檢（Linting，如 `validate_library.py` 檢查前後矛盾與斷鏈），使 Agent 在百篇專卷規模（$\sim 400\text{K}$ 字）下可沿索引與連結拓樸定位原文、減少碎塊化向量切分的上下文斷裂 `[DESIGN_DECISION]`。拓樸可達不等於推理必然正確：編譯摘要可能失真、連結可能過時，關鍵主張仍須回讀原文核對。
 - **三元角色狀態空間與多供應商統一路由 (`provider:model`)** `[FACT]` `[DESIGN_DECISION]`：
   - 現代對話與代理人 API 嚴格區分 `system`（全局人設、行為約束與領域知識基準 $s_{\mathrm{sys}}$）、`user`（環境或人類輸入 $u_t$）與 `assistant`（模型動作與回應 $a_t$），條件生成分佈形式化為 $P_\theta(a_t \mid s_{\mathrm{sys}}, u_1, a_1, \dots, u_t)$。透過統一抽象層（如吳恩達 `aisuite` 之 `provider:model` 路由協議），Agent 可在單一狀態機內無縫切換雲端前沿推理模型與本地端低延遲模型。
+
+#### 五種狀態不可混淆：參數知識、激活、Context、外部記憶、工具結果
+
+Agent 系統中「知識住在哪裡」有五個不同答案，持久性、更新方式與失效方式各異；把任何一者誤認成另一者，都是架構與除錯的常見根源：
+
+| 狀態 | 載體 | 持久性 | 會更新參數嗎 | 主要失效方式 |
+|---|---|---|---|---|
+| 參數知識（Parametric Knowledge） | 模型權重 $\theta$ 中的分散式表徵 | 跨請求常駐，隨模型版本固定 | 只有 Training/微調能改 | 過時、覆蓋外捏造、無法逐條刪除或溯源 |
+| 激活（Activations） | 前向運算中的中間張量（含 KV Cache） | 單次推論/單一序列期間 | 否 | 序列結束即消失；長序列顯存成長 |
+| Context | 本次請求的輸入 Token 序列 | 單次請求（多輪靠宿主重送） | 否 | 截斷、Lost in the Middle、污染累積 |
+| 外部記憶（External Memory） | 檔案、資料庫、向量索引、Wiki | 跨 Session 持久，宿主管理 | 否（改文件即更新，不必重訓） | 檢索漏召回、版本漂移、索引與原文不一致 |
+| 工具結果（Tool Results） | 工具回傳的 Observation | 當次迴圈（寫入外部記憶後才持久） | 否 | 工具錯誤/過時資料被當事實、格式誤讀 |
+
+判讀原則：問「這件事模型下次還記得嗎」先定位它在哪一列——只有參數知識與外部記憶跨請求存在，且前者改版成本高、後者必須重新檢索進 Context 才生效。教學與除錯時先定位障礙屬於哪一列（例如把 Context 截斷誤診為「模型變笨」、把工具回傳錯誤誤診為「幻覺」），再決定修法；此即本卷 §二.3 蘇格拉底式引導除錯「先定位、再修正」的狀態版對照。
 
 ### 3. AI Agent 系統方程式與五大工程演進階梯 (`AI Agent = AI Model + Harness`) `[FACT]` `[DESIGN_DECISION]`
 傳統單輪提示（Zero-Shot Prompt $\to$ LLM $\to$ Output）猶如強迫人類作家「不准按退格鍵、不准查資料、不准修改草稿，從第一個字一路寫到交稿」。在真實工程中，將被動語言模型轉化為可靠代理人的核心公式為：
@@ -141,7 +155,7 @@ $$o_t = \text{Environment}(a_t) \quad \text{[觀察：執行結果回饋]}$$
    - **第一階段（意圖解析與函數參數生成）**：向 LLM 宣告可用工具簽章集合 $\mathcal{F} = \{\texttt{get\_menu}(), \texttt{quote\_order}(\texttt{item\_name}, \texttt{quantity})\}$。當使用者輸入 $u = \text{「我想訂 20 杯麥茶」}$ 時，LLM 不直接心算價格，而是輸出結構化呼叫指令 $a_1 = \texttt{quote\_order("麥茶", 20)}$。
    - **第二階段（宿主確定性執行與 JSON 表單接地合成）**：宿主框架（Harness）攔截並執行真實 Python/資料庫函數，回傳具嚴格欄位名稱之 JSON 資料表單：
      $$o_1 = \texttt{\{"ok": true, "item\_name": "麥茶", "quantity": 20, "unit\_price": 30, "total": 600, "stock": 30, "currency": "TWD", "ordered": false\}}$$
-     再將 $(u, a_1, o_1)$ 一併餵回 LLM 生成最終自然語言回覆 $a_2 \sim P_\theta(a \mid u, a_1, o_1)$，確保金額與庫存 $100\%$ 零幻覺。
+     再將 $(u, a_1, o_1)$ 一併餵回 LLM 生成最終自然語言回覆 $a_2 \sim P_\theta(a \mid u, a_1, o_1)$。金額與庫存數字來自確定性工具回傳而非模型心算，大幅降低捏造風險；但最終回覆仍由 LLM 生成，轉述時仍可能抄錯、漏項或誤讀欄位，關鍵欄位應以程式化檢核（如回覆數字與 $o_1$ 逐欄比對）把關，不可宣稱 $100\%$ 零幻覺。
 3. **Planning（先驗任務規劃與 `<think>` 思維鏈拆解）** 與 **Multiagent Collaboration（多代理協作與 PM 分工）**：
    在執行前先由規劃模型（或具備 `<think>...</think>` 顯式推論標籤之推理模型，如 DeepSeek-R1）將複合需求拆解為子任務序列 $\{g_1, g_2, \dots, g_m\}$，並由 PM（Project Manager）代理依專長分派予對應之計算、檢索或審計子代理協同完成。
 4. **雙層標準化通訊協定正交解耦：Anthropic MCP vs. Google A2A** `[FACT]` `[DESIGN_DECISION]`：
@@ -353,7 +367,7 @@ if __name__ == "__main__":
 - **決策邊界**: 
   - 禁止將關鍵長期記憶僅保留在揮發性的上下文窗口（Context Window）中。
   - 必須強制將架構決策寫入本地 Obsidian Vault Markdown 文件（遵循 `AGENTS.md`, `LIB-XXX` 格式），並透過「LLM Wiki」編譯流程（`raw/` $\to$ 結構化專卷 + 雙向 DAG 連結 + 自動化 Linter 健檢）消除知識碎片與跨卷矛盾。
-- **執行保證**: 保證跨 Agent Session、跨進程具備 100% 可重播之確定性長程記憶。
+- **執行保證**: 使跨 Agent Session、跨進程的長程記憶以檔案形式可稽核、可重讀；實際重播一致性取決於文件是否完整寫入、版本是否受控與後續 Agent 是否確實讀取，不保證 100% 確定性重播。
 
 ### [RULE-703-03] Token 預算經濟學與動態滑動摘要合約 (Token Budget & Memory Pruning Heuristic)
 - **合約等級**: `RESOURCE_CONSTRAINT`

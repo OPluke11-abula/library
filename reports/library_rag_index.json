@@ -2,17 +2,17 @@
   "summary": {
     "provenance_version": "2.0",
     "generation_mode": "clean_committed_corpus",
-    "git_commit_sha": "90164083e0d40577ac30462393855e7720be3851",
-    "corpus_source_commit_sha": "90164083e0d40577ac30462393855e7720be3851",
+    "git_commit_sha": "b143af93ed64b5932ea3a24bb6adf1ac8c0a541b",
+    "corpus_source_commit_sha": "b143af93ed64b5932ea3a24bb6adf1ac8c0a541b",
     "corpus_working_tree_dirty": false,
-    "corpus_sha256": "207e4af292624f9b8e83ea498b340572bd408e98dfd2fa984944737db8b053cc",
-    "volumes_indexed": 32,
-    "bilingual_files_indexed": 64,
-    "parent_sections_count": 522,
-    "child_chunks_count": 1126,
-    "rules_indexed_zh": 130,
-    "rules_indexed_en": 130,
-    "avg_chunk_tokens": 436.4
+    "corpus_sha256": "4cc792ae1470561fe5ae1cff93436eef7c49c487714c2327ce797f5bba358c17",
+    "volumes_indexed": 33,
+    "bilingual_files_indexed": 66,
+    "parent_sections_count": 543,
+    "child_chunks_count": 1185,
+    "rules_indexed_zh": 137,
+    "rules_indexed_en": 137,
+    "avg_chunk_tokens": 450.4
   },
   "dag_prerequisites": {
     "LIB-000": [],
@@ -83,13 +83,15 @@
     ],
     "LIB-505": [
       "LIB-504",
-      "LIB-507"
+      "LIB-507",
+      "LIB-509"
     ],
     "LIB-506": [
       "LIB-504",
       "LIB-505",
       "LIB-602",
-      "LIB-703"
+      "LIB-703",
+      "LIB-509"
     ],
     "LIB-507": [
       "LIB-502",
@@ -101,6 +103,13 @@
       "LIB-104",
       "LIB-203",
       "LIB-504"
+    ],
+    "LIB-509": [
+      "LIB-503",
+      "LIB-502",
+      "LIB-603",
+      "LIB-801",
+      "LIB-102"
     ],
     "LIB-602": [
       "LIB-102",
@@ -155,7 +164,8 @@
       "LIB-505",
       "LIB-506",
       "LIB-508",
-      "LIB-903"
+      "LIB-903",
+      "LIB-509"
     ],
     "LIB-906": [
       "LIB-602",
@@ -196,7 +206,8 @@
       "LIB-406",
       "LIB-602",
       "LIB-603",
-      "LIB-801"
+      "LIB-801",
+      "LIB-509"
     ],
     "LIB-104": [
       "LIB-301",
@@ -252,11 +263,13 @@
     "LIB-502": [
       "LIB-408",
       "LIB-504",
-      "LIB-507"
+      "LIB-507",
+      "LIB-509"
     ],
     "LIB-503": [
       "LIB-904",
-      "LIB-907"
+      "LIB-907",
+      "LIB-509"
     ],
     "LIB-504": [
       "LIB-505",
@@ -280,6 +293,11 @@
       "LIB-507",
       "LIB-905"
     ],
+    "LIB-509": [
+      "LIB-505",
+      "LIB-506",
+      "LIB-905"
+    ],
     "LIB-602": [
       "LIB-506",
       "LIB-603",
@@ -289,7 +307,8 @@
     ],
     "LIB-603": [
       "LIB-703",
-      "LIB-906"
+      "LIB-906",
+      "LIB-509"
     ],
     "LIB-703": [
       "LIB-506",
@@ -304,7 +323,8 @@
       "LIB-704",
       "LIB-802",
       "LIB-901",
-      "LIB-906"
+      "LIB-906",
+      "LIB-509"
     ],
     "LIB-802": [
       "LIB-903"
@@ -771,6 +791,17 @@
       "call_number": "LIB-001",
       "lang": "zh",
       "section_h2": "🧭 一、六大核心基石循序深度解剖",
+      "section_h3": "1.5 知識住在哪裡：參數／激活／Context／外部記憶／工具",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [],
+      "epistemic_weight": 1.0
+    },
+    "LIB-001:zh:S03:C03": {
+      "call_number": "LIB-001",
+      "lang": "zh",
+      "section_h2": "🧭 一、六大核心基石循序深度解剖",
       "section_h3": "2. 損失函數 (Loss Function)：模型怎麼知道自己錯了？",
       "rule_ids": [],
       "defined_rule_ids": [],
@@ -782,7 +813,7 @@
       ],
       "epistemic_weight": 1.0
     },
-    "LIB-001:zh:S03:C03": {
+    "LIB-001:zh:S03:C04": {
       "call_number": "LIB-001",
       "lang": "zh",
       "section_h2": "🧭 一、六大核心基石循序深度解剖",
@@ -793,7 +824,7 @@
       "evidence_tags": [],
       "epistemic_weight": 1.0
     },
-    "LIB-001:zh:S03:C04": {
+    "LIB-001:zh:S03:C05": {
       "call_number": "LIB-001",
       "lang": "zh",
       "section_h2": "🧭 一、六大核心基石循序深度解剖",
@@ -808,7 +839,7 @@
       ],
       "epistemic_weight": 1.0
     },
-    "LIB-001:zh:S03:C05": {
+    "LIB-001:zh:S03:C06": {
       "call_number": "LIB-001",
       "lang": "zh",
       "section_h2": "🧭 一、六大核心基石循序深度解剖",
@@ -819,7 +850,18 @@
       "evidence_tags": [],
       "epistemic_weight": 1.0
     },
-    "LIB-001:zh:S03:C06": {
+    "LIB-001:zh:S03:C07": {
+      "call_number": "LIB-001",
+      "lang": "zh",
+      "section_h2": "🧭 一、六大核心基石循序深度解剖",
+      "section_h3": "5.5 架構分類地圖：DNN 是總稱，Attention 是機制",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [],
+      "epistemic_weight": 1.0
+    },
+    "LIB-001:zh:S03:C08": {
       "call_number": "LIB-001",
       "lang": "zh",
       "section_h2": "🧭 一、六大核心基石循序深度解剖",
@@ -849,6 +891,17 @@
       "lang": "zh",
       "section_h2": "🗺️ 三、頂尖工程師必經的七階學習拓樸路徑",
       "section_h3": "Section Overview",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [],
+      "epistemic_weight": 1.0
+    },
+    "LIB-001:zh:S05:C01": {
+      "call_number": "LIB-001",
+      "lang": "zh",
+      "section_h2": "🗺️ 三、頂尖工程師必經的七階學習拓樸路徑",
+      "section_h3": "插節：怎麼學才學得進去——先定位障礙，再增加知識",
       "rule_ids": [],
       "defined_rule_ids": [],
       "contract_levels": [],
@@ -962,6 +1015,40 @@
       "evidence_tags": [],
       "epistemic_weight": 1.0
     },
+    "LIB-001:zh:S07:C06": {
+      "call_number": "LIB-001",
+      "lang": "zh",
+      "section_h2": "🤖 五、AI Agent 新手除錯與推論不變量合約",
+      "section_h3": "`[RULE-001-06]` 知識狀態類別不變量 (Knowledge-State Category Invariant)",
+      "rule_ids": [
+        "RULE-001-06"
+      ],
+      "defined_rule_ids": [
+        "RULE-001-06"
+      ],
+      "contract_levels": [
+        "HIGH_INVARIANT"
+      ],
+      "evidence_tags": [],
+      "epistemic_weight": 1.0
+    },
+    "LIB-001:zh:S07:C07": {
+      "call_number": "LIB-001",
+      "lang": "zh",
+      "section_h2": "🤖 五、AI Agent 新手除錯與推論不變量合約",
+      "section_h3": "`[RULE-001-07]` 維度語意與框架轉置不變量 (Dimension Semantics & Framework Transpose Invariant)",
+      "rule_ids": [
+        "RULE-001-07"
+      ],
+      "defined_rule_ids": [
+        "RULE-001-07"
+      ],
+      "contract_levels": [
+        "HIGH_INVARIANT"
+      ],
+      "evidence_tags": [],
+      "epistemic_weight": 1.0
+    },
     "LIB-001:zh:S08:C00": {
       "call_number": "LIB-001",
       "lang": "zh",
@@ -1054,7 +1141,7 @@
       "call_number": "LIB-001",
       "lang": "en",
       "section_h2": "2. Mathematical Formalization of the Six Pillars",
-      "section_h3": "Pillar 02: Neural Backbone & Activation Functions",
+      "section_h3": "Pillar 01.5: Where Knowledge Lives — Parameters / Activations / Context / External Memory / Tools",
       "rule_ids": [],
       "defined_rule_ids": [],
       "contract_levels": [],
@@ -1062,6 +1149,17 @@
       "epistemic_weight": 1.0
     },
     "LIB-001:en:S03:C03": {
+      "call_number": "LIB-001",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization of the Six Pillars",
+      "section_h3": "Pillar 02: Neural Backbone & Activation Functions",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [],
+      "epistemic_weight": 1.0
+    },
+    "LIB-001:en:S03:C04": {
       "call_number": "LIB-001",
       "lang": "en",
       "section_h2": "2. Mathematical Formalization of the Six Pillars",
@@ -1076,7 +1174,7 @@
       ],
       "epistemic_weight": 1.0
     },
-    "LIB-001:en:S03:C04": {
+    "LIB-001:en:S03:C05": {
       "call_number": "LIB-001",
       "lang": "en",
       "section_h2": "2. Mathematical Formalization of the Six Pillars",
@@ -1087,7 +1185,7 @@
       "evidence_tags": [],
       "epistemic_weight": 1.0
     },
-    "LIB-001:en:S03:C05": {
+    "LIB-001:en:S03:C06": {
       "call_number": "LIB-001",
       "lang": "en",
       "section_h2": "2. Mathematical Formalization of the Six Pillars",
@@ -1101,11 +1199,33 @@
       ],
       "epistemic_weight": 1.0
     },
-    "LIB-001:en:S03:C06": {
+    "LIB-001:en:S03:C07": {
       "call_number": "LIB-001",
       "lang": "en",
       "section_h2": "2. Mathematical Formalization of the Six Pillars",
       "section_h3": "Pillar 06: CNN Inductive Bias & Translation Equivariance",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [],
+      "epistemic_weight": 1.0
+    },
+    "LIB-001:en:S03:C08": {
+      "call_number": "LIB-001",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization of the Six Pillars",
+      "section_h3": "Pillar 06.5: Architecture Taxonomy — DNN Is an Umbrella Term, Attention Is a Mechanism",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [],
+      "epistemic_weight": 1.0
+    },
+    "LIB-001:en:S03:C09": {
+      "call_number": "LIB-001",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization of the Six Pillars",
+      "section_h3": "Learning-Method Note: Diagnose the Blocker Before Adding Content",
       "rule_ids": [],
       "defined_rule_ids": [],
       "contract_levels": [],
@@ -1204,6 +1324,40 @@
       ],
       "contract_levels": [
         "STABILITY_CRITICAL"
+      ],
+      "evidence_tags": [],
+      "epistemic_weight": 1.0
+    },
+    "LIB-001:en:S05:C06": {
+      "call_number": "LIB-001",
+      "lang": "en",
+      "section_h2": "4. Agent Invariants & Decision Protocols",
+      "section_h3": "[RULE-001-06] Knowledge-State Category Invariant",
+      "rule_ids": [
+        "RULE-001-06"
+      ],
+      "defined_rule_ids": [
+        "RULE-001-06"
+      ],
+      "contract_levels": [
+        "HIGH_INVARIANT"
+      ],
+      "evidence_tags": [],
+      "epistemic_weight": 1.0
+    },
+    "LIB-001:en:S05:C07": {
+      "call_number": "LIB-001",
+      "lang": "en",
+      "section_h2": "4. Agent Invariants & Decision Protocols",
+      "section_h3": "[RULE-001-07] Dimension Semantics & Framework Transpose Invariant",
+      "rule_ids": [
+        "RULE-001-07"
+      ],
+      "defined_rule_ids": [
+        "RULE-001-07"
+      ],
+      "contract_levels": [
+        "HIGH_INVARIANT"
       ],
       "evidence_tags": [],
       "epistemic_weight": 1.0
@@ -1342,7 +1496,8 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [
-        "DERIVATION"
+        "DERIVATION",
+        "HEURISTIC"
       ],
       "epistemic_weight": 1.0
     },
@@ -1586,7 +1741,8 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [
-        "DERIVATION"
+        "DERIVATION",
+        "HEURISTIC"
       ],
       "epistemic_weight": 1.0
     },
@@ -2407,7 +2563,7 @@
       "call_number": "LIB-104",
       "lang": "zh",
       "section_h2": "二、🎓 博士級數學形式化推導：Lipschitz 連續性 `[FACT]`、條件數與 2024 正交化前沿",
-      "section_h3": "3. Adam vs AdamW：L2 正則化與解耦權重衰減的數學分歧",
+      "section_h3": "補充：局部極小值、全域最佳、鞍點，以及 Loss 可以是負數",
       "rule_ids": [],
       "defined_rule_ids": [],
       "contract_levels": [],
@@ -2420,16 +2576,31 @@
       "call_number": "LIB-104",
       "lang": "zh",
       "section_h2": "二、🎓 博士級數學形式化推導：Lipschitz 連續性 `[FACT]`、條件數與 2024 正交化前沿",
+      "section_h3": "3. Adam vs AdamW：L2 正則化與解耦權重衰減的數學分歧",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "LITERATURE_RESULT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-104:zh:S03:C05": {
+      "call_number": "LIB-104",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：Lipschitz 連續性 `[FACT]`、條件數與 2024 正交化前沿",
       "section_h3": "4. 2024 前沿突破：Muon 矩陣正交化更新 (Jordan et al., 2024)",
       "rule_ids": [],
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [
-        "FACT"
+        "FACT",
+        "LITERATURE_RESULT"
       ],
       "epistemic_weight": 1.0
     },
-    "LIB-104:zh:S03:C05": {
+    "LIB-104:zh:S03:C06": {
       "call_number": "LIB-104",
       "lang": "zh",
       "section_h2": "二、🎓 博士級數學形式化推導：Lipschitz 連續性 `[FACT]`、條件數與 2024 正交化前沿",
@@ -2443,7 +2614,7 @@
       ],
       "epistemic_weight": 1.0
     },
-    "LIB-104:zh:S03:C06": {
+    "LIB-104:zh:S03:C07": {
       "call_number": "LIB-104",
       "lang": "zh",
       "section_h2": "二、🎓 博士級數學形式化推導：Lipschitz 連續性 `[FACT]`、條件數與 2024 正交化前沿",
@@ -4065,6 +4236,7 @@
       "evidence_tags": [
         "DERIVATION",
         "FACT",
+        "HEURISTIC",
         "LITERATURE_RESULT"
       ],
       "epistemic_weight": 1.0
@@ -4324,6 +4496,7 @@
       "evidence_tags": [
         "DERIVATION",
         "FACT",
+        "HEURISTIC",
         "LITERATURE_RESULT"
       ],
       "epistemic_weight": 1.0
@@ -4576,6 +4749,19 @@
       ],
       "epistemic_weight": 1.0
     },
+    "LIB-405:zh:S03:C06": {
+      "call_number": "LIB-405",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：縮放係數證明與旋轉位置編碼 (RoPE)",
+      "section_h3": "6. 遮罩（Mask）：誰可以看見誰、哪些位置是真的 `[FACT]`",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT"
+      ],
+      "epistemic_weight": 1.0
+    },
     "LIB-405:zh:S04:C00": {
       "call_number": "LIB-405",
       "lang": "zh",
@@ -4614,9 +4800,13 @@
       "lang": "zh",
       "section_h2": "四、💻 工業級工程實作：多頭自注意力機制 (MHA) 與 RoPE 實作",
       "section_h3": "Section Overview",
-      "rule_ids": [],
+      "rule_ids": [
+        "RULE-405-02"
+      ],
       "defined_rule_ids": [],
-      "contract_levels": [],
+      "contract_levels": [
+        "PERFORMANCE_CRITICAL"
+      ],
       "evidence_tags": [],
       "epistemic_weight": 1.0
     },
@@ -4777,14 +4967,31 @@
       ],
       "epistemic_weight": 1.0
     },
+    "LIB-405:en:S03:C06": {
+      "call_number": "LIB-405",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "6. Masks: Visibility Boundaries and Position Validity `[FACT]`",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT"
+      ],
+      "epistemic_weight": 1.0
+    },
     "LIB-405:en:S04:C00": {
       "call_number": "LIB-405",
       "lang": "en",
       "section_h2": "3. Production PyTorch Implementation: Multi-Head Attention",
       "section_h3": "Section Overview",
-      "rule_ids": [],
+      "rule_ids": [
+        "RULE-405-02"
+      ],
       "defined_rule_ids": [],
-      "contract_levels": [],
+      "contract_levels": [
+        "PERFORMANCE_CRITICAL"
+      ],
       "evidence_tags": [],
       "epistemic_weight": 1.0
     },
@@ -9352,6 +9559,613 @@
       "evidence_tags": [],
       "epistemic_weight": 1.0
     },
+    "LIB-509:zh:S00:C00": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "Overview & Topological Coordinates",
+      "section_h3": "Section Overview",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S01:C00": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "🧭 拓樸導航與概念座標",
+      "section_h3": "Section Overview",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "LITERATURE_RESULT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S02:C00": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "一、💡 學士直觀心智模型：為什麼「記得看過」不等於「知道在哪」？",
+      "section_h3": "Section Overview",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S03:C01": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "二、🎓 任務定義：VQ2D、OVQ2D 與三種位置語意",
+      "section_h3": "1. 離線 VQ2D（Visual Query 2D Localization）`[FACT]`",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S03:C02": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "二、🎓 任務定義：VQ2D、OVQ2D 與三種位置語意",
+      "section_h3": "2. 線上 OVQ2D（Online VQ2D，ESOM 提出）`[FACT]`",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S03:C03": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "二、🎓 任務定義：VQ2D、OVQ2D 與三種位置語意",
+      "section_h3": "3. 三種位置語意（本卷的語意契約）`[SAFETY_BOUND]`",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S04:C01": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "三、Ego4D Episodic Memory：benchmark 權威 `[FACT]`",
+      "section_h3": "1. 四個任務",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S04:C02": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "三、Ego4D Episodic Memory：benchmark 權威 `[FACT]`",
+      "section_h3": "2. Response track 與指標",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S04:C03": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "三、Ego4D Episodic Memory：benchmark 權威 `[FACT]`",
+      "section_h3": "3. 資料切分、授權與取得成本 `[FACT]`",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S05:C00": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "四、ESOM 方法：Object Memory、OMP、QRL `[FACT]`",
+      "section_h3": "Section Overview",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S05:C01": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "四、ESOM 方法：Object Memory、OMP、QRL `[FACT]`",
+      "section_h3": "1. Object Memory（物件記憶）",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S05:C02": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "四、ESOM 方法：Object Memory、OMP、QRL `[FACT]`",
+      "section_h3": "2. OMP（Object Memory Population，記憶寫入）",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "LITERATURE_RESULT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S05:C03": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "四、ESOM 方法：Object Memory、OMP、QRL `[FACT]`",
+      "section_h3": "3. QRL（Query Retrieval & Localization，查詢檢索定位）",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "LITERATURE_RESULT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S05:C04": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "四、ESOM 方法：Object Memory、OMP、QRL `[FACT]`",
+      "section_h3": "4. 指標定義（引用時必須連同門檻）`[FACT]`",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S06:C01": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "五、結果表：real 效能、oracle 上界與不可比對照",
+      "section_h3": "1. Real 配置 vs Oracle 上界（作者報告，Succ 門檻 IoU ≥ 0.05）`[LITERATURE_RESULT]`",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "LITERATURE_RESULT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S06:C02": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "五、結果表：real 效能、oracle 上界與不可比對照",
+      "section_h3": "2. Abstract 標籤對調（erratum 性質）`[FACT]`",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S06:C03": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "五、結果表：real 效能、oracle 上界與不可比對照",
+      "section_h3": "3. 離線對照不可直接比較 `[FACT]` `[LITERATURE_RESULT]`",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "LITERATURE_RESULT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S06:C04": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "五、結果表：real 效能、oracle 上界與不可比對照",
+      "section_h3": "4. 模組指標與下游效能反相關（HOTA 陷阱）`[LITERATURE_RESULT]`",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "LITERATURE_RESULT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 0.98
+    },
+    "LIB-509:zh:S07:C00": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "六、失敗模式與缺口 `[FACT]`",
+      "section_h3": "Section Overview",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S08:C00": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "七、與教授方向的知識缺口對照",
+      "section_h3": "Section Overview",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S09:C01": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "八、🤖 AI Agent 推論協議與決策不變量 (Agent Invariants & Actionable Contracts)",
+      "section_h3": "[RULE-509-01] Oracle 數值引用與 Abstract 對調防護合約 (Oracle Citation & Erratum Guard)",
+      "rule_ids": [
+        "RULE-509-01"
+      ],
+      "defined_rule_ids": [
+        "RULE-509-01"
+      ],
+      "contract_levels": [
+        "CRITICAL_INVARIANT"
+      ],
+      "evidence_tags": [
+        "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S09:C02": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "八、🤖 AI Agent 推論協議與決策不變量 (Agent Invariants & Actionable Contracts)",
+      "section_h3": "[RULE-509-02] Succ 門檻與跨設定比較合約 (Loose-Threshold & Cross-Setting Comparison Guard)",
+      "rule_ids": [
+        "RULE-509-02"
+      ],
+      "defined_rule_ids": [
+        "RULE-509-02"
+      ],
+      "contract_levels": [
+        "CRITICAL_INVARIANT"
+      ],
+      "evidence_tags": [
+        "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S09:C03": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "八、🤖 AI Agent 推論協議與決策不變量 (Agent Invariants & Actionable Contracts)",
+      "section_h3": "[RULE-509-03] 位置語意契約 (Last-Observed Semantics Contract)",
+      "rule_ids": [
+        "RULE-509-03"
+      ],
+      "defined_rule_ids": [
+        "RULE-509-03"
+      ],
+      "contract_levels": [
+        "CRITICAL_INVARIANT"
+      ],
+      "evidence_tags": [
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 0.98
+    },
+    "LIB-509:zh:S09:C04": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "八、🤖 AI Agent 推論協議與決策不變量 (Agent Invariants & Actionable Contracts)",
+      "section_h3": "[RULE-509-04] 模組指標選型防護合約 (Module-Metric Selection Guard)",
+      "rule_ids": [
+        "RULE-509-04"
+      ],
+      "defined_rule_ids": [
+        "RULE-509-04"
+      ],
+      "contract_levels": [
+        "CRITICAL_INVARIANT"
+      ],
+      "evidence_tags": [
+        "LITERATURE_RESULT"
+      ],
+      "epistemic_weight": 0.95
+    },
+    "LIB-509:zh:S09:C05": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "八、🤖 AI Agent 推論協議與決策不變量 (Agent Invariants & Actionable Contracts)",
+      "section_h3": "[RULE-509-05] 未驗證範圍揭露合約 (Unverified-Scope Disclosure)",
+      "rule_ids": [
+        "RULE-509-05"
+      ],
+      "defined_rule_ids": [
+        "RULE-509-05"
+      ],
+      "contract_levels": [
+        "CRITICAL_INVARIANT"
+      ],
+      "evidence_tags": [
+        "FACT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:zh:S10:C00": {
+      "call_number": "LIB-509",
+      "lang": "zh",
+      "section_h2": "九、📚 權威論文與同行評審文獻 (Canonical & Peer-Reviewed References)",
+      "section_h3": "Section Overview",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:en:S00:C00": {
+      "call_number": "LIB-509",
+      "lang": "en",
+      "section_h2": "Overview & Topological Coordinates",
+      "section_h3": "Section Overview",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:en:S01:C00": {
+      "call_number": "LIB-509",
+      "lang": "en",
+      "section_h2": "Conceptual Coordinates & Topological Navigation",
+      "section_h3": "Section Overview",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "LITERATURE_RESULT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:en:S02:C00": {
+      "call_number": "LIB-509",
+      "lang": "en",
+      "section_h2": "1. Task Definitions: VQ2D, OVQ2D, and Location Semantics",
+      "section_h3": "Section Overview",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:en:S03:C00": {
+      "call_number": "LIB-509",
+      "lang": "en",
+      "section_h2": "2. Ego4D Episodic Memory Benchmark `[FACT]`",
+      "section_h3": "Section Overview",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:en:S04:C00": {
+      "call_number": "LIB-509",
+      "lang": "en",
+      "section_h2": "3. ESOM Method: Object Memory, OMP, QRL `[FACT]`",
+      "section_h3": "Section Overview",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "LITERATURE_RESULT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:en:S05:C00": {
+      "call_number": "LIB-509",
+      "lang": "en",
+      "section_h2": "4. Results: Real vs Oracle, Erratum, Incomparable Baselines",
+      "section_h3": "Section Overview",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "LITERATURE_RESULT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:en:S06:C00": {
+      "call_number": "LIB-509",
+      "lang": "en",
+      "section_h2": "5. Failure Modes and Gaps `[FACT]`",
+      "section_h3": "Section Overview",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:en:S07:C00": {
+      "call_number": "LIB-509",
+      "lang": "en",
+      "section_h2": "6. Gap Map vs the Professor's Direction",
+      "section_h3": "Section Overview",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:en:S08:C01": {
+      "call_number": "LIB-509",
+      "lang": "en",
+      "section_h2": "7. AI Agent Inference Contracts & System Invariants",
+      "section_h3": "[RULE-509-01] Oracle Citation & Erratum Guard",
+      "rule_ids": [
+        "RULE-509-01"
+      ],
+      "defined_rule_ids": [
+        "RULE-509-01"
+      ],
+      "contract_levels": [
+        "CRITICAL_INVARIANT"
+      ],
+      "evidence_tags": [
+        "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:en:S08:C02": {
+      "call_number": "LIB-509",
+      "lang": "en",
+      "section_h2": "7. AI Agent Inference Contracts & System Invariants",
+      "section_h3": "[RULE-509-02] Loose-Threshold & Cross-Setting Comparison Guard",
+      "rule_ids": [
+        "RULE-509-02"
+      ],
+      "defined_rule_ids": [
+        "RULE-509-02"
+      ],
+      "contract_levels": [
+        "CRITICAL_INVARIANT"
+      ],
+      "evidence_tags": [
+        "FACT",
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:en:S08:C03": {
+      "call_number": "LIB-509",
+      "lang": "en",
+      "section_h2": "7. AI Agent Inference Contracts & System Invariants",
+      "section_h3": "[RULE-509-03] Last-Observed Semantics Contract",
+      "rule_ids": [
+        "RULE-509-03"
+      ],
+      "defined_rule_ids": [
+        "RULE-509-03"
+      ],
+      "contract_levels": [
+        "CRITICAL_INVARIANT"
+      ],
+      "evidence_tags": [
+        "SAFETY_BOUND"
+      ],
+      "epistemic_weight": 0.98
+    },
+    "LIB-509:en:S08:C04": {
+      "call_number": "LIB-509",
+      "lang": "en",
+      "section_h2": "7. AI Agent Inference Contracts & System Invariants",
+      "section_h3": "[RULE-509-04] Module-Metric Selection Guard",
+      "rule_ids": [
+        "RULE-509-04"
+      ],
+      "defined_rule_ids": [
+        "RULE-509-04"
+      ],
+      "contract_levels": [
+        "CRITICAL_INVARIANT"
+      ],
+      "evidence_tags": [
+        "LITERATURE_RESULT"
+      ],
+      "epistemic_weight": 0.95
+    },
+    "LIB-509:en:S08:C05": {
+      "call_number": "LIB-509",
+      "lang": "en",
+      "section_h2": "7. AI Agent Inference Contracts & System Invariants",
+      "section_h3": "[RULE-509-05] Unverified-Scope Disclosure",
+      "rule_ids": [
+        "RULE-509-05"
+      ],
+      "defined_rule_ids": [
+        "RULE-509-05"
+      ],
+      "contract_levels": [
+        "CRITICAL_INVARIANT"
+      ],
+      "evidence_tags": [
+        "FACT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-509:en:S09:C00": {
+      "call_number": "LIB-509",
+      "lang": "en",
+      "section_h2": "8. Peer-Reviewed References & Literature",
+      "section_h3": "Section Overview",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT"
+      ],
+      "epistemic_weight": 1.0
+    },
     "LIB-602:zh:S00:C00": {
       "call_number": "LIB-602",
       "lang": "zh",
@@ -9499,6 +10313,23 @@
         "FACT",
         "HYPOTHESIS",
         "LITERATURE_RESULT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-602:zh:S03:C08": {
+      "call_number": "LIB-602",
+      "lang": "zh",
+      "section_h2": "二、🎓 博士級數學形式化推導：計算最優邊界與架構閉式解",
+      "section_h3": "8. 生成主線：從 Tokenization 到自迴歸解碼 `[FACT]`",
+      "rule_ids": [
+        "RULE-602-02"
+      ],
+      "defined_rule_ids": [],
+      "contract_levels": [
+        "RESOURCE_CONSTRAINT"
+      ],
+      "evidence_tags": [
+        "FACT"
       ],
       "epistemic_weight": 1.0
     },
@@ -9658,6 +10489,19 @@
         "FACT",
         "HYPOTHESIS",
         "LITERATURE_RESULT"
+      ],
+      "epistemic_weight": 1.0
+    },
+    "LIB-602:en:S03:C03": {
+      "call_number": "LIB-602",
+      "lang": "en",
+      "section_h2": "2. Mathematical Formalization",
+      "section_h3": "3. The Generation Pipeline: Tokenization to Autoregressive Decoding `[FACT]`",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "FACT"
       ],
       "epistemic_weight": 1.0
     },
@@ -13707,6 +14551,17 @@
       "evidence_tags": [],
       "epistemic_weight": 1.0
     },
+    "LIB-904:zh:S07:C04": {
+      "call_number": "LIB-904",
+      "lang": "zh",
+      "section_h2": "六、📚 權威期刊文獻與同行評審論文清單 (Canonical Publications & Academic Literature)",
+      "section_h3": "4. 概念改變與知識修訂 (Conceptual Change & Knowledge Revision)",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [],
+      "epistemic_weight": 1.0
+    },
     "LIB-904:en:S00:C00": {
       "call_number": "LIB-904",
       "lang": "en",
@@ -13917,6 +14772,17 @@
       "lang": "en",
       "section_h2": "6. Canonical Literature References",
       "section_h3": "Section Overview",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [],
+      "epistemic_weight": 1.0
+    },
+    "LIB-904:en:S07:C01": {
+      "call_number": "LIB-904",
+      "lang": "en",
+      "section_h2": "6. Canonical Literature References",
+      "section_h3": "4. Conceptual Change & Knowledge Revision",
       "rule_ids": [],
       "defined_rule_ids": [],
       "contract_levels": [],
@@ -14693,6 +15559,20 @@
       ],
       "epistemic_weight": 0.95
     },
+    "LIB-906:zh:S12:C01": {
+      "call_number": "LIB-906",
+      "lang": "zh",
+      "section_h2": "11. 技術與因果主張校準 / Technical Guardrails",
+      "section_h3": "11.1 概念改變與知識修訂：學習者文獻對本卷的對照 `[LITERATURE_RESULT]`",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "HYPOTHESIS",
+        "LITERATURE_RESULT"
+      ],
+      "epistemic_weight": 0.95
+    },
     "LIB-906:zh:S13:C00": {
       "call_number": "LIB-906",
       "lang": "zh",
@@ -15111,6 +15991,20 @@
       "defined_rule_ids": [],
       "contract_levels": [],
       "evidence_tags": [
+        "LITERATURE_RESULT"
+      ],
+      "epistemic_weight": 0.95
+    },
+    "LIB-906:en:S12:C01": {
+      "call_number": "LIB-906",
+      "lang": "en",
+      "section_h2": "11. Technical & Causal Guardrails",
+      "section_h3": "11.1 Conceptual Change vs Claim Revision `[LITERATURE_RESULT]`",
+      "rule_ids": [],
+      "defined_rule_ids": [],
+      "contract_levels": [],
+      "evidence_tags": [
+        "HYPOTHESIS",
         "LITERATURE_RESULT"
       ],
       "epistemic_weight": 0.95

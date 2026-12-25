@@ -1,9 +1,9 @@
 # 圖書館專案任務與進度交接報告 (Library Stage & Handoff Document)
 
 > **文檔名稱**: `library_stage.md`  
-> **更新時間**: 2026-12-10  
+> **更新時間**: 2026-12-26  
 > **當前交接基準 HEAD**: 動態查詢遠端 `main`；語料來源提交與雜湊另見 `reports/library_integrity.json`（不等同 repository HEAD）  
-> **專案狀態**: 32 卷雙語完備（共 64 個核心雙語檔案），130 條決策合約不變量（100% 合約等級對稱與 Chunk 級權威映射），拓樸 DAG、雙套件 RAG 基準測試（16 題 Golden + 32 題零洩漏 Holdout）與 11 項自動化檢驗全數通過。
+> **專案狀態**: 33 卷雙語完備（共 66 個核心雙語檔案），137 條決策合約不變量（100% 合約等級對稱與 Chunk 級權威映射），拓樸 DAG、雙套件 RAG 基準測試（16 題 Golden + 32 題零洩漏 Holdout）與 11 項自動化檢驗全數通過。
 
 ---
 
@@ -28,20 +28,20 @@
 ### 2.1 客觀已驗證狀態 (System Verified Ground Truth)
 以下為本知識庫經自動化驗證腳本 (`validate_library.py` 11 項嚴格檢查) 與 CI 嚴格把關之客觀技術指標：
 - **版本溯源與基準區隔（不硬編碼流動 HEAD）**：
-  - **Historical Snapshot Commit**：`07b3ca273791ccc90d9de20f8251b7a875f047aa`（僅為早期 28 卷階段歷史基準快照，非現行 32 卷版本）。
+  - **Historical Snapshot Commit**：`07b3ca273791ccc90d9de20f8251b7a875f047aa`（僅為早期 28 卷階段歷史基準快照，非現行 33 卷版本）。
   - **Current Repository HEAD**：執行驗證或建置當下之工作樹頂端（動態由 `git rev-parse HEAD` 取得，不於本交接文件硬編碼以免後續提交失效；執行 Benchmark 時另記錄於 `reports/library_rag_benchmark.json` 之 `benchmark_execution_commit_sha`）。
   - **Corpus Source Commit**：最後一次修改 `LIB-*.md` 知識本體的 Commit SHA（由 `git log -n 1 --pretty=format:%H -- :(glob)**/LIB-*.md` 取得；CI 設定 `fetch-depth: 0` 保留完整歷史，若處於 Shallow Boundary 或無法存取 Git 歷史則誠實標記 `UNKNOWN` 而絕不以未驗證 `HEAD` 冒充，固定記錄於三份報告之 `corpus_source_commit_sha`，同時以 `corpus_working_tree_dirty` 與 `+dirty` 後綴阻絕未提交狀態冒充已提交版）。
-  - **Deterministic Corpus SHA-256 (Canonical LF Rule)**：以跨平台一致的 Canonical LF 規則計算全庫 64 份 `LIB-*.md` 語料雜湊——依 `(LIB-###, zh/en)` 排序讀取各檔原始位元組、僅於雜湊輸入緩衝區將 CRLF (`\r\n`) 正規化為 LF (`\n`)（不改寫磁碟原始檔案），再連同 POSIX 相對路徑與 `\n` 分隔符計算 SHA-256 並寫入 `reports/library_integrity.json`、`reports/library_rag_index.json` 與 `reports/library_rag_benchmark.json` 之 `corpus_sha256` 欄位供即時雜湊比對（確保 Windows CRLF 與 Linux LF 檢出得到相同雜湊，不於此檔硬編碼特定 SHA-256 值）。
+  - **Deterministic Corpus SHA-256 (Canonical LF Rule)**：以跨平台一致的 Canonical LF 規則計算全庫 66 份 `LIB-*.md` 語料雜湊——依 `(LIB-###, zh/en)` 排序讀取各檔原始位元組、僅於雜湊輸入緩衝區將 CRLF (`\r\n`) 正規化為 LF (`\n`)（不改寫磁碟原始檔案），再連同 POSIX 相對路徑與 `\n` 分隔符計算 SHA-256 並寫入 `reports/library_integrity.json`、`reports/library_rag_index.json` 與 `reports/library_rag_benchmark.json` 之 `corpus_sha256` 欄位供即時雜湊比對（確保 Windows CRLF 與 Linux LF 檢出得到相同雜湊，不於此檔硬編碼特定 SHA-256 值）。
 - **雙庫同步狀態**：2026-12-09 遠端 PR #41 已合併；本機開發倉與 OneDrive Obsidian 主庫的當前 HEAD 及乾淨狀態未能查證，零漂移同步 `BLOCKED / UNVERIFIED`（見 §7 LG-02）。歷史成功紀錄不構成現時證據。
-- **卷冊總數與結構對稱**：32 卷（繁體中文 32 卷，英文對齊 32 卷，共 64 份主體文件），已通過自動化檢查所覆蓋之 Call Number、狀態有效性、內文拓樸導航、證據標籤、規則等級與程式語法等門檻；不代表所有科學敘述、外部來源及雙語實質內容已逐項驗證。2026-12-10 全館盤點另發現 module/category、更新日期及引用可追溯性缺口（§7.5）。
-- **決策合約不變量**：精確維持 130 條 `RULE-xxx-xx` 不變量，ID、合約等級（Contract Level）通過中英雙語一致性檢查（0 重複、0 缺失、0 等級漂移）；量化閾值之科學適用性及逐條語義一致性仍需人工查核。
+- **卷冊總數與結構對稱**：33 卷（繁體中文 33 卷，英文對齊 33 卷，共 66 份主體文件），已通過自動化檢查所覆蓋之 Call Number、狀態有效性、內文拓樸導航、證據標籤、規則等級與程式語法等門檻；不代表所有科學敘述、外部來源及雙語實質內容已逐項驗證。2026-12-10 全館盤點另發現 module/category、更新日期及引用可追溯性缺口（§7.5）。
+- **決策合約不變量**：精確維持 137 條 `RULE-xxx-xx` 不變量，ID、合約等級（Contract Level）通過中英雙語一致性檢查（0 重複、0 缺失、0 等級漂移）；量化閾值之科學適用性及逐條語義一致性仍需人工查核。
 - **DAG 拓樸結構**：嚴格有向無環圖，Kahn 演算法拓樸排序與內文 `前置依賴`/`後續節點` 100% 驗證通過，零循環、零孤島、零失效鏈接。
 - **自動化驗證保證**：執行 `python scripts/validate_library.py`（涵蓋 11 項檢查，含強制內文導航、證據分類學覆蓋、文獻引證完整性與 AST 語法）每次實際執行並確認 Exit Code 為 `0` 才能宣稱通過。
 
 ### 2.2 交接文件聲明與元指引 (Handover Document Declarations)
 本文件（`library_stage.md`）作為首席圖書館管理員之跨階段交接藍圖，負責記錄專案演進脈絡、里程碑會計、規範合約與後續維護指引。交接聲明本身隨版本演進持續維護，不影響核心知識庫卷冊之不可變合約。
 
-### 📚 現行 32 卷清單與對齊結構
+### 📚 現行 33 卷清單與對齊結構
 | 索書號 | 中文卷名 | 英文卷名 (Agent EN) | 核心範疇 |
 | :--- | :--- | :--- | :--- |
 | **LIB-000** | 圖書館總覽與拓樸導覽系統 | Grand Library Index & Navigator | 全庫 DAG 拓樸、決策樹、三大學習路徑 |
@@ -64,6 +64,7 @@
 | **LIB-506** | LLM 驅動之 3DGS 導航與問答 | LLM-Grounded 3D Scene QA & Navigation | ConceptGraphs、空間 ReAct 推論迴圈、具身導覽 |
 | **LIB-507** | 少視角 3DGS 幾何可靠性、單目深度先驗與局部仿射校正邊界 | Sparse-View 3DGS Geometry, Depth Priors & Reliability | AffineGS 逆視差局部仿射、In Depth We Trust、DepthGS、P1/P2/P3 姿態協議、非可辨識界 |
 | **LIB-508** | 高斯最佳化理論、MCMC 稠密化、表面不變量與快速收斂 | Gaussian Optimization, Densification, Surface Fidelity & Fast Iteration | AbsGS、3DGS-MCMC、Taming-3DGS、DashGaussian、First-Hit 表面界與鏡面解耦 |
+| **LIB-509** | 第一人稱情節記憶與視覺查詢定位 | Egocentric Episodic Memory & Visual Query Localization | OVQ2D 任務定義、ESOM 串流物件記憶、Ego4D Episodic Memory、Oracle 瓶頸歸因與位置語意契約 |
 | **LIB-602** | 現代大語言模型架構解剖與縮放定律 | Modern LLM Architecture & Scaling Laws | Chinchilla 定律、Decoder-Only、RMSNorm、SwiGLU、GQA、稀疏 MoE |
 | **LIB-603** | 密集檢索、檢索增強生成 (RAG) 與緩存增強生成 (CAG) 系統架構 | Dense Retrieval, RAG & Cache-Augmented Generation Architecture | InfoNCE 互資訊下界、Bi-Encoder vs Cross-Encoder、BM25+RRF、ColBERT MaxSim、GraphRAG 拓樸展開、RAG vs CAG |
 | **LIB-703** | 大模型代理人認知架構與推論協議 | LLM Agent Cognitive Architecture & Protocols | ReAct 思考迴圈、結構化工具模式、動態規劃 |
@@ -575,3 +576,12 @@ Owner 要求研究最新需求並重排任務流。此節更新 §7.17 工作順
 - LIB-K2-20261215：LIB-502 中英 +52/−0，三個 H3：指定點/有向法向 SE(3) 左右擾動及 Adjoint、物件對稱與任務等價及公差非遞移反例、共同參考交叉協方差與配準/絕對誤差分離。來源 Solà et al. arXiv:1812.01537 App.D (169),(175),(181–183)、BOP tasks、NIST traceability policy，已核對原文；前輪 NumPy/SciPy 中心差分、adjoint、共同參考及對稱反例 PASS，解析算例非工業實測。本輪未重跑該數學算例。首次 JS replace 對數學雙美元符號的替換誤解被原文還原檢查攔下，未建立錯誤分支；位置拼接後逆向還原 PASS。候選 90164083e0d40577ac30462393855e7720be3851。
 - [隔離驗證 49539056354](https://github.com/OPluke11-abula/library/actions/runs/49539056354) success：11 integrity、6 provenance、8 retrieval abstention regression、6 CAG compiler contract PASS；不是 LLM 端到端 RAG/CAG，hash vector 非 neural embedding、lexical MaxSim 非神經 ColBERT、真 tokenizer/KV NOT_RUN、ChatGPT 原生 MCP UNVERIFIED。原 hybrid 品質 gate PASS，Golden R@1/R@5/exact-rule R@5 1，Holdout R@1 .9643、R@5 1、exact-rule R@5 .9643、chunk-rule MRR@5 .9018、4/4 abstain；H28 已作診斷，非完全未見泛化。6/6 定向雙語 rank1/non-abstain、verify-paths、73頁 build、53/53 browser、8/8 viewport PASS（非實體裝置）。32卷64檔、130規則/語系、522 parents、1126 chunks；三報告 source 90164083e0d40577ac30462393855e7720be3851、clean committed corpus、SHA256 207e4af292624f9b8e83ea498b340572bd408e98dfd2fa984944737db8b053cc；生成 commit d115df29b5f0b09607dc5d63724492a3507bf3ed，64/64 corpus blob 相符，僅移入三報告不合併隔離 workflow。延遲非受控比較。此前「RAG/CAG 契約 PASS」專指上述檢索及編譯器測試，不代表模型生成或 cache 執行；既有未結義務不取消。
 - K2 CANDIDATE_VERIFIED，正式 PR/Main/Pages/HTTP 及 Drive 同步依實際讀回，不預標 PASS。K6b/K3/K4/K5/F1 及 M1 其他工程義務獨立保留；全部 LG-01–08、三 roadmap、歷史限制不變；無新增付費、實驗、外部委派、排程、通信或其他 Thread 寫入。
+
+### 7.26 Library Maintenance｜任務 A/B 衝刺批次候選（2026-12-26，Asia/Taipei）
+
+- 本批為候選批次，待 PR/CI；尚未合併、部署或公開讀回，不預標 PASS。Owner 2026-12-26 批准 Library 復工後之知識建設與架構裁決：AI-first 三層、LIB-509 為 L1 機器層試點（frontmatter 新增 aliases／last_verified／sources／applicability，zh+en 同步；validator 接受額外欄位，未改 schema）；不全英文、不推倒現有架構。Owner 裁決移除網站與 AI 圖片，獨立基礎設施批次執行（本批不刪 site/assets，知識與基礎設施分開 PR）。
+- 任務 A：新增 LIB-509 第一人稱情節記憶與視覺查詢定位（zh+en，33 卷／66 檔／137 規則）。ESOM（WACV 2026）全文與 Ego4D Episodic Memory 官方文件查核：Abstract Oracle 標籤與 Table 1 對調（OD Oracle 31.91%、OT Oracle 40.55%、Dual Oracle 81.92% 以表格為準）；real 配置 Succ 4.02% 且門檻為 spatiotemporal IoU ≥ 0.05，Oracle 為上界非可部署效能；Ego4D 資料須簽授權協議。DAG 雙向同步（503/502/603/801/102 successors、505/506/905 prerequisites，zh+en），總覽索引與 LIB-000 加列。硬體能力 UNVERIFIED，未宣稱裝置端可行性。
+- 任務 B：12 候選典籍逐項對帳，目標誤述不存在，補齊缺席區分與修正過度宣稱。LIB-001 新增「知識住在哪裡」（參數／激活／Context／外部記憶／工具）、形狀最小範例、架構分類、教學方法與 RULE-001-06/07；LIB-405 新增 Causal/Padding Mask 節與程式碼遮罩修正；LIB-602 新增 Tokenization→Logits→Softmax→解碼→自迴歸生成主線；LIB-101/104/401 公式修正（奇異值能量平方、下降引理充分條件、條件數正定限定、AdaGrad 條件式、28% 算式、GAP 近似不變、RNN 雅可比）；LIB-203/301/603/703 小補與宣稱降格；觸及卷 LIB-001/405/602 順手加 aliases/last_verified。全部 zh+en 同批。
+- 四篇指定文獻查核後收錄：LIB-906 新增「概念改變與知識修訂」節（Chi 1994 理論主張並列動態本體批評、Friedman & Forbus 2011、Friedman et al. 2018 全文查核、Zhang & Fiorella 2024 摘要層級與陰性結果），LIB-904 索引四篇（正式題名、作者、年份、DOI、判定）。不推定與個人經驗之因果。
+- 本地驗證（候選工作樹）：validator 11 integrity PASS（33 卷、66 檔、137 規則/語系、DAG 零循環零不對稱、0 broken links）；回歸測試 29/30 PASS，唯一失敗為 provenance clean-committed gate（reports 為 uncommitted_working_tree，須於提交後以乾淨樹重建三報告再驗，非語料缺陷）；RAG build 543 parents、1185 chunks；Holdout hybrid R@1 .9643、R@5 1、MRR .9821、nDCG .9868、exact-rule R@5 .9643、chunk-rule MRR .9018、4/4 abstain，與前基準一致；Golden hybrid volume R@1/R@5 1、exact-rule R@5 .9375（15/16，新章節 chunk 擠出一位，卷冊召回未退步，保留觀察）。代表查詢：zh「視覺記憶 物件檢索」與 en「episodic memory visual query」皆 LIB-509 rank1，zh「權重矩陣 形狀」LIB-001 rank1，無關天氣查詢正確 abstain。site verify-paths/build NOT_RUN（Owner 已裁決移除網站，獨立基礎設施批次刪除）。
+- 保留限制：GLOBAL_SCOPE_PARTIAL、SCOPE_NOT_FULLY_RECONCILED、NO_VERIFIED_REPLACEMENT；LG-01–08、三 roadmap、K6b/K3/K4/K5/F1、M1 根因、dense-only 例外、真 tokenizer/KV、實體裝置等既有限制不取消。本批無付費、實驗、外部委派、排程或通信。

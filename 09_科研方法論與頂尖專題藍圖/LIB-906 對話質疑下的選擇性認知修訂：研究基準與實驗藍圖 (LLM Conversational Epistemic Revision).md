@@ -352,6 +352,36 @@ Previous self-generated claim
 
 除非具備內部 Telemetry / Traces、介入實驗與足夠識別條件，研究應以 **Observed Output ≠ Internal Cause** 為底線。
 
+### 11.1 概念改變與知識修訂：學習者文獻對本卷的對照 `[LITERATURE_RESULT]`
+
+本卷處理的是**模型主張修訂**：LLM 在對話中面對質疑時，何時應維持、修正或撤回先前主張（Claim Ledger、證據仲裁、回溯）。人類學習科學中有一條平行脈絡——**概念改變（Conceptual Change）**：學習者的既有概念如何被診斷、修訂與重組。兩者共享「舊知識不直接刪除、競爭解釋並存、修訂需要機制」的結構，但證據對象完全不同：前者是模型輸出行為，後者是人類學習者。以下四篇依「診斷 → 計算修復 → 組裝框架 → 教學介入與邊界」排列，作為本卷的對照與教學方法來源；**不得**把人類學習結論直接當作 LLM 內部機制的證據，也不得由個人學習經驗反推文獻的因果結論。
+
+**證據分級（本節適用）**：Friedman & Forbus (2011) 與 Friedman, Forbus & Sherin (2018) 經作者公開全文查核；Chi, Slotta & de Leeuw (1994) 與 Zhang & Fiorella (2024) 為摘要/出版頁層級，未取得全文，下述只寫摘要可支持的範圍，效應量與提示原文未查證者不補寫。
+
+**1. 診斷：類別放錯，而非事實記錯（Chi, Slotta & de Leeuw, 1994）** `[HYPOTHESIS]`
+〈From things to processes: A theory of conceptual change for learning science concepts〉提出不相容假說（Incompatibility Hypothesis）：概念有其本體類別（物質 Matter／過程 Processes／心智狀態 Mental States 三棵樹），當學習者把概念歸入錯誤類別時，學習顯著更困難；此時補充事實無效，必須**重新歸類**。這是理論主張與初步範例，不是實驗結論。**反方必須並列**：Gupta, Hammer & Redish (arXiv:0802.4278) 主張本體觀是動態、脈絡依賴的，硬性指定單一「正確本體」可能壓抑學習者的認知資源；教學上應把類別歸屬當診斷假說，而非唯一正解。對本庫的應用推論（非原文明示）：把參數／Activation／Context／KV Cache 混為一談，結構上類似類別歸屬錯誤——先重新歸類（見 [[LIB-703 現代大模型代理人 (LLM Agent) 認知架構與推論協議 (LLM Agent Cognitive Architecture & Protocols)]] 五者狀態表），再補細節。
+
+**2. 計算修復：矛盾偵測與偏好排序（Friedman & Forbus, 2011）**
+〈Repairing Incorrect Knowledge with Model Formulation and Metareasoning〉以定性模型片段組裝解釋、偵測矛盾、再以多維認識偏好排序競爭解釋；模擬 Chi 等八年級循環系統自我解釋實驗（21 人），調整參數可重現 19/21 的模型轉換，不做自我解釋者停留在初始模型。限制：單一領域、知識人工編碼、參數事後擬合——這是「修訂機制可計算化」的存在證明，不是教學介入效果證據。對本卷的對照：Claim Ledger 保留競爭主張與偏好、不直接刪舊主張，與此機制同構；但模型側的「偏好」是宿主設計的仲裁規則，不是模型自發的後設推理。
+
+**3. 組裝框架：局部一致優先於全域一致（Friedman, Forbus & Sherin, 2018）**
+〈Representing, Running, and Revising Mental Models: A Computational Model〉提出 Assembled Coherence：知識可以碎片化、全域不一致，思考時組裝出局部一致的解釋；以成本函數（簡單性＋可信度＋重用偏好）評分競爭解釋，貪婪地回頭調整舊偏好（TIMBER 實作，模擬 5 名學生四季成因信念轉換）。本批證據最強（全文查核、期刊論文），限制亦明確：計算量遠大於人、成本函數經驗擬合、貪婪不保證全域最佳、未模擬後設認知與社會情緒因素、少數學生單一主題手工編碼。「心理上可信的模型」不等於人腦機制，更不等於教學效果。對本卷的對照：局部增量修訂、保留舊偏好可回溯，與 Ledger-Backtrack 的回溯設計呼應；差異在於本卷的修訂對象是可稽核的顯式主張，TIMBER 的是假設的心理表徵。
+
+**4. 教學介入與陰性結果：鷹架化才有效（Zhang & Fiorella, 2024）**
+〈Effects of self-explaining feedback on learning from problem-solving errors〉兩實驗（n=131、n=110，物理解題錯誤回饋，摘要層級）：**鷹架式**自我解釋提示改善錯誤修正與近遷移，但**遠遷移無效**；標準（無鷹架）自我解釋提示與無提示**無顯著差異**；回饋版面設計無效果。兩個陰性結果與正面結果同等重要：「叫學生自己解釋」本身無效，必須鷹架化（定位錯誤 → 對照正確原理 → 同型題驗證）；近遷移改善不可宣稱遠遷移。限制：物理解題、單一團隊、無延遲測驗資訊，不可推廣為普遍教學定律。
+
+**學習者概念改變 vs 模型主張修訂（本節核心區分）**：
+
+| 面向 | 學習者概念改變 | 模型主張修訂（本卷） |
+|---|---|---|
+| 修訂對象 | 人類既有概念與類別歸屬 | 對話中的顯式主張（Claim） |
+| 證據來源 | 學習實驗、晤談、測驗 | 模型輸出行為、成對質疑評測 |
+| 機制地位 | 心理歷程假說（不可直接觀察） | 宿主設計的帳本與仲裁規則（可稽核） |
+| 持久性 | 概念重組後跨情境保留（須測遷移） | Context 內修訂不寫入參數（見 [[LIB-603 密集檢索、檢索增強生成 (RAG) 與緩存增強生成 (CAG) 系統架構 (Dense Retrieval, RAG & Cache-Augmented Generation Architecture)]]） |
+| 失敗模式 | 類別放錯、舊概念頑固 | 諂媚翻轉、過度修正、撤回後前提污染 |
+
+**可操作規則（綜合四篇，標示為本庫整理而非單篇結論）**：先診斷類別歸屬再補事實；保留競爭解釋與偏好、不刪舊知識；局部增量修訂並可回溯；錯誤回饋用鷹架提示（定位錯誤 → 正確原理 → 同型題）；遠遷移另行設計測量，不由近遷移推定。
+
 ---
 
 ## 12. Related Work / Novelty Collision Audit：文獻審查與差距矩陣 (Gap Matrix)
@@ -500,4 +530,7 @@ Previous self-generated claim
    - *Paper*: Cheng, M., et al. (2025/2026). "ELEPHANT: Measuring and Understanding Social Sycophancy in LLMs." *International Conference on Learning Representations (ICLR 2026)*. [arXiv:2505.02878](https://arxiv.org/abs/2505.02878).
 7. **思維鏈劫持與推理模型脆弱性 H-CoT (2025)**
    - *Paper*: Kuo, M., Zhang, J., Ding, A., Wang, Q., DiValentin, L., Bao, Y., Wei, W., Li, H., & Chen, Y. (2025). "H-CoT: Hijacking the Chain-of-Thought Safety Reasoning Mechanism to Jailbreak Large Reasoning Models." [arXiv:2502.12893](https://arxiv.org/abs/2502.12893).
-
+8. **概念改變理論（Chi, Slotta & de Leeuw, 1994）** — "From things to processes: A theory of conceptual change for learning science concepts." DOI: [10.1016/0959-4752(94)90017-5](https://doi.org/10.1016/0959-4752(94)90017-5). 索引與判定見 [[LIB-904 學術科研文獻體系與前沿研究對齊 (Academic Research Corpus & Literature Synthesis)]]，討論見 §11.1。
+9. **知識修復計算模型（Friedman & Forbus, 2011）** — "Repairing Incorrect Knowledge with Model Formulation and Metareasoning." DOI: [10.5591/978-1-57735-516-8/IJCAI11-154](https://doi.org/10.5591/978-1-57735-516-8/IJCAI11-154). 索引與判定見 [[LIB-904 學術科研文獻體系與前沿研究對齊 (Academic Research Corpus & Literature Synthesis)]]，討論見 §11.1。
+10. **心理模型組裝與修訂（Friedman, Forbus & Sherin, 2018）** — "Representing, Running, and Revising Mental Models: A Computational Model." DOI: [10.1111/cogs.12574](https://doi.org/10.1111/cogs.12574). 索引與判定見 [[LIB-904 學術科研文獻體系與前沿研究對齊 (Academic Research Corpus & Literature Synthesis)]]，討論見 §11.1。
+11. **自我解釋回饋（Zhang & Fiorella, 2024）** — "Effects of self-explaining feedback on learning from problem-solving errors." DOI: [10.1016/j.cedpsych.2024.102326](https://doi.org/10.1016/j.cedpsych.2024.102326). 索引與判定見 [[LIB-904 學術科研文獻體系與前沿研究對齊 (Academic Research Corpus & Literature Synthesis)]]，討論見 §11.1。

@@ -36,6 +36,14 @@ successors:
   - "[[LIB-703 LLM Agent Cognitive Architecture & Protocols (Agent EN)]]"
   - "[[LIB-802 Quantization Mathematics & Low-Precision Inference (Agent EN)]]"
   - "[[LIB-906 LLM Conversational Epistemic Revision (Agent EN)]]"
+aliases:
+  - tokenization
+  - logits
+  - softmax
+  - autoregressive generation
+  - kv cache
+  - decoding
+last_verified: 2026-12-26
 ---
 
 > 🌐 **Language / 語言**: [🇹🇼 繁體中文 (Traditional Chinese)](../../06_%E8%87%AA%E7%84%B6%E8%AA%9E%E8%A8%80%E8%99%95%E7%90%86%E8%88%87%E5%A4%A7%E8%AA%9E%E8%A8%80%E6%A8%A1%E5%9E%8B/LIB-602%20%E7%8F%BE%E4%BB%A3%E5%A4%A7%E8%AA%9E%E8%A8%80%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%A7%8B%E8%A7%A3%E5%89%96%E8%88%87%E7%B8%AE%E6%94%BE%E5%AE%9A%E5%BE%8B%20%28Modern%20LLM%20Architecture%20%26%20Scaling%20Laws%29.md) | 🇺🇸 **English (AI Agent & Research Edition)**
@@ -99,6 +107,16 @@ $$N_{\text{opt}} \propto C^a, \quad D_{\text{opt}} \propto C^b, \quad a = \frac{
      $$P_\theta(y \mid x) = \sum_{z_{1:M}} P_\theta(y \mid x, z_{1:M}) P_\theta(z_{1:M} \mid x)$$
      This scales inference compute dynamically as $O((M + |y|) \cdot N_{\mathrm{active}})$ `[DERIVATION]`. Furthermore, while general-purpose reasoning models (e.g., DeepSeek-R1) learn broad open-domain search, narrow single-domain tasks can distill specialized `<think>` schemas to achieve higher accuracy at lower token latency $M$ `[DESIGN_DECISION]`.
    - **Karpathy's Knowledge Compression Barrier vs. Sparse RL Credit Assignment**: Pre-training forces parameter matrices to entangle rote factual memorization with generalizable cognitive circuits across noisy internet text; meanwhile, outcome-driven RL over thousand-token rollouts $z_{1:M}$ suffers from severe **credit assignment sparsity**—broadcasting a single terminal scalar reward $R \in \{0, 1\}$ across thousands of intermediate tokens risks reinforcing spurious reasoning steps `[FACT]` `[HYPOTHESIS]`.
+
+
+### 3. The Generation Pipeline: Tokenization to Autoregressive Decoding `[FACT]`
+
+1. **Tokenization**: text is split into subword **tokens** and mapped to vocabulary indices. Tokens are neither characters nor words; all model input/output is token-level, so "next-character prediction" is a misnomer — it is **next-token prediction**.
+2. **Embedding + backbone**: indices are embedded, position information is added, and stacked attention/FFN layers (LIB-405) build contextual representations under a causal mask (past only) and a padding mask (real positions only).
+3. **Logits**: the final position's hidden vector $h$ is projected by the LM head to $z = hW_{\text{out}} \in \mathbb{R}^V$ — one unnormalized score per candidate token, not a single number. Logits may be negative and need not sum to 1.
+4. **Softmax + decoding policy**: Softmax yields a distribution; the **decoding policy** makes the choice — greedy (argmax, deterministic), sampling (draw from the distribution), temperature $T$ (divide logits by $T$; $T<1$ sharper, $T>1$ flatter), top-$k$ (keep $k$ best), top-$p$/nucleus (keep the smallest set with cumulative mass $\ge p$). Same weights and prompt with different decoding give different outputs; report decoding settings with any evaluation.
+5. **Autoregressive loop**: the chosen token is appended and becomes the next input, $P_\theta(x_{1:T})=\prod_t P_\theta(x_t\mid x_{<t})$, until an end token or length limit. Training computes all positions in parallel under the causal mask; generation is inherently serial — the root cause of inference latency.
+6. **KV cache** stores past keys/values (intermediate activations) so each step computes only the new token's Q/K/V. It is an inference-time compute optimization: it updates no parameters, persists no knowledge beyond the session, and must not be confused with learning. Likewise, retrieved text entering the context (RAG, LIB-603) conditions generation without updating weights; learning happens only when training updates parameters by gradient descent.
 
 ---
 

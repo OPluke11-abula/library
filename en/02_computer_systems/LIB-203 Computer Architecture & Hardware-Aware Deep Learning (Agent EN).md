@@ -93,6 +93,10 @@ Consider image brightness clamping: `torch.clamp(image * 1.2, 0, 255)`.
 | **High Bandwidth Memory (HBM3)**| 80 GB - 144 GB | ~400 - 800 cycles | 2.0 - 3.35 TB/s |
 | **PCIe Gen 5 Host Transfer** | System DRAM | > 10,000 cycles | 64 GB/s (x16 duplex) |
 
+**Depth-counting convention.** A "4-layer" pyramid $784 \to 256 \to 128 \to 64 \to 32 \to 10$ counts 4 hidden layers but contains 5 trainable Linear maps (244,522 parameters total). Always state the convention when quoting depth.
+
+**Parameters vs activations vs KV cache.** Parameters scale with parameter count only and persist across requests. Activations scale with batch × sequence × hidden × layers (retained for backprop in training). KV cache scales with batch × generated length × layers × KV heads × head dim × 2 and grows linearly during decoding; it is per-sequence intermediate state, not stored knowledge, and updates no parameters. Training memory additionally includes gradients and optimizer states. An attention mask zeroes weights mathematically but does not guarantee the hardware skips masked positions — that depends on kernel implementation and batching.
+
 ### 2. Hardware Special Function Units (SFU) & Reciprocal Square Root `[FACT]`
 In normalization (RMSNorm, LayerNorm) and AdamW optimizer steps, calculating variance reciprocals is a primary hotspot:
 - **Eager Division Trap (`1 / torch.sqrt(x)`)**:

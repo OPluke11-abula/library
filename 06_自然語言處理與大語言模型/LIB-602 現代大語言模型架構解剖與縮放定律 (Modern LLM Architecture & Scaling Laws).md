@@ -39,6 +39,14 @@ successors:
   - "[[LIB-703 現代大模型代理人 (LLM Agent) 認知架構與推論協議 (LLM Agent Cognitive Architecture & Protocols)]]"
   - "[[LIB-802 現代深度學習模型量化理論與低精度推論架構 (Quantization Mathematics & Low-Precision Inference)]]"
   - "[[LIB-906 對話質疑下的選擇性認知修訂：研究基準與實驗藍圖 (LLM Conversational Epistemic Revision)]]"
+aliases:
+  - tokenization
+  - logits
+  - softmax
+  - autoregressive generation
+  - kv cache
+  - decoding
+last_verified: 2026-12-26
 ---
 
 > 🌐 **語言切換 / Language**: 🇹🇼 **繁體中文** | [🇺🇸 English (AI Agent & Research Edition)](../en/06_nlp_and_llms/LIB-602%20Modern%20LLM%20Architecture%20%26%20Scaling%20Laws%20%28Agent%20EN%29.md)
@@ -69,12 +77,12 @@ successors:
 - **訓練 Token 數量 ($D$)**：相當於學生做過的**練習題庫總量**。
 - **算力預算 ($C$)**：你買給他的營養品總經費。
 - **歷史誤區 (Kaplan 2020)**：早期的研究認為「腦容量越大越好」，導致業界訓練了許多參數量極大但只讀過少量資料的「巨大卻飢餓」的模型（如 175B 的 GPT-3 只讀了 300B Tokens）。
-- **Chinchilla 的頓悟 (Hoffmann 2022)**：DeepMind 嚴格證明，給一個巨大的腦袋配太少題目是嚴重的資源浪費！**腦容量與題庫量應當以 1:1 的比例等速擴張**。對於 7B 參數的模型，至少需要餵食 140B ~ 1.4T Tokens 才能達到最優智力。
+- **Chinchilla 的頓悟 (Hoffmann 2022)**：DeepMind 的擬合結果顯示，給一個巨大的腦袋配太少題目是嚴重的資源浪費。所謂「等速擴張」指的是最優參數量與最優數據量對算力的**縮放指數接近相等**（$a\approx0.45$、$b\approx0.55$，見第二章），**不是**參數量與 Token 數本身成 $N:D=1:1$；計算最優點約在 $D\approx20N$（每參數約 20 個訓練 Token）。以 7B 模型為例，計算最優約為 140B Tokens；餵到 1.4T（約 $200N$）屬於刻意過度訓練（Over-training），換取的是推論成本效益，而非訓練算力最優，兩者不可混為一談。
 
 ### 2. 現代大腦的四大手術：RMSNorm、SwiGLU、GQA 與 Weight Tying
-- **手術一：RMSNorm（切除昂貴的均值計算）**：傳統 LayerNorm 每次都要算均值 $\mu$ 再減去，浪費兩次記憶體讀寫。RMSNorm 發現只要保留方差（RMS）縮放，效果完全不變，推論加速 15%！
+- **手術一：RMSNorm（切除昂貴的均值計算）**：傳統 LayerNorm 每次都要算均值 $\mu$ 再減去。RMSNorm 只保留均方根（RMS）縮放，捨棄中心平移；Zhang & Sennrich (2019) 的實驗顯示其效果與 LayerNorm 相當（非數學上「完全不變」，個別任務仍可能有差異），且因少一次規約與減法而更快——加速幅度依實作、序列長度與硬體而定（原文獻報告的量級約一成上下），不可當作固定 15% 的保證值。
 - **手術二：SwiGLU（靈巧門控通道）**：前饋網路不再是死板的線性變換，而是引入一組「開關通道」（Gating），像閥門一樣動態篩選關鍵資訊。
-- **手術三：GQA（KV Cache 減重術）**：多個注意力頭共用同一組 Key/Value 快取，將推論顯存佔用直接砍掉 75%~87.5%，讓消費級顯卡也能跑百億大模型！
+- **手術三：GQA（KV Cache 減重術）**：多個 Query 頭共用同一組 Key/Value 頭。當 $H_Q/H_{KV}=4\sim8$ 時，**KV Cache 本身**的顯存與讀取頻寬降為 MHA 的 $1/4\sim1/8$（即該部分減少 75%~87.5%）；但模型權重、激活值等其他顯存不因此減少，總顯存降幅小於此數字，實際可跑的模型規模仍取決於權重大小與量化方式。
 - **手術四：Weight Tying（輸入與輸出字典共用）**：預測下一個字時，直接拿輸出向量去跟最初的「輸入字典」比對「誰最相似」。讓同一本字典同時負責輸入（Token 轉向量）與輸出（向量轉機率），直接省下數千萬個參數與大量的記憶體空間，是輕量化模型的經典妙招！
 
 ---
@@ -127,7 +135,7 @@ $$\text{SwiGLU}(x) = \left(\text{Swish}_\beta(x W_{\text{gate}}) \otimes x W_{\t
 - **Grouped-Query Attention (GQA)**: $1 < H_{KV} < H_Q$（例如 LLaMA 3 8B 中 $H_Q = 32, H_{KV} = 8$）。
 **KV Cache 記憶體壓縮比**：
 $$\text{Ratio} = \frac{H_Q}{H_{KV}} = 4\times \sim 8\times$$
-推論時單一序列的顯存頻寬需求下降至原本的 25% 以下，使單卡能容納的並行 Batch Size 激增 4 倍！
+推論時 KV Cache 的顯存佔用與讀取頻寬需求降至 MHA 的 $H_{KV}/H_Q$（上例為 25%）；在 KV Cache 為瓶頸的長上下文/大批次場景，這能顯著提高可容納的並行 Batch Size，但增幅受權重顯存、激活值與排程策略共同限制，不保證恰為 4 倍。
 
 ### 5. 輸入輸出權重綁定 (Weight Tying) 的幾何與參數量化 `[FACT]` `[DESIGN_DECISION]` `[LITERATURE_RESULT]`
 在語言模型的兩端，存在兩個極其龐大的矩陣：
@@ -148,7 +156,7 @@ $$y = \sum_{e \in \mathcal{T}_k(x)} G(x)_e \cdot \mathrm{FFN}_e(x), \quad G(x) =
 ### 7. 大語言模型訓練三階段對齊、`<think>` 推論時計算 (Test-Time Compute) 與知識壓縮瓶頸 `[FACT]` `[DERIVATION]` `[LITERATURE_RESULT]`
 現代前沿大語言模型（如 DeepSeek-R1、OpenAI o1/o3、Claude 3.7+）之能力湧現，仰賴**訓練期三階段最佳化**與**推論期思考 Token 動態分配**之協同：
 1. **三階段訓練目標函數演化（Pre-training $\to$ SFT $\to$ Post-training RL）** `[FACT]`：
-   - **Stage 1 — Pre-training（無監督網際網路語料預訓練）**：在大規模文件庫 $\mathcal{D}_{\mathrm{pre}}$ 上最小化下一字元交叉熵 $\mathcal{L}_{\mathrm{PT}}(\theta) = -\mathbb{E}_{x \sim \mathcal{D}_{\mathrm{pre}}} \sum_{t} \log P_\theta(x_t \mid x_{<t})$，建構廣泛世界知識之基礎模型（Base Model）。
+   - **Stage 1 — Pre-training（無監督網際網路語料預訓練）**：在大規模文件庫 $\mathcal{D}_{\mathrm{pre}}$ 上最小化下一 Token 交叉熵 $\mathcal{L}_{\mathrm{PT}}(\theta) = -\mathbb{E}_{x \sim \mathcal{D}_{\mathrm{pre}}} \sum_{t} \log P_\theta(x_t \mid x_{<t})$（$x_t$ 為 Tokenizer 切分出的子詞 Token，非字元），建構廣泛世界知識之基礎模型（Base Model）。
    - **Stage 2 — Supervised Fine-Tuning (SFT，監督式指令微調)**：於高品質指令—回應對 $(x, y) \sim \mathcal{D}_{\mathrm{SFT}}$ 上對齊對話格式與任務服從性。
    - **Stage 3 — Post-training Alignment & RL（後訓練強化學習與對齊）**：透過基於人類回饋或可驗證獎勵之強化學習（RLHF / RLVR，如 GRPO，Guo et al., 2025, arXiv:2501.12948），最大化期望獎勵並以 KL 散度錨定參考分佈：
      $$\max_\theta \; \mathbb{E}_{(q, o) \sim \pi_\theta} \left[ R(q, o) - \beta \, \mathbb{D}_{\mathrm{KL}}\left(\pi_\theta(o \mid q) \parallel \pi_{\mathrm{ref}}(o \mid q)\right) \right]$$
@@ -159,6 +167,53 @@ $$y = \sum_{e \in \mathcal{T}_k(x)} G(x)_e \cdot \mathrm{FFN}_e(x), \quad G(x) =
 3. **Karpathy 論「預訓練知識壓縮障礙」與「強化學習稀疏信號瓶頸」** `[FACT]` `[HYPOTHESIS]`：
    - **知識壓縮障礙（Knowledge Compression Barrier）**：預訓練階段強迫模型在模仿巨量高雜訊網路文本時，將表面事實記憶（Memorization）與演算法泛化電路（Cognitive Circuits）混雜壓縮於同一組權重參數中，導致模型雖能背誦百科卻缺乏如人類實習生般的持續在線概念重組能力。
    - **強化學習（RL）之稀疏信用分配限制（Credit Assignment Bottleneck）**：在長達數千個 Token 的推理軌跡 $z_{1:M}$ 中，終端二元結果獎勵 $R \in \{0, 1\}$ 僅提供極度稀疏之純量信號（$\sim 1\text{ bit}$），將該單一標量均勻回傳以強化或懲罰數千個中間步驟，極易強化偶然猜對的虛假推理路徑（Spurious Reasoning Steps） `[HYPOTHESIS]`。
+
+
+### 8. 生成主線：從 Tokenization 到自迴歸解碼 `[FACT]`
+
+前面各節拆解的是模型「身體」的零件；本節補上它「說話」的完整流程。典型自迴歸 LLM 的每一步生成，依序經過五個階段：
+
+#### (1) Tokenization：文字先變成索引
+
+輸入文字先由 Tokenizer 切分為 **Token** 序列並映射為詞表索引。Token 是子詞單位，不等於字元、也不等於單詞：常見詞可能是一個 Token，生僻詞被拆成多個。模型的全部輸入與輸出都以 Token 為單位，因此「預測下一個字元」是錯誤的描述，正確說法是**預測下一個 Token**（見第 7 小節修正）。
+
+#### (2) Embedding 與 Transformer 主幹：索引變成上下文表示
+
+每個 Token 索引查嵌入矩陣 $W_{\text{emb}}$ 得到向量，加上位置資訊後，經過堆疊的注意力與 FFN 層（LIB-405），每個位置的表示逐步吸收其可見上下文（Causal Mask 保證只看過去，Padding Mask 排除填充位置；批次生成時兩者同時作用，原理見 LIB-405 第 6 小節）。
+
+#### (3) Logits：最後位置輸出 V 維分數向量
+
+主幹最後位置的隱藏向量 $h$ 經 LM Head 投影為 **Logits** $z = h W_{\text{out}} \in \mathbb{R}^{V}$，$V$ 為詞表大小。注意輸出層不是「一個數值」，而是**每個候選 Token 各一個未正規化分數**；Logits 可正可負、總和不必為 1，它們只是相對偏好的原始分數。
+
+#### (4) Softmax 與解碼策略：分數變成選擇
+
+Softmax 將 Logits 轉為機率分佈 $p_i = e^{z_i}/\sum_j e^{z_j}$。但「選哪個 Token」由**解碼策略**決定，不由模型單獨決定：
+
+- **Greedy（貪婪）**：永遠取機率最高者。確定性、可重現，但容易陷入重複與局部最優。
+- **Sampling（抽樣）**：依機率分佈隨機抽取，輸出具多樣性但不確定。
+- **Temperature（溫度）**：Softmax 前將 Logits 除以 $T$。$T<1$ 使分佈更尖銳（更保守），$T>1$ 更平坦（更隨機）；$T\to 0$ 趨近 Greedy。
+- **Top-k**：只保留機率最高的 $k$ 個候選再抽樣，截斷長尾低機率 Token。
+- **Top-p（Nucleus）**：保留累積機率剛達 $p$ 的最小候選集合，集合大小隨分佈尖銳程度自適應。
+
+同一組權重、同一段輸入，換解碼策略就會得到不同輸出；評估模型能力時必須同時報告解碼設定，否則結果不可比。
+
+#### (5) 自迴歸迴圈：選出的 Token 成為下一步輸入
+
+選定的 Token 被接回序列尾端，成為下一步的輸入，整個流程重複，直到產生結束符號或達長度上限：
+
+$$P_\theta(x_{1:T}) = \prod_{t=1}^{T} P_\theta(x_t \mid x_{<t})$$
+
+這正是第 7 小節預訓練目標的推論形式：訓練時以真實前綴平行計算每個位置的下一 Token 機率（Causal Mask 使一次前向同時完成全部位置）；生成時前綴由模型自己的輸出逐步構成，必須串行執行。訓練與生成的這個不對稱，是推論延遲的根本來源。
+
+#### (6) KV Cache：省的是重複計算，不是參數更新
+
+生成第 $t$ 步時，過去位置的 Key、Value 不會改變，若每步重算全部前綴，成本隨長度平方成長。**KV Cache** 把每層已算好的 K、V 保存下來，新 Token 只需計算自己的 Q、K、V 並與快取做注意力，把每步成本壓到與長度線性相關（顯存代價見 RULE-602-02 與 GQA 小節）。
+
+必須分清三件事：
+
+- KV Cache 保存的是**中間激活狀態**，不是模型參數；它隨對話結束而丟棄，不構成永久知識儲存。
+- 使用 KV Cache 是 **Inference 的計算最佳化**，不更新任何權重；生成再多 Token，模型參數也不會因此改變。把「聊得久」誤認為「模型在學習」，是混淆了 Context 內的暫時狀態與參數學習。
+- 同理，外部資料經檢索進入 Context（RAG，見 LIB-603）只影響當次生成的條件，不等於參數更新；真正的學習發生在 Training 階段以梯度更新權重時。
 
 ---
 

@@ -37,6 +37,7 @@ successors:
   - "[[LIB-602 Modern LLM Architecture & Scaling Laws (Agent EN)]]"
   - "[[LIB-603 Dense Retrieval, RAG & Cache-Augmented Generation Architecture (Agent EN)]]"
   - "[[LIB-801 Model Calibration & Uncertainty Estimation (Agent EN)]]"
+  - "[[LIB-509 Egocentric Episodic Memory & Visual Query Localization (Agent EN)]]"
 ---
 
 > 🌐 **Language / 語言**: [🇹🇼 繁體中文 (Traditional Chinese)](../../01_%E6%95%B8%E5%AD%B8%E8%88%87%E7%90%86%E8%AB%96%E5%9F%BA%E7%9F%B3/LIB-102%20%E6%A9%9F%E7%8E%87%E7%B5%B1%E8%A8%88%E3%80%81%E8%B3%87%E8%A8%8A%E7%90%86%E8%AB%96%E8%88%87%E8%AE%8A%E5%88%86%E6%8E%A8%E8%AB%96%E5%9F%BA%E7%9F%B3%20%28Probability,%20Information%20Theory%20%26%20Variational%20Inference%29.md) | 🇺🇸 **English (AI Agent & Research Edition)**
@@ -45,7 +46,7 @@ successors:
 
 ## Conceptual Coordinates & Topological Navigation
 - **Prerequisites**: [[LIB-001 Deep Learning First Principles (Agent EN)]], [[LIB-101 Linear Algebra & High-Dimensional Geometry (Agent EN)]].
-- **Successors**: [[LIB-104 Convex Optimization & Gradient Descent (Agent EN)]], [[LIB-301 Dataset Bias, Domain Shift & Spatial Penalties (Agent EN)]], [[LIB-406 Generative Frontiers - SDE Diffusion to Flow Matching (Agent EN)]], [[LIB-602 Modern LLM Architecture & Scaling Laws (Agent EN)]], [[LIB-603 Dense Retrieval, RAG & Cache-Augmented Generation Architecture (Agent EN)]], [[LIB-801 Model Calibration & Uncertainty Estimation (Agent EN)]].
+- **Successors**: [[LIB-104 Convex Optimization & Gradient Descent (Agent EN)]], [[LIB-301 Dataset Bias, Domain Shift & Spatial Penalties (Agent EN)]], [[LIB-406 Generative Frontiers - SDE Diffusion to Flow Matching (Agent EN)]], [[LIB-602 Modern LLM Architecture & Scaling Laws (Agent EN)]], [[LIB-603 Dense Retrieval, RAG & Cache-Augmented Generation Architecture (Agent EN)]], [[LIB-801 Model Calibration & Uncertainty Estimation (Agent EN)]], [[LIB-509 Egocentric Episodic Memory & Visual Query Localization (Agent EN)]].
 
 ---
 

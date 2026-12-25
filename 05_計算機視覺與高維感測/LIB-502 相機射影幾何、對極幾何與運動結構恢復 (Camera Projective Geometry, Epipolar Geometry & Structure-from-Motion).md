@@ -37,6 +37,7 @@ successors:
   - "[[LIB-408 情境感知擴散物件生成、幾何光照分析與無縫影像融合 (Context-Aware Object Generation, Illumination Estimation & Image Compositing)]]"
   - "[[LIB-504 3D 視覺前沿：神經輻射場 (NeRF) 到 3D 高斯潑濺 (3DGS) 理論與光柵化 (3D Gaussian Splatting Theory & Rasterization)]]"
   - "[[LIB-507 少視角 3DGS 幾何可靠性、單目深度先驗與局部仿射校正邊界 (Sparse-View 3DGS Geometry, Depth Priors & Reliability)]]"
+  - "[[LIB-509 第一人稱情節記憶與視覺查詢定位 (Egocentric Episodic Memory & Visual Query Localization)]]"
 ---
 
 > 🌐 **語言切換 / Language**: 🇹🇼 **繁體中文** | [🇺🇸 English (AI Agent & Research Edition)](../en/05_computer_vision/LIB-502%20Camera%20Projective%20Geometry,%20Epipolar%20Geometry%20%26%20Structure-from-Motion%20%28Agent%20EN%29.md)
@@ -45,7 +46,7 @@ successors:
 
 ## 🧭 拓樸導航與概念座標
 - **前置依賴**：[[LIB-101 線性代數與高維幾何變換本質 (Linear Algebra & High-Dimensional Geometry)]]、[[LIB-104 凸最佳化理論與一階二階梯度下降幾何 (Optimization Theory & Gradient Descent)]]、[[LIB-501 計算機視覺前處理規範與影像質心定位演算法 (CV Preprocessing & Center of Mass Alignment)]]。
-- **後續節點**：[[LIB-408 情境感知擴散物件生成、幾何光照分析與無縫影像融合 (Context-Aware Object Generation, Illumination Estimation & Image Compositing)]]、[[LIB-504 3D 視覺前沿：神經輻射場 (NeRF) 到 3D 高斯潑濺 (3DGS) 理論與光柵化 (3D Gaussian Splatting Theory & Rasterization)]]、[[LIB-507 少視角 3DGS 幾何可靠性、單目深度先驗與局部仿射校正邊界 (Sparse-View 3DGS Geometry, Depth Priors & Reliability)]]。
+- **後續節點**：[[LIB-408 情境感知擴散物件生成、幾何光照分析與無縫影像融合 (Context-Aware Object Generation, Illumination Estimation & Image Compositing)]]、[[LIB-504 3D 視覺前沿：神經輻射場 (NeRF) 到 3D 高斯潑濺 (3DGS) 理論與光柵化 (3D Gaussian Splatting Theory & Rasterization)]]、[[LIB-507 少視角 3DGS 幾何可靠性、單目深度先驗與局部仿射校正邊界 (Sparse-View 3DGS Geometry, Depth Priors & Reliability)]]、[[LIB-509 第一人稱情節記憶與視覺查詢定位 (Egocentric Episodic Memory & Visual Query Localization)]]。
 - **核心定位**：從 2D 影像前處理（LIB-501）到 3D 場景表示與影像合成（LIB-504、LIB-408），本卷建立射影幾何橋樑。COLMAP 是估計相機內外參 $\mathbf K[\mathbf R\mid\mathbf t]$ 與稀疏點雲的常見 SfM 工具，不是所有 NeRF 或 3DGS 方法的必備條件。原始 NeRF 使用已知相機姿態與影像，不要求稀疏點雲；原始 3DGS 使用相機標定時產生的稀疏點初始化。姿態、點雲也可來自其他校正或重建方法，須依方法需求驗證。[NeRF (ECCV 2020)](https://www.ecva.net/papers/eccv_2020/papers_ECCV/html/1473_ECCV_2020_paper.php)；[3DGS (2023)](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/)（原作者摘要查核 2026-12-10）。
 
 ---

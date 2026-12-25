@@ -60,13 +60,11 @@ $$f(y) \le f(x) + \langle \nabla f(x), y - x \rangle + \frac{L}{2} \|y - x\|^2$$
 ### 2. Gradient Descent Step Size Upper Bound
 Setting $y = x - \eta \nabla f(x)$ in the Descent Lemma yields:
 $$f(x - \eta \nabla f(x)) \le f(x) - \eta \left( 1 - \frac{\eta L}{2} \right) \|\nabla f(x)\|^2$$
-To guarantee monotonic loss decrease ($f(x_{t+1}) < f(x_t)$), the learning rate MUST satisfy:
-$$0 < \eta < \frac{2}{L}$$
-Optimal step size: $\eta^* = \frac{1}{L}$, yielding maximum guaranteed decrease per step:
+A **sufficient** condition for guaranteed decrease is $0 < \eta < \frac{2}{L}$ (from $\eta(1-\eta L/2) > 0$); it is not necessary — larger steps may still decrease $f$ on specific problems, just without this guarantee. $\eta^* = \frac{1}{L}$ maximizes the *guaranteed* decrease bound, not necessarily the actual decrease.
 $$f(x_{t+1}) \le f(x_t) - \frac{1}{2L} \|\nabla f(x_t)\|^2$$
 
 ### 3. Ill-Conditioned Ravines & The Hessian Matrix
-The local curvature is determined by the Hessian matrix $H = \nabla^2 f(x)$. If $\kappa = \frac{\lambda_{\max}(H)}{\lambda_{\min}(H)} \gg 1$:
+The local curvature is determined by the Hessian matrix $H = \nabla^2 f(x)$. For positive-definite $H$, the condition number is $\kappa = \lambda_{\max}/\lambda_{\min}$; in general $\kappa_2(A) = \sigma_{\max}/\sigma_{\min}$ (singular values; $\infty$ if singular). The contraction factor $(\kappa-1)/(\kappa+1)$ per step (error norm; squared for function gap) holds for strongly convex quadratics with optimal fixed step size, not for general non-convex landscapes. If $\kappa \gg 1$:
 - Along the high-curvature axis $\lambda_{\max}$, the gradient is large and oscillates wildly.
 - Along the low-curvature valley $\lambda_{\min}$, the gradient is tiny and progress stalls.
 Standard SGD requires step size bounded by $\eta < \frac{2}{\lambda_{\max}}$, resulting in progress along the valley scaled down by $\frac{1}{\kappa}$.
@@ -82,14 +80,18 @@ $$f(x, y) = 0.5x^2 + 2.5y^2, \quad \nabla f(x, y) = [x, 5y]^T, \quad H = \text{d
 Initialized at $(x_0, y_0) = (-7.0, 2.0)$ with base step size $\eta = 0.3 < 2/L = 0.4$:
 1. **Vanilla SGD Oscillation**: $x_{t+1} = 0.7 x_t$ decays monotonically, whereas $y_{t+1} = (1 - 5\eta) y_t = -0.5 y_t$ alternates sign at every step (since $\eta = 0.3 > 1/\lambda_{\max} = 0.2$), zig-zagging across the steep $y$-axis walls.
 2. **Momentum Cancellation ($\gamma = 0.9$)**: Opposing vertical signs cancel in $v_{t,y} = \gamma v_{t-1,y} - \eta (5y_t)$, damping oscillation while accelerating horizontal progress along $x$.
-3. **AdaGrad Monotonic Accumulation Decay (Duchi et al., JMLR 2011)** `[DERIVATION]`:
-   Accumulating un-decayed squared gradients $G_t = \sum_{\tau=1}^t g_\tau \odot g_\tau$ forces the effective step size $\eta_{\text{eff}, i}(t) = \frac{\eta}{\sqrt{G_{t,i}} + \epsilon} \to 0$ as $t \to \infty$, causing premature stagnation in deep non-convex landscapes.
+3. **AdaGrad Monotonic Accumulation (Duchi et al., JMLR 2011)** `[DERIVATION]`:
+   $G_t = \sum_{\tau=1}^t g_\tau \odot g_\tau$ is non-decreasing, so $\eta_{\text{eff},i}(t) = \eta/(\sqrt{G_{t,i}}+\epsilon)$ is non-increasing. It tends to $0$ **only if** $\sum_\tau g_{\tau,i}^2$ diverges; if gradients decay fast enough the sum converges and the effective step stays positive. Premature stagnation is a conditional risk in long non-convex training, not a certainty — and per-coordinate decay is precisely AdaGrad's advantage for sparse features.
 4. **RMSprop & Adam Leaky EMA Preconditioning**:
    Replacing $G_t$ with leaky EMA $v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$ ($\beta_2 \in [0.95, 0.999]$) and bias corrections $\hat{m}_t, \hat{v}_t$ bounds the memory horizon to $\sim \frac{1}{1-\beta_2}$ steps and rescales coordinates by $\approx \text{diag}(H)^{-1/2}$, achieving direct diagonal convergence to $(0, 0)$.
 
 ### 6. Decoupled Weight Decay (AdamW) & Matrix Orthogonalization (Muon) `[LITERATURE_RESULT]`
 - **AdamW (Loshchilov & Hutter, ICLR 2019)**: Standard $L_2$ regularization in Adam mixes $\lambda \theta$ into $g_t$, normalizing weight decay by $\sqrt{\hat{v}_t}$. AdamW decouples weight decay directly: $\theta_{t+1} = (1 - \eta \lambda)\theta_t - \frac{\eta}{\sqrt{\hat{v}_t}+\epsilon}\hat{m}_t$.
 - **Muon (Jordan et al., 2024)**: Applies 5-step Newton-Schulz iteration $X_{k+1} = \frac{1}{2} X_k (3I - X_k^T X_k)$ to orthogonalize 2D momentum matrices ($G \to UV^T$), equalizing singular values to $1$.
+
+Note: orthogonalizing the *update* does not remove the loss landscape's condition number $\kappa$; reported speedups over AdamW are setting-dependent `[LITERATURE_RESULT]`, not guarantees. Likewise, AdamW's generalization benefit is an experimental finding (Loshchilov & Hutter, 2019), not a restored-guarantee.
+
+**Stationary points and negative loss.** A zero gradient may be a local minimum, a global minimum, or a saddle point (Hessian eigenvalues of both signs); small gradient means locally flat, not globally optimal. Large non-convex networks carry no global-optimality guarantee in practice. Loss sign depends on definition — some objectives (entropy-regularized, contrastive, reward-augmented) legitimately take negative values; check the definition before treating negative loss as a bug.
 
 ### 7. Inverse-Problem Regularization: Unique Optimization Is Not Measurement Identifiability
 

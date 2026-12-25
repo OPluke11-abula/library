@@ -61,11 +61,21 @@ successors:
 - 矩陣 $A$ 是一個**空間轉換算子 (Spatial Transformer)**。它將原本空間的標準正交基底（如 $\hat{i}, \hat{j}$），拉伸、旋轉、壓縮並投影為新的基底向量（即 $A$ 的各個行向量 Column Vectors）。
 - 神經網路的每一層全連結層 $y = \sigma(W x + b)$，本質上就是在高維空間中進行：**線性空間旋轉拉伸 ($W$) $\rightarrow$ 空間平移 ($b$) $\rightarrow$ 空間彎折折疊 ($\sigma$, 激活函數)**。
 
+#### 同一層的兩種寫法：$Wx+b$ 與 $XW+b$（形狀與轉置）
+
+上面是單一樣本的欄向量寫法 $y = Wx + b$。實作時通常把 $N$ 個樣本堆成資料矩陣 $X \in \mathbb{R}^{N \times d_{\text{in}}}$（每列一個樣本），同一層寫成列批次形式：
+$$Y = XW + b, \qquad X \in \mathbb{R}^{N \times d_{\text{in}}},\; W \in \mathbb{R}^{d_{\text{in}} \times d_{\text{out}}},\; b \in \mathbb{R}^{d_{\text{out}}},\; Y \in \mathbb{R}^{N \times d_{\text{out}}}$$
+例：輸入特徵 4、輸出特徵 3 時，$W$ 形狀為 $4 \times 3$，共 12 個權重，偏置另有 3 個；$N \times 4$ 乘 $4 \times 3$ 得到 $N \times 3$。若輸入是 $2 \times 3 \times 4$ 張量，線性層沿最後一個維度作用，輸出為 $2 \times 3 \times 3$（前兩個維度只是批次/位置索引，不參與矩陣乘法）。
+
+**框架儲存方向不同，數學相同。** PyTorch `nn.Linear(d_in, d_out)` 內部以轉置方向儲存權重，`weight.shape == (d_out, d_in)`，前向計算等價於 $Y = X W_{\text{stored}}^T + b$。看到權重形狀與公式「相反」時，先確認是儲存慣例還是真的寫反，不要直接判定錯誤。
+
+**五種不可混淆的「維度」：** (1) 模型深度＝層數；(2) 每層特徵維度＝該層向量長度；(3) 資料張量形狀＝含批次軸的各軸長度；(4) 權重矩陣形狀＝（輸入特徵 × 輸出特徵）或其轉置儲存；(5) 參數空間維度＝全部可訓練參數總數。形狀本身不決定每個軸的語意，語意由資料定義與模型結構賦予；二維圖片張量也不自動等於「多筆獨立資料」。
+
 ### 2. 奇異值分解 (SVD) 的物理想像：切西瓜與主成分
 任何一個複雜的高維幾何形變矩陣 $A \in \mathbb{R}^{m \times n}$，都可以被拆解為極其優雅的三步舞曲：
 $$\text{旋轉/正交投影 } V^T \longrightarrow \text{各軸縮放 } \Sigma \longrightarrow \text{再次旋轉 } U$$
 - 奇異值（Singular Values, $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r > 0$）就是這個空間在不同方向上被拉伸的倍率。
-- 如果前 5% 的奇異值總和佔據了 95% 的能量，意味著這個原本看似巨大無比的矩陣，本質上只是在一個**極低維度的超平面**上活動！這正是現代大模型微調 **LoRA (Low-Rank Adaptation)** 的核心數學根基。
+- 矩陣的 Frobenius 能量是奇異值**平方**和：$\|A\|_F^2 = \sum_i \sigma_i^2$。若前 $k$ 個奇異值的平方和佔總能量 95%（即 $\sum_{i=1}^k \sigma_i^2 / \sum_i \sigma_i^2 = 0.95$），表示截斷至秩 $k$ 的 Frobenius 重構誤差只剩總能量的 5%，矩陣的有效作用集中在低維子空間附近。注意「奇異值總和佔比」與「能量（平方和）佔比」是兩個不同量，不可混用；本卷程式碼 `energy_preserved` 用的正是平方和，與此一致。
 
 ---
 
@@ -88,7 +98,7 @@ $$A = U \Sigma V^T$$
 $$\min_{\text{rank}(B) \le k} \|A - B\|_F = \|A - A_k\|_F = \sqrt{\sum_{i=k+1}^r \sigma_i^2}$$
 $$\min_{\text{rank}(B) \le k} \|A - B\|_2 = \|A - A_k\|_2 = \sigma_{k+1}$$
 
-**推論 (LoRA 的理論閉環)**：大語言模型預訓練權重更新矩陣 $\Delta W$ 具有極強的「本質低內在維度 (Low Intrinsic Dimension)」。因此將 $\Delta W$ 分解為 $B \cdot A$（其中 $B \in \mathbb{R}^{d \times r}, A \in \mathbb{R}^{r \times k}, r \ll \min(d, k)$），在 Eckart-Young 定理下幾乎不會損失核心表現力，卻將參數量降低了幾個數量級！
+**與 LoRA 的關係 `[HEURISTIC]`**：Eckart-Young-Mirsky 定理證明的是「給定一個已知矩陣 $A$，截斷 SVD 是其最佳秩 $k$ 逼近」。LoRA 並不是先算出完整的 $\Delta W$ 再做截斷，而是直接以低秩參數化 $\Delta W = BA$（$B \in \mathbb{R}^{d \times r}, A \in \mathbb{R}^{r \times k}, r \ll \min(d, k)$）從頭訓練；「微調更新具有低內在維度」是 Hu et al. (2022) 提出的經驗假說與實驗觀察，不是 Eckart-Young 的推論。定理提供的只是動機：若某個更新矩陣的奇異值能量確實集中於少數方向，低秩表示在逼近意義下損失有限；實際表現仍取決於任務、秩 $r$ 與訓練設定，須以實驗驗證。
 
 ### 4. 任務可識別性、零空間與數值穩定性 (Task Identifiability, Null Space & Conditioning)
 
@@ -255,7 +265,7 @@ assert all(dim % 8 == 0 for dim in (A.shape[0], A.shape[1], B.shape[1])), "維�
 
 1. **Eckart-Young-Mirsky 低秩逼近定理奠基作**
    - *Paper*: Eckart, C., & Young, G. (1936). "The approximation of one matrix by another of lower rank." *Psychometrika*, 1(3), 211-218. DOI: [10.1007/BF02288367](https://doi.org/10.1007/BF02288367).
-   - *Core Contribution*: 首次以幾何嚴密性證明截斷奇異值分解 (Truncated SVD) 在最小二乘與 Frobenius 範數下為任意矩陣之最優低秩逼近，奠定現代 LoRA 與模型壓縮之數學極限。
+   - *Core Contribution*: 首次以幾何嚴密性證明截斷奇異值分解 (Truncated SVD) 在最小二乘與 Frobenius 範數下為任意矩陣之最優低秩逼近，奠定低秩逼近之數學基礎（LoRA 的動機來源之一，非其效能證明）。
 2. **奇異值數值計算經典**
    - *Paper*: Golub, G. H., & Kahan, W. (1965). "Calculating the singular values and pseudo-inverse of a matrix." *SIAM Journal on Numerical Analysis*, Series B, 2(2), 205-224. DOI: [10.1137/0702017](https://doi.org/10.1137/0702017).
    - *Core Contribution*: 提出數值穩定的雙對角化演算法 (Bidiagonalization)，為現代 LAPACK、PyTorch `torch.linalg.svd` 與 SciPy 之底層實作基石。

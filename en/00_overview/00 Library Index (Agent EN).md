@@ -45,6 +45,7 @@ Primary Navigator:
   - [[LIB-506 LLM-Grounded 3D Scene QA, Hierarchical Scene Graphs & Embodied Navigation (Agent EN)]]
   - [[LIB-507 Sparse-View 3DGS Geometry, Depth Priors & Reliability (Agent EN)]]
   - [[LIB-508 Gaussian Optimization, Densification, Surface Fidelity & Fast Iteration (Agent EN)]]
+  - [[LIB-509 Egocentric Episodic Memory & Visual Query Localization (Agent EN)]]
 - **06 Natural Language Processing & Large Language Models**:
   - [[LIB-602 Modern LLM Architecture & Scaling Laws (Agent EN)]]
   - [[LIB-603 Dense Retrieval, RAG & Cache-Augmented Generation Architecture (Agent EN)]]

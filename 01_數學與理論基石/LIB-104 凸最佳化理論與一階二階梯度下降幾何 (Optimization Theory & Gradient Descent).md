@@ -73,7 +73,7 @@ successors:
 
 ### 3. AdamW 的智慧：自適應阻尼與真正的權重衰減
 - 針對不同參數方向的坡度差異，分別給予自適應調整（坡陡的地方縮小步長，坡緩的地方放大步長）。
-- 最關鍵的昇華：**AdamW 將「權重衰減 (Weight Decay)」與「梯度自適應矩」徹底解耦**。讓正則化回歸其本質的幾何收縮，避免了大梯度權重反而無法衰減的致命缺陷。
+- 最關鍵的昇華：**AdamW 將「權重衰減 (Weight Decay)」與「梯度自適應矩」徹底解耦**。讓正則化回歸其本質的幾何收縮，避免大梯度權重的衰減被自適應縮放削弱。
 
 ---
 
@@ -86,15 +86,22 @@ $$\|\nabla f(x) - \nabla f(y)\|_2 \le L \|x - y\|_2$$
 $$f(y) \le f(x) + \langle \nabla f(x), y - x \rangle + \frac{L}{2} \|y - x\|_2^2$$
 若採用標準梯度下降更新步 $x_{t+1} = x_t - \eta \nabla f(x_t)$，代入引理：
 $$f(x_{t+1}) \le f(x_t) - \eta \left(1 - \frac{\eta L}{2}\right) \|\nabla f(x_t)\|_2^2$$
-**定理結論**：當且僅當學習率滿足 $0 < \eta < \frac{2}{L}$ 時，函數值單調遞減；當 $\eta = \frac{1}{L}$ 時，單步保證最大下降量 $-\frac{1}{2L} \|\nabla f(x_t)\|^2$。
+**定理結論**：$0 < \eta < \frac{2}{L}$ 是函數值保證下降的**充分條件**（由上界 $\eta(1-\eta L/2) > 0$ 得出），不是必要條件：特定函數與特定起點下，更大的 $\eta$ 也可能實際下降，只是引理不再提供保證。$\eta = \frac{1}{L}$ 使「保證下降量」$\frac{1}{2L}\|\nabla f(x_t)\|^2$ 最大化；這是上界意義的最優，不保證該步的實際下降量最大。
 
 ### 2. Hessian 矩陣與幾何條件數 (Condition Number)
 對於二階可微函數，其在局部極值點附近的二階泰勒展開為：
 $$f(w) \approx f(w^*) + \frac{1}{2} (w - w^*)^T H (w - w^*)$$
-其中 $H = \nabla^2 f(w^*)$ 為 Hessian 矩陣。設 $H$ 的最大與最小特徵值分別為 $\lambda_{\max}$ 與 $\lambda_{\min}$，則損失曲面的幾何條件數定義為：
-$$\kappa = \frac{\lambda_{\max}}{\lambda_{\min}}$$
-- 當 $\kappa \approx 1$ 時，等高線為各向同性的圓形，SGD 以線性收斂速率快速抵達最優解。
-- 當 $\kappa \gg 1$ 時（深度神經網路中常見 $\kappa > 10^4$），收斂速率衰減至 $O\left(\left(\frac{\kappa - 1}{\kappa + 1}\right)^2\right)$，SGD 在病態曲面上發生嚴重的震盪發散。
+其中 $H = \nabla^2 f(w^*)$ 為 Hessian 矩陣。**當 $H$ 正定**（$\lambda_{\min} > 0$，如強凸函數在極小點附近）時，幾何條件數定義為 $\kappa = \lambda_{\max}/\lambda_{\min}$。一般矩陣（非對稱、半正定或不定）的 2-範數條件數以奇異值定義：$\kappa_2(A) = \sigma_{\max}/\sigma_{\min}$（$\sigma_{\min}$ 為最小奇異值；奇異矩陣 $\kappa_2 = \infty$）。Hessian 不定時 $\lambda_{\min} < 0$，$\lambda_{\max}/\lambda_{\min}$ 為負、無條件數意義，必須改用奇異值比或先區分曲率方向。
+- 當 $\kappa \approx 1$ 時，等高線接近各向同性圓形，梯度下降以線性速率快速收斂。
+- 當 $\kappa \gg 1$ 時收斂變慢。精確的收縮因子只在**強凸二次型**（或等價的正定 Hessian 固定）下成立：取最佳固定步長 $\eta^* = 2/(\lambda_{\max}+\lambda_{\min})$，誤差範數每步收縮因子為 $\frac{\kappa-1}{\kappa+1}$，函數值間隙 $f(x_t)-f^*$ 的收縮因子為其平方 $\left(\frac{\kappa-1}{\kappa+1}\right)^2$。引用時須註明是範數還是函數值、以及強凸二次型前提；一般非凸曲面不適用此速率宣稱。
+
+### 補充：局部極小值、全域最佳、鞍點，以及 Loss 可以是負數
+
+梯度為零的點（駐點）不只有極小值：**局部極小值**在鄰域內最低；**全域最小值**在整個定義域最低；**鞍點**沿某些方向上升、另一些方向下降（Hessian 特徵值有正有負）。一階方法在駐點附近只看得到局部資訊：梯度小只代表「附近平坦」，不代表接近全域最佳。
+
+大型非凸神經網路的損失曲面通常**無法保證找到全域最佳解**，實務上也不以此為目標：訓練找到的是泛化表現足夠好的解。局部極小值未必有害（高維中許多局部極小值的損失相近），鞍點與平坦高原反而常是拖慢訓練的主因；動量、隨機梯度噪聲與自適應步長都是在實務上幫助通過這些區域的手段，但都不構成全域最佳保證。
+
+另外，**Loss 是否可為負取決於定義**：交叉熵、MSE 等常見損失非負，但負對數似然的變體、對比學習目標、含熵正則或獎勵項的目標函數都可以取負值。看到負 Loss 先查定義，不要直接判定程式錯誤；同理 Loss 下降只表示目標函數變小，不自動等於泛化或真實任務能力提升（見 [[LIB-301 資料分佈偏差、領域漂移與空間權重懲罰幾何 (Dataset Bias, Domain Shift & Spatial Penalties)]]）。
 
 ### 3. Adam vs AdamW：L2 正則化與解耦權重衰減的數學分歧
 Loshchilov & Hutter (ICLR 2019) 揭示了深度學習工程界長達數年的核心誤區：
@@ -106,14 +113,14 @@ $$\theta_t = \theta_{t-1} - \frac{\eta}{\sqrt{\hat{v}_t} + \epsilon} \hat{m}_t$$
 
 **AdamW 的解耦修復**：直接在參數更新步上施加獨立的衰減比例：
 $$\theta_t = \theta_{t-1} - \eta \lambda \theta_{t-1} - \frac{\eta}{\sqrt{\hat{v}_t} + \epsilon} \hat{m}_t$$
-這保證了不論該參數歷史梯度規模如何，所有權重均承受恆定比例的衰減率，徹底恢復了泛化能力。
+這使衰減比例不再被 $\sqrt{\hat{v}_t}$ 逐座標縮放（衰減項為 $\eta\lambda\theta_{t-1}$，與梯度歷史解耦）。Loshchilov & Hutter (2019) 在其實驗設定下報告 AdamW 泛化優於 Adam+L2；這是文獻實驗結果 `[LITERATURE_RESULT]`，不是「徹底恢復泛化」的保證，實際效果仍取決於 $\lambda$、學習率排程與任務。
 
 ### 4. 2024 前沿突破：Muon 矩陣正交化更新 (Jordan et al., 2024)
 在 2024 年的大模型訓練前沿中，Keller Jordan 提出的 **Muon 最佳化器** 震動了社群：
 - 對於二維權重矩陣 $W \in \mathbb{R}^{M \times N}$，傳統 AdamW 分別獨立縮放每個元素。
 - Muon 認為神經網路的本質是光譜幾何變換（Spectral Geometry）。它透過**五階 Newton-Schulz 疊代**，在幾何空間中將梯度動量矩陣 $G$ 強制進行正交化（Polar Decomposition $G \to U V^T$）：
   $$X_0 = \frac{G}{\|G\|_F}, \quad X_{k+1} = \frac{1}{2} X_k (3 I - X_k^T X_k)$$
-- 使所有奇異值均被拉平為 1，徹底消除病態曲面條件數 $\kappa$ 的影響，收斂速度大幅超越 AdamW，成為超大模型訓練的次世代候選！
+- 將更新矩陣的奇異值拉平至接近 1（正交化），使更新方向不受梯度動量矩陣自身奇異值分佈的尺度支配。注意：這改變的是**更新步的幾何**，並不消除損失曲面本身的條件數 $\kappa$。Jordan et al. (2024) 報告在特定大模型訓練設定下收斂快於 AdamW `[LITERATURE_RESULT]`；是否適用於其他架構、規模與超參數仍須實驗驗證，Muon 目前定位為前沿候選而非已確立的替代標準。
 
 ### 5. 病態二次曲面基準 $f(x, y) = 0.5x^2 + 2.5y^2$ 軌跡幾何解剖與 AdaGrad 早衰證明 `[DERIVATION]` `[FACT]`
 為直觀定量比較各代最佳化器在峽谷地形中的動態行為，考慮經典二維各向異性二次損失基準函數：
@@ -123,12 +130,10 @@ $$f(x, y) = 0.5x^2 + 2.5y^2, \quad \nabla f(x, y) = \begin{bmatrix} x \\ 5y \end
    單步更新為 $x_{t+1} = (1 - \eta) x_t = 0.7 x_t$，$y_{t+1} = (1 - 5\eta) y_t = -0.5 y_t$。因為 $\eta = 0.3$ 超過了 $y$ 軸無震盪臨界步長 $\frac{1}{\lambda_{\max}} = 0.2$，導致 $y_t$ 每一步正負號反轉（$2.0 \to -1.0 \to +0.5 \to -0.25\dots$），在峽谷兩壁間劇烈鋸齒反彈，而緩坡 $x_t$ 卻收斂遲緩。
 2. **Momentum 動量正負相消 ($\gamma = 0.9$)**：
    動量項 $v_t = \gamma v_{t-1} - \eta \nabla f(x_t, y_t)$ 在 $y$ 軸因正負梯度交替而相互抵消，抑制垂直震盪振幅；在 $x$ 軸則因梯度同號而持續累積動能加速推進。
-3. **AdaGrad 單調累積與有效學習率早衰定理 (Duchi et al., JMLR 2011)** `[DERIVATION]`：
-   AdaGrad 累積從 $t=1$ 起的所有歷史梯度平方和 $G_t = \sum_{\tau=1}^t g_\tau \odot g_\tau$，更新步為 $\theta_{t+1} = \theta_t - \frac{\eta}{\sqrt{G_t} + \epsilon} \odot g_t$。由於平方項非負（$g_{\tau, i}^2 \ge 0$），累積量 $G_{t, i}$ 隨迭代步數單調遞增：
-   $$\lim_{t \to \infty} G_{t, i} = \sum_{\tau=1}^\infty g_{\tau, i}^2 = \infty \implies \lim_{t \to \infty} \eta_{\text{eff}, i}(t) = \frac{\eta}{\sqrt{G_{t, i}} + \epsilon} = 0$$
-   在深度非凸網路長週期訓練中，初期陡峭高原產生的巨額梯度會永久鎖死在分母 $G_t$ 中，導致有效學習率 $\eta_{\text{eff}}(t)$ 在抵達極值點前過早衰減歸零（Premature Stagnation）。
+3. **AdaGrad 單調累積與有效學習率衰減 (Duchi et al., JMLR 2011)** `[DERIVATION]`：
+   AdaGrad 累積歷史梯度平方和 $G_t = \sum_{\tau=1}^t g_\tau \odot g_\tau$，更新步為 $\theta_{t+1} = \theta_t - \frac{\eta}{\sqrt{G_t} + \epsilon} \odot g_t$。因平方項非負，$G_{t,i}$ 單調不減，有效學習率 $\eta_{\text{eff},i}(t) = \eta/(\sqrt{G_{t,i}}+\epsilon)$ 單調不增。**是否趨近於零取決於梯度序列**：若 $\sum_\tau g_{\tau,i}^2 = \infty$（梯度不夠快衰減），則 $\eta_{\text{eff},i}(t) \to 0$；若梯度快速趨近零使級數收斂，$G_{t,i}$ 有限、有效學習率停在正值。實務風險是條件式的：在長週期非凸訓練中，早期大梯度永久留在分母，可能使有效學習率在抵達良好解前過早變得過小（Premature Stagnation）；反之在稀疏特徵場景，這種逐座標衰減正是 AdaGrad 的設計優勢。是否停滯須以實際梯度規模與訓練長度判斷，不可無條件宣稱必然歸零。
 4. **RMSprop 與 Adam 指數移動平均 (EMA) 遺忘機制與偏差修正**：
-   RMSprop 將無界累加改為指數衰減移動平均 $v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t \odot g_t$（$\beta_2 \in [0.9, 0.999]$），使有效記憶視窗限制於近 $\frac{1}{1 - \beta_2}$ 步內，徹底根除 AdaGrad 早衰停滯；Adam 進一步結合一階動量 $m_t$ 與初期零初始化偏差修正 $\hat{m}_t = \frac{m_t}{1 - \beta_1^t}, \hat{v}_t = \frac{v_t}{1 - \beta_2^t}$，在 $f(x,y) = 0.5x^2 + 2.5y^2$ 上自動將 $y$ 軸步長相對於 $x$ 軸壓縮約 $\frac{\|\nabla_y f\|}{\|\nabla_x f\|}$，沿對角最短測地線平滑收斂至 $(0, 0)$。
+   RMSprop 將無界累加改為指數衰減移動平均 $v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t \odot g_t$（$\beta_2 \in [0.9, 0.999]$），使有效記憶視窗限制於近 $\frac{1}{1 - \beta_2}$ 步內，避免分母無界累積（代價是引入遺忘因子等新超參數）；Adam 進一步結合一階動量 $m_t$ 與初期零初始化偏差修正 $\hat{m}_t = \frac{m_t}{1 - \beta_1^t}, \hat{v}_t = \frac{v_t}{1 - \beta_2^t}$，在 $f(x,y) = 0.5x^2 + 2.5y^2$ 上自動將 $y$ 軸步長相對於 $x$ 軸壓縮約 $\frac{\|\nabla_y f\|}{\|\nabla_x f\|}$，沿對角最短測地線平滑收斂至 $(0, 0)$。
 
 ### 6. 反問題正則化：唯一最佳化解不等於量測可識別 (Inverse-Problem Regularization)
 
@@ -287,7 +292,7 @@ if dtype == torch.float16:
    - *Core Contribution*: 利用特徵空間投影大幅降低二階矩陣求逆運算量，逼近自然梯度 (Natural Gradient) 幾何收斂性。
 5. **2024 矩陣正交化最佳化前沿 (Muon)**
    - *Report*: Bernstein, J., et al. (2024). "Muon: An Optimizer for Hidden Layers in Neural Networks." *CleanRL Technical Report*, 2024.
-   - *Core Contribution*: 利用 Newton-Schulz 奇異值正交化疊代取代逐元素梯度更新，徹底消除條件數極度病態引發之訓練震盪。
+   - *Core Contribution*: 利用 Newton-Schulz 奇異值正交化疊代取代逐元素梯度更新，使更新步奇異值均一化（不消除損失曲面條件數本身）。
 6. **AdaGrad 自適應次梯度演算法奠基作 (JMLR 2011)**
    - *Paper*: Duchi, J., Hazan, E., & Singer, Y. (2011). "Adaptive Subgradient Methods for Online Learning and Stochastic Optimization." *Journal of Machine Learning Research (JMLR)*, 12(Jul), 2121-2159.
    - *Core Contribution*: 提出按歷史梯度平方和進行座標級預條件縮放之 AdaGrad 演算法，奠定後續 RMSprop 與 Adam 自適應學習率家族之理論基礎。

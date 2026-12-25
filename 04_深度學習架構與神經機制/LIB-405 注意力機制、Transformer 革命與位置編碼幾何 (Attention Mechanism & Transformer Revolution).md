@@ -35,6 +35,12 @@ successors:
   - "[[LIB-503 現代物件偵測架構、定位不確定性與遮擋校準 (Modern Object Detection, Localization & Occlusion Reliability)]]"
   - "[[LIB-602 現代大語言模型架構解剖與縮放定律 (Modern LLM Architecture & Scaling Laws)]]"
   - "[[LIB-703 現代大模型代理人 (LLM Agent) 認知架構與推論協議 (LLM Agent Cognitive Architecture & Protocols)]]"
+aliases:
+  - attention mask
+  - causal mask
+  - padding mask
+  - transformer
+last_verified: 2026-12-26
 ---
 
 > 🌐 **語言切換 / Language**: 🇹🇼 **繁體中文** | [🇺🇸 English (AI Agent & Research Edition)](../en/04_deep_learning_architectures/LIB-405%20Attention%20Mechanism%20%26%20Transformer%20Revolution%20%28Agent%20EN%29.md)
@@ -107,8 +113,8 @@ $$\langle PE_t^{(i)}, PE_{t+k}^{(i)} \rangle = \cos\big(\omega_i (t+k) - \omega_
 
 #### (3) 從加性正弦到乘性正交 RoPE 的理論演進
 經典 Transformer 採用加性位置注入：$\tilde{x}_t = x_t + PE_t$。計算點積注意力時展開四個交叉項：
-$$(x_m + PE_m)^T (x_n + PE_n) = \underbrace{x_m^T x_n}_{\text{內容-內容}} + \underbrace{x_m^T PE_n + PE_m^T x_n}_{\text{內容-位置交叉污染}} + \underbrace{PE_m^T PE_n}_{\text{純相對位置}}$$
-交叉項的存在強行將語義特徵空間與坐標幾何空間混合，且加性干擾會稀釋語義向量的範數。這一理論局限直接催生了 Su et al. (2024) 的 RoPE（旋轉位置編碼）——將加性向量偏置升維為正交複數乘法旋轉，徹底消滅交叉項。
+$$(x_m + PE_m)^T (x_n + PE_n) = \underbrace{x_m^T x_n}_{\text{內容-內容}} + \underbrace{x_m^T PE_n + PE_m^T x_n}_{\text{內容-絕對位置交叉項}} + \underbrace{PE_m^T PE_n}_{\text{純相對位置}}$$
+交叉項使注意力分數同時依賴內容與**絕對**位置：它不是純粹的「污染」——它確實攜帶絕對位置資訊，代價是語義與坐標在同一內積中耦合、且加性注入會改變語義向量的範數與方向。RoPE（Su et al., 2024）改以正交旋轉注入位置，避免了加性展開的交叉項形式；但位置並未與內容「脫鉤」——旋轉後的內積 $q^T R_{\Theta,\,n-m} k$ 中，相對位置仍透過旋轉矩陣與內容耦合，這正是 RoPE 能以相對距離調控注意力的原因。
 
 ### 4. 旋轉位置編碼 (Rotary Position Embedding, RoPE) 幾何推導
 Su et al. (2024) 提出的 RoPE 成為現代大模型（LLaMA、Mistral）的絕對標配。其目標是尋找一個變換矩陣 $R_{\Theta, m}$，使得在位置 $m$ 的向量 $q$ 與在位置 $n$ 的向量 $k$ 進行內積時，**內積結果只與相對距離 $m - n$ 有關**：
@@ -132,18 +138,63 @@ Transformer 的堆疊穩定性核心取決於層正規化（Normalization）與�
 - **Post-LN (Vaswani et al., 2017 初代架構)**：
   $$x_{l+1} = \text{LayerNorm}\big(x_l + F_l(x_l)\big)$$
   - 殘差相加後被封裝在 LayerNorm 內部。將 $L$ 層展開，主幹不存在直通第 0 層的純淨恆等映射。
-  - **初始化梯度方差陷阱 (Xiong et al., ICML 2020)** `[DERIVATION]`：在隨機初始化時，底層（輸入端）參數梯度範數隨層數衰減為 $\|\nabla_{W_{\text{bottom}}} \mathcal{L}\| = \mathcal{O}(1 / \sqrt{L})$，而頂層為 $\mathcal{O}(1)$。若無學習率預熱（Warmup），頂層過激步幅將直接摧毀網路結構引發發散，因此 Post-LN **強制要求嚴格的 Learning Rate Warmup**。
+  - **初始化梯度方差陷阱 (Xiong et al., ICML 2020)** `[DERIVATION]`：在隨機初始化時，底層（輸入端）參數梯度範數隨層數衰減為 $\|\nabla_{W_{\text{bottom}}} \mathcal{L}\| = \mathcal{O}(1 / \sqrt{L})$，而頂層為 $\mathcal{O}(1)$。若無學習率預熱（Warmup），早期更新容易不穩定甚至發散，因此 Post-LN 在實務上通常需要嚴格的 Learning Rate Warmup（或 DeepNorm 等等效穩定化手段，見下文）。
 - **Pre-LN (GPT-2, LLaMA 等當代大模型主流)**：
   $$x_{l+1} = x_l + F_l\big(\text{LayerNorm}(x_l)\big)$$
   - **恆等高速公路 (Identity Highway)**：$x_L = x_0 + \sum_{l=0}^{L-1} F_l(\text{LN}(x_l))$。
   - 對底層求導具備直通單位矩陣：$\frac{\partial x_L}{\partial x_0} = \mathbf{I} + \sum_{l=0}^{L-1} \frac{\partial F_l}{\partial x_0}$。
-  - Xiong 等人嚴格證明 Pre-LN 各層梯度尺度均勻維持在 $\mathcal{O}(1)$，訓練極度穩健，允許免預熱直接以較大學習率收斂。
+  - Xiong et al. (ICML 2020) 在隨機初始化與簡化假設（平均場近似、子層雅可比受控等）下推導：Pre-LN 各層梯度尺度不隨深度衰減、維持 $\mathcal{O}(1)$ 量級，因此對 Warmup 的依賴遠低於 Post-LN。須注意這是**初始化附近、假設條件下**的結論，不是任意訓練階段的保證；實務上許多 Pre-LN 大模型仍使用 Warmup 與學習率調度來穩定早期訓練，「免預熱」應理解為條件式經驗而非架構保證。
 - **Pre-LN 的表徵退化困境 (The Pre-Norm Dilemma) 與現代防禦** `[LITERATURE_RESULT]`：
   - 隨著層數加深，主幹模長 $\|x_l\|$ 隨層數增長，導致深層子層的相對貢獻 $\frac{\|F_l(\text{LN}(x_l))\|}{\|x_l\|} \to 0$，深層易退化為打醬油的無效恆等傳遞。
   - **現代工業級演進方案**：
     1. **Pre-RMSNorm (LLaMA/Mistral/Qwen)**：切除均值平移，結合硬體 SFU `torch.rsqrt` 加速，兼顧殘差暢通與計算效率。
     2. **DeepNorm (DeepNet, 2022)**：透過理論推導之殘差縮放係數 $\alpha, \beta$ 成功穩定訓練 1000 層 Post-LN，打破深層容量限制。
     3. **QK-Norm (ViT-22B, Gemma 2)**：在點積前對 $Q, K$ 獨立施加 LayerNorm，杜絕注意力矩陣在超深層訓練時之 Logit 數值溢位。
+
+
+### 6. 遮罩（Mask）：誰可以看見誰、哪些位置是真的 `[FACT]`
+
+前五小節的公式 $\text{Attention}(Q,K,V)=\text{Softmax}(QK^T/\sqrt{d_k})V$ 有一個未明說的假設：每個查詢位置可以看見**全部**鍵位置，且序列中每個位置都是真實資料。實務上這兩個假設經常不成立，修正它們的機制就是**遮罩（Mask）**。遮罩不是新的注意力公式，而是**在 Softmax 之前，把不允許參與的位置從競爭中排除**。
+
+#### (1) Padding 與 Padding Mask：形狀對齊不等於資料存在
+
+GPU 批次運算要求同批序列等長。長度不一的序列因此被補上特殊填充符號 **Padding Token**，對齊到批次內的最大長度（或固定窗長）：
+
+- **Padding 的作用只有一個：對齊張量形狀**，讓矩陣乘法可以整批執行。它不攜帶語意，不是「空白字元」，更不是模型應該學習預測的內容。
+- **Padding Mask** 標示哪些位置是真實 Token、哪些是填充位置。被遮罩的鍵位置在 Softmax 前被設為 $-\infty$（實作上用極大負數），其注意力權重趨近於 0，真實位置不會去讀填充位置的 Value。
+- **Padding Token 的 Embedding 不一定為零**：它同樣是詞表中的一個索引，查表得到一個可學習向量；除非實作明確以 `padding_idx` 等機制將其固定為零並阻斷梯度，否則訓練後它一般是非零向量。即使某實作將其固定為零，也不能反推「填充位置天然無資訊」——位置編碼、偏置項與後續層的正規化都可能讓填充位置的表示非零。**結論：不能靠「向量是不是零」判斷位置真假，必須靠 Mask 明確標示。**
+- **真實的零與填充的零語意不同**：真實資料中的數值 0（例如某特徵測量值恰為 0）是有效觀測，模型應據此推論；填充位置的 0 只是「此處無資料」的佔位符。兩者在張量裡長得一模一樣，區分它們的唯一依據是 Mask 或長度紀錄。這與量測科學中「測得零」與「未測量」不可混同是同一原則。
+
+#### (2) Causal Mask：自迴歸的資訊邊界
+
+語言模型逐 Token 生成（見 LIB-602 生成主線節），位置 $t$ 的預測只能使用位置 $\le t$ 的資訊，否則訓練時模型會直接「偷看答案」。**Causal Mask（因果遮罩，又稱 Look-ahead Mask）**把注意力矩陣的上三角（未來位置）全部遮罩：
+
+$$\text{Attention}(Q,K,V)=\text{Softmax}\left(\frac{QK^T}{\sqrt{d_k}}+M\right)V,\qquad M_{ij}=\begin{cases}0 & j\le i\\ -\infty & j>i\end{cases}$$
+
+- Causal Mask 限制的是**可見範圍**，Padding Mask 標示的是**位置真假**；兩者可疊加（相加或取邏輯 AND），批次生成時通常同時存在。
+- 雙向編碼器（如 BERT 類）不使用 Causal Mask，但仍需要 Padding Mask；解碼器兩者皆需。遮罩種類由任務的資訊可用性決定，不是架構裝飾。
+
+#### (3) Mask 不保證硬體省略填充運算 `[FACT]`
+
+Mask 保證的是**數學結果**正確（填充與未來位置權重為 0），不保證**硬體真的少算**：
+
+- 稠密矩陣乘法照樣對填充位置執行完整的乘加運算，Mask 只是在 Softmax 前改寫分數；填充比例高時，浪費的算力與顯存頻寬是真實成本。
+- 是否能跳過填充區塊，取決於 Kernel 實作（如 FlashAttention 的變長序列介面以實際長度打包、區塊稀疏 Kernel 跳過全遮罩瓦片）、批次策略（依長度分桶、打包多條短序列）與硬體支援。**「有 Mask」推不出「已省算力」**，效能宣稱必須指明實作路徑並實測。
+- 同理，Attention Mask 也不保證填充位置的梯度、激活值顯存或 KV Cache 佔用自動消失；這些都由具體實作決定。
+
+#### (4) 逐 Token 共用權重 vs Token 間交互：FFN 與 Attention 的分工
+
+Transformer 每層由兩個性質根本不同的子層組成，混淆它們是理解架構時最常見的錯誤：
+
+- **前饋網路（FFN）是逐 Token 的**：同一組權重矩陣獨立作用於每個位置，$\text{FFN}(x_t)$ 只看 $x_t$ 本身，位置之間**不交換資訊**。它像對每本書用同一套加工流程做內容轉換。
+- **Attention 是 Token 間的**：位置 $i$ 的輸出是所有可見位置 Value 的加權和，權重由 $Q_i$ 與各 $K_j$ 的相容性決定。它是全架構中**唯一讓資訊跨位置流動**的機制（殘差與正規化亦為逐位置操作）。
+- 因此「線性層權重在各 Token 間共用」與「Attention 讓 Token 彼此交互」並不矛盾：前者說的是參數共享，後者說的是資訊流動。遮罩正是加在後者之上的資訊流動邊界。
+
+#### (5) Attention 是機制，Transformer 是架構
+
+- **Attention 是一種機制**：給定查詢、鍵、值，以相容性加權彙總資訊。它可以出現在 CNN、RNN、圖神經網路或檢索系統中，不專屬於 Transformer。
+- **Transformer 是一種架構**：把多頭自注意力、逐 Token FFN、殘差連線、正規化與位置資訊以特定拓樸堆疊而成的完整模型家族；編碼器、解碼器、編碼器—解碼器是其變體。
+- 推論時須分開歸因：遮罩錯誤、位置編碼外推失敗屬於機制/組件層問題；層數、寬度、訓練配方屬於架構/系統層決策。把「用了 Attention」等同於「是 Transformer」，或把 Transformer 的全部能力歸功於 Attention，都會導致錯誤的設計判斷。
 
 ---
 
@@ -208,22 +259,34 @@ class MultiHeadAttentionWithRoPE(nn.Module):
         self.out_proj = nn.Linear(d_model, d_model, bias=False)
         self.rope = RotaryPositionalEmbedding(dim=self.head_dim)
 
-    def forward(self, x: torch.Tensor):
-        # x: [B, S, D]
+    def forward(self, x: torch.Tensor, padding_mask: torch.Tensor | None = None):
+        # x: [B, S, D]；padding_mask: [B, S] bool，True=真實 Token，False=填充位置
         B, S, D = x.shape
         q = self.q_proj(x).view(B, S, self.n_heads, self.head_dim).transpose(1, 2) # [B, H, S, D_h]
         k = self.k_proj(x).view(B, S, self.n_heads, self.head_dim).transpose(1, 2)
         v = self.v_proj(x).view(B, S, self.n_heads, self.head_dim).transpose(1, 2)
-        
+
         # 施加 RoPE 旋轉位置編碼
         q = self.rope(q, S)
         k = self.rope(k, S)
-        
+
         # 縮放點積注意力
         scale = 1.0 / math.sqrt(self.head_dim)
         scores = torch.matmul(q, k.transpose(-2, -1)) * scale # [B, H, S, S]
+
+        # Causal Mask：位置 i 不得看見未來位置 j > i（自迴歸資訊邊界）
+        causal = torch.ones(S, S, dtype=torch.bool, device=x.device).triu(diagonal=1)
+        scores = scores.masked_fill(causal, float("-inf"))
+
+        # Padding Mask：填充位置作為 Key 時權重歸零（形狀對齊不等於資料存在）
+        if padding_mask is not None:
+            key_padding = ~padding_mask[:, None, None, :] # [B, 1, 1, S]
+            scores = scores.masked_fill(key_padding, float("-inf"))
+
         attn_weights = torch.softmax(scores, dim=-1)
-        
+        # 全遮罩列（例如整列皆為填充）Softmax 會產生 NaN，實務上須以長度紀錄排除或事後清零
+        attn_weights = torch.nan_to_num(attn_weights, nan=0.0)
+
         context = torch.matmul(attn_weights, v) # [B, H, S, D_h]
         context = context.transpose(1, 2).contiguous().view(B, S, D)
         return self.out_proj(context)
@@ -235,6 +298,8 @@ if __name__ == "__main__":
     print(f"輸入形狀: {tokens.shape} -> 輸出形狀: {out.shape}")
     assert out.shape == tokens.shape, "張量維度不符！"
 ```
+
+注意：此片段為教學用稠密實作，Mask 只保證結果正確，不保證硬體跳過填充運算（見第 6 小節 (3)）；生產環境應依 RULE-405-02 路由至支援遮罩/變長序列的 FlashAttention 或 SDPA 路徑。
 
 ---
 ---

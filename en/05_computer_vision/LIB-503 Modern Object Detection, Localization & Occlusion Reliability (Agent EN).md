@@ -36,6 +36,7 @@ prerequisites:
 successors:
   - "[[LIB-904 Academic Research Corpus & Literature Synthesis (Agent EN)]]"
   - "[[LIB-907 Research Gap Discovery, Novelty Collision & Topic Selection (Agent EN)]]"
+  - "[[LIB-509 Egocentric Episodic Memory & Visual Query Localization (Agent EN)]]"
 ---
 
 > 🌐 **Language / 語言**: [🇹🇼 繁體中文 (Traditional Chinese)](../../05_%E8%A8%88%E7%AE%97%E6%A9%9F%E8%A6%96%E8%A6%BA%E8%88%87%E9%AB%98%E7%B6%AD%E6%84%9F%E6%B8%AC/LIB-503%20%E7%8F%BE%E4%BB%A3%E7%89%A9%E4%BB%B6%E5%81%B5%E6%B8%AC%E6%9E%B6%E6%A7%8B%E3%80%81%E5%AE%9A%E4%BD%8D%E4%B8%8D%E7%A2%BA%E5%AE%9A%E6%80%A7%E8%88%87%E9%81%AE%E6%93%8B%E6%A0%A1%E6%BA%96%20%28Modern%20Object%20Detection,%20Localization%20%26%20Occlusion%20Reliability%29.md) | 🇺🇸 **English (AI Agent & Research Edition)**
@@ -44,7 +45,7 @@ successors:
 
 ## Conceptual Coordinates & Topological Navigation
 - **Prerequisites**: [[LIB-401 DNN Spatial Limits & CNN Inductive Bias (Agent EN)]], [[LIB-405 Attention Mechanism & Transformer Revolution (Agent EN)]], [[LIB-501 CV Preprocessing & Center of Mass Alignment (Agent EN)]], [[LIB-801 Model Calibration & Uncertainty Estimation (Agent EN)]].
-- **Successors**: [[LIB-904 Academic Research Corpus & Literature Synthesis (Agent EN)]], [[LIB-907 Research Gap Discovery, Novelty Collision & Topic Selection (Agent EN)]].
+- **Successors**: [[LIB-904 Academic Research Corpus & Literature Synthesis (Agent EN)]], [[LIB-907 Research Gap Discovery, Novelty Collision & Topic Selection (Agent EN)]], [[LIB-509 Egocentric Episodic Memory & Visual Query Localization (Agent EN)]].
 - **Core Scope**: Bridges 2D CV preprocessing (`LIB-501`) and literature synthesis (`LIB-904`) by establishing formal mathematical models and system invariants for real-time end-to-end Detection Transformers (`RT-DETR`, `D-FINE`, `DEIM`, `RF-DETR`), tiny-object IoU collapse (`NWD`, `RFLA`, `DQ-DETR`), crowded 2D box occlusion vs. amodal segmentation boundaries, and localization-aware detection calibration (`LaECE`, Two-Step Conformal Prediction).
 
 ---

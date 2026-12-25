@@ -81,6 +81,8 @@ $$r_l = r_{l-1} + ((k_l - 1) d_l) \times j_{l-1}$$
    First-layer CNN filters trained via backpropagation spontaneously converge to oriented Sobel-like gradient operators and Gabor filters.
 2. **VGG Small-Kernel Factorization (Simonyan & Zisserman, ICLR 2015)** `[DERIVATION]`:
    Stacking $m$ stride-1 $3 \times 3$ convolutions yields an effective receptive field $RF = 2m + 1$ ($m=2 \implies 5\times 5$, $m=3 \implies 7\times 7$). For channel width $C$, replacing a single $7 \times 7$ layer ($49 C^2$ parameters, 1 non-linearity) with three $3 \times 3$ layers ($3 \times 9 C^2 = 27 C^2$ parameters, 3 ReLU non-linearities) reduces parameters and MACs by **$44.9\%$**.
+
+Two stacked $3\times3$ convolutions match a $5\times5$ receptive field with $18C^2$ vs $25C^2$ parameters — retaining $18/25 = 72\%$, i.e. a $28\%$ reduction.
 3. **GoogLeNet / Inception $1 \times 1$ Pointwise Bottleneck & Global Average Pooling (`GlobalAvgPool2D`)** (Szegedy et al., CVPR 2015; Lin et al., ICLR 2014) `[DERIVATION]` `[FACT]`:
    - **$1 \times 1$ Bottleneck Compute Compression**: For an input feature map $H \times W \times C_{\text{in}}$ ($C_{\text{in}} = 192$) and a $5 \times 5$ spatial filter outputting $C_{\text{out}} = 32$ channels:
      - Direct $5 \times 5$ convolution requires $5^2 \cdot 192 \cdot 32 = 153,600$ MACs/pixel.
@@ -88,13 +90,15 @@ $$r_l = r_{l-1} + ((k_l - 1) d_l) \times j_{l-1}$$
        $$\text{MACs/pixel}_{\text{bottleneck}} = (1^2 \cdot 192 \cdot 16) + (5^2 \cdot 16 \cdot 32) = 3,072 + 12,800 = 15,872$$
        achieving a **$9.68\times$ reduction** in parameters and FLOPs while preserving the $5 \times 5$ spatial receptive field.
    - **Global Average Pooling (`GlobalAvgPool2D`) vs. Dense Classifier Head**:
-     Flattening a $7 \times 7 \times 512 = 25,088$-dimensional feature map into `Dense(4096)` in VGG-16 consumes $1.0276 \times 10^8$ weights ($74.5\%$ of total network parameters). Replacing `Flatten() + Dense` with `GlobalAvgPool2D` ($z_c = \frac{1}{HW}\sum_{i,j} F_{i,j,c}$) reduces transitional parameters to **$0$** and prevents overfitting.
+     Flattening a $7 \times 7 \times 512 = 25,088$-dimensional feature map into `Dense(4096)` in VGG-16 consumes $1.0276 \times 10^8$ weights ($74.5\%$ of total network parameters). Replacing `Flatten() + Dense` with `GlobalAvgPool2D` ($z_c = \frac{1}{HW}\sum_{i,j} F_{i,j,c}$) reduces transitional parameters to **$0$**, accepts arbitrary input resolution, and yields only *approximate* translation invariance (exact only if input shifts induce exact feature-map shifts, ignoring padding/stride/pooling phase effects) `[HEURISTIC]`; it reduces one overfitting pathway, not overfitting in general.
 
 ### 5. Temporal 1D-CNN (`Conv1D`) vs. Stacked Recurrent Networks (`RNN`) & Tensor Rank Conservation `[DERIVATION]` `[FACT]`
 For discrete token embedding sequences $X \in \mathbb{R}^{B \times T \times D_{\text{emb}}}$:
 1. **Temporal 1D-CNN (`Conv1D + GlobalMaxPool1D`)**: Applies kernel $W \in \mathbb{R}^{k \times D_{\text{emb}} \times C_{\text{out}}}$ across time $T$ with $O(1)$ sequential dependency depth, enabling full GPU warp parallelization across all time steps.
 2. **Stacked Recurrent Networks & Tensor Rank Conservation (`return_sequences=True`)** `[SAFETY_BOUND]`:
    Recurrent cells evolve $h_t^{(l)} = \tanh(W_{xh}^{(l)} h_t^{(l-1)} + W_{hh}^{(l)} h_{t-1}^{(l)} + b_h^{(l)})$ with $O(T)$ sequential depth (where single-step output and state share memory identity). When stacking $L \ge 2$ recurrent layers, every non-terminal layer $l \in \{1, \dots, L-1\}$ MUST preserve the temporal axis by emitting a 3D tensor $H^{(l)} \in \mathbb{R}^{B \times T \times D_h}$ (`return_sequences=True`), whereas only the final recurrent layer $L$ collapses the time dimension to $h_T^{(L)} \in \mathbb{R}^{B \times D_h}$ (`return_sequences=False`) before dense classification.
+
+The Jacobian chain is $\frac{\partial h_T}{\partial h_1} = \prod_{t=T}^{2} \mathrm{diag}(1-h_t^2) W_{hh}$ (reverse-time order; no transpose under the column-vector convention — transposes appear only in backpropagated gradients), whose norm growth/decay governs vanishing/exploding gradients.
 
 ---
 

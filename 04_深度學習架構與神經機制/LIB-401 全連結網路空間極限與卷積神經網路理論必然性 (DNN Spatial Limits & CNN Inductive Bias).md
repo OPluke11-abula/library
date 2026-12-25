@@ -92,7 +92,7 @@ $$\begin{aligned}
 ### 3. 感受野 (Receptive Field) 的階層遞迴公式
 設第 $l$ 層的卷積核尺寸為 $k_l$，步幅為 $s_l$。其感受野 $RF_l$ 滿足數學遞迴：
 $$RF_l = RF_{l-1} + (k_l - 1) \cdot \prod_{i=1}^{l-1} s_i, \quad \text{其中 } RF_0 = 1$$
-深層網路透過堆疊多個小卷積核（如兩個 $3 \times 3$ 卷積核等效於一個 $5 \times 5$ 的感受野，但參數量減少了 $2 \times 9 / 25 = 28\%$，且多了兩次非線性激活），實現由局部邊緣向全域抽象語意的金字塔式提煉。
+深層網路透過堆疊多個小卷積核（如兩個 $3 \times 3$ 卷積核等效於一個 $5 \times 5$ 的感受野：參數量由 $25C^2$ 降至 $2 \times 9C^2 = 18C^2$，即保留 $18/25 = 72\%$、減少 $1 - 18/25 = 28\%$，且多了一次非線性激活——兩層之間一次、輸出後一次，共兩次激活對單層的一次），實現由局部邊緣向全域抽象語意的金字塔式提煉。
 
 ### 4. 離散方向導數先驗（Sobel 算子）與經典 CNN 骨幹演進（LeNet-5 $\to$ VGG $\to$ GoogLeNet/Inception） `[DERIVATION]` `[LITERATURE_RESULT]`
 1. **Sobel 一階差分邊緣算子先驗**：
@@ -112,14 +112,16 @@ $$RF_l = RF_{l-1} + (k_l - 1) \cdot \prod_{i=1}^{l-1} s_i, \quad \text{其中 } 
    - **以 `GlobalAvgPool2D` 終結全連結分類頭的參數黑洞**：
      在 VGG-16 中，末端 $7 \times 7 \times 512 = 25,088$ 維特徵圖經 `Flatten()` 接入 `Dense(4096)`，單層即消耗 $25,088 \times 4,096 \approx 1.0276 \times 10^8$ 個參數（佔全網路 $1.38 \times 10^8$ 總參數量的 **$74.5\%$**），極易在小樣本資料集上引發嚴重過擬合。GoogLeNet 與 ResNet 引入全域平均池化（Global Average Pooling, GAP）：
      $$z_c = \frac{1}{H \times W} \sum_{i=1}^H \sum_{j=1}^W F_{i, j, c}, \quad \forall c \in \{1, \dots, C\}$$
-     將每個空間通道直接坍縮為單一純量語意響應（輸出 $[B, C]$），使特徵圖至分類頭之過渡層參數量降至 **$0$**，同時賦予任意輸入解析度的平移不變性。
+     將每個空間通道直接坍縮為單一純量語意響應（輸出 $[B, C]$），使特徵圖至分類頭之過渡層參數量降至 **$0$**，並使分類頭可接受任意輸入解析度。平移不變性則是**近似且有條件**的：GAP 對特徵圖的空間位置取平均，若輸入平移只造成特徵圖近似平移（忽略邊界填充、步幅取樣相位與池化對齊效應），平均值近似不變；實際網路中邊界效應與下取樣會破壞嚴格不變性，不可宣稱任意平移下輸出恆等 `[HEURISTIC]`。
 
 ### 5. 一維時序卷積 (`Conv1D`) 與多層循環神經網路 (`RNN`) 之張量秩守恆定理 `[DERIVATION]` `[FACT]`
 當處理離散序列特徵（如自然語言詞嵌入序列 $X \in \mathbb{R}^{B \times T \times D_{\text{emb}}}$，$B$ 為批次、$T$ 為序列長度、$D_{\text{emb}}$ 為嵌入維度）時，存在兩大歸納偏置範式：
 1. **時序一維卷積 (`Conv1D + GlobalMaxPool1D`)**：
    以核寬 $k$ 的一維濾波器 $W \in \mathbb{R}^{k \times D_{\text{emb}} \times C_{\text{out}}}$ 沿時間軸 $T$ 滑動萃取局部 $k$-gram 組合特徵，時間步之間完全無狀態依賴，序列平行深度為 **$O(1)$**，可 100% 映射至 GPU SIMT Warp 並行矩陣乘法。
 2. **循環神經網路 (`SimpleRNN` / `LSTM`) 與多層堆疊張量秩守恆**：
-   RNN 透過隱狀態遞迴方程 $h_t^{(l)} = \tanh(W_{xh}^{(l)} h_t^{(l-1)} + W_{hh}^{(l)} h_{t-1}^{(l)} + b_h^{(l)})$ 維護跨時間步記憶（單步執行時單元輸出與新狀態共享同一記憶體參照 `out is h1[0]`），其序列相依深度為 **$O(T)$**，且隨 $T$ 增長受雅可比連乘 $\frac{\partial h_T}{\partial h_1} = \prod_{t=2}^T \text{diag}(1 - (h_t)^2) W_{hh}^T$ 支配而易生梯度消失或爆炸。
+   RNN 透過隱狀態遞迴方程 $h_t^{(l)} = \tanh(W_{xh}^{(l)} h_t^{(l-1)} + W_{hh}^{(l)} h_{t-1}^{(l)} + b_h^{(l)})$ 維護跨時間步記憶（單步執行時單元輸出與新狀態共享同一記憶體參照 `out is h1[0]`），其序列相依深度為 **$O(T)$**，且隨 $T$ 增長受雅可比連乘支配而易生梯度消失或爆炸。單步雅可比為 $J_t = \frac{\partial h_t}{\partial h_{t-1}} = \text{diag}(1 - h_t^2)\, W_{hh}$（欄向量慣例下 $W_{hh}$ 不轉置；轉置只出現在反向傳播的梯度式 $\frac{\partial \mathcal{L}}{\partial h_{t-1}} = J_t^T \frac{\partial \mathcal{L}}{\partial h_t}$），全程連乘須按時間逆序排列（矩陣乘法不可交換）：
+   $$\frac{\partial h_T}{\partial h_1} = J_T J_{T-1} \cdots J_2 = \prod_{t=T}^{2} \text{diag}(1 - h_t^2)\, W_{hh}$$
+   連乘範數由各 $J_t$ 的奇異值決定：主導奇異值持續小於 1 則梯度消失、持續大於 1 則爆炸，這是條件式判準而非 $T$ 大必然發生。
    - **`[SAFETY_BOUND]` 多層堆疊張量秩守恆定理 (`return_sequences=True`)**：當垂直堆疊 $L \ge 2$ 層循環網路時，第 $l$ 層（$1 \le l \le L-1$）必須對下一層 $l+1$ 的每一個時間步 $t \in \{1, \dots, T\}$ 提供輸入向量。因此，所有**非終端循環層**（$l < L$）必須保留時間維度，輸出三階張量 $H^{(l)} = [h_1^{(l)}, \dots, h_T^{(l)}] \in \mathbb{R}^{B \times T \times D_h}$（即強制設定 `return_sequences=True`）；僅最後一層循環層（$l = L$）在接入序列級分類頭 `Dense` 前可取末端狀態 $h_T^{(L)} \in \mathbb{R}^{B \times D_h}$（`return_sequences=False`）。若在中間層誤設為 `False`，三階時序張量將提前坍縮為二階矩陣 $[B, D_h]$，導致下一層循環算子因喪失時間軸而拋出維度崩潰例外。
 
 ---

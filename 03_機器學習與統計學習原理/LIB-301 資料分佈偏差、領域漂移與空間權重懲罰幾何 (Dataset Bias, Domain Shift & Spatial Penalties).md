@@ -70,6 +70,8 @@ successors:
 機器學習的基礎假設是 **I.I.D.（獨立同分佈假設）**：訓練集與測試集採樣自完全相同的聯合機率分佈 $P(X, Y)$。
 設經驗風險最小化目標為：
 $$\hat{R}(f) = \frac{1}{N} \sum_{i=1}^N \mathcal{L}(f(x_i), y_i)$$
+
+注意 $\hat{R}(f)$（Training Loss）下降只表示模型更貼合訓練樣本，不必然代表泛化提升：容量過大時模型可記住訓練集雜訊使 $\hat{R} \to 0$，同時目標領域誤差 $\epsilon_{\text{target}}$ 反而上升；泛化必須以未參與訓練的驗證/測試資料（且分佈與部署情境對齊）量測，不可由 Training Loss 推定。
 在真實世界落地中，面臨的是**協變量漂移 (Covariate Shift)** `[FACT]`：
 $$P_{\text{train}}(Y \mid X) = P_{\text{test}}(Y \mid X), \quad \text{但} \quad P_{\text{train}}(X) \neq P_{\text{test}}(X)$$
 Ben-David et al. (Machine Learning 2010) 證明了領域適應的泛化誤差上界 `[LITERATURE_RESULT]`：

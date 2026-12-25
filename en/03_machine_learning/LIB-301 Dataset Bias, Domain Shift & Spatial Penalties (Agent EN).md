@@ -49,6 +49,8 @@ Models do not fail because deep learning is flawed; models fail because the **em
 ## 2. Mathematical Formalization
 
 ### 1. Covariate Shift vs Concept Shift `[FACT]`
+
+Decreasing training loss $\hat{R}(f)$ only means fitting the training sample better; it does not imply better generalization — an over-capacity model can memorize noise ($\hat{R} \to 0$) while target-domain error rises. Generalization must be measured on held-out data aligned with the deployment distribution.
 Let $(X, Y) \sim P(X, Y) = P(Y|X) P(X)$.
 - **Covariate Shift**: The marginal input distribution drifts, while the underlying conditional label mapping remains invariant:
   $$P_{\text{train}}(X) \neq P_{\text{test}}(X), \quad P_{\text{train}}(Y|X) = P_{\text{test}}(Y|X)$$
